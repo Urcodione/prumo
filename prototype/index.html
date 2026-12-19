@@ -424,6 +424,7 @@
     font-size:12px;font-weight:800;color:#10233a;border:1.5px solid rgba(255,255,255,.55)}
   .day-cell .dothers{display:flex;gap:3px;min-height:8px}
   .day-cell .dother{width:8px;height:8px;border-radius:50%}
+  .day-cell .dother.me{box-shadow:0 0 0 1.5px #fff}
   .day-cell.has{border-color:rgba(255,197,49,.75)}
   .day-cell:active{transform:scale(.97)}
   .agenda-summary{background:rgba(10,24,42,.92);border:1.5px solid rgba(140,190,235,.5);border-radius:14px;
@@ -799,7 +800,7 @@ function freshState(){
 S=freshState();
 /* Planejamento v5: 3 decisões. Agenda é por material, dia a dia:
    P.agenda[mat][dia] = nº de caminhões daquele material naquele dia. */
-const P={step:0,agendaMat:"concreto",agenda:{concreto:{},ferro:{},blocos:{}},
+const P={step:0,agendaMat:"concreto",agenda:{concreto:{},ferro:{},blocos:{}},order:{},
          reaction:{who:"Contrato novo",quote:"Prédio de 3 andares, caixa de R$ 42.500 e 8 dias. Nada vem pronto: quem comanda a obra?",img:null}};
 /* Pedidos durante a obra: estado INDEPENDENTE por material. */
 const G={orders:{concreto:{trucks:1,cadence:0},ferro:{trucks:1,cadence:0},blocos:{trucks:1,cadence:0}}};
@@ -1133,6 +1134,14 @@ function cancelContract(id){
   refreshAll();
 }
 /* ---------------- Agenda do planejamento (por material, dia a dia) ---------------- */
+function dayOrder(day){
+  const cnt={};Object.keys(MATERIALS).forEach(k=>cnt[k]=P.agenda[k][day]||0);
+  const out=[];
+  (P.order[day]||[]).forEach(k=>{if(cnt[k]>0){out.push(k);cnt[k]--;}});
+  let left=true;
+  while(left){left=false;Object.keys(MATERIALS).forEach(k=>{if(cnt[k]>0){out.push(k);cnt[k]--;left=true;}});}
+  return out;
+}
 function agendaDates(mat){
   const dates=[];
   Object.keys(P.agenda[mat]).forEach(day=>{
@@ -1169,13 +1178,26 @@ function rebuildPlanContracts(){
         status:"preview",delayedOnce:false,rescheduled:false});
     });
   });
+  /* posição de cada caminhão na fila do dia, na ordem em que foi agendado */
+  const days={};
+  S.deliveries.forEach(d=>{(days[d.dueDay]=days[d.dueDay]||[]).push(d);});
+  Object.keys(days).forEach(day=>{
+    const ord=dayOrder(Number(day)),used={};
+    days[day].forEach(d=>{
+      let n=-1,seen=0;const want=(used[d.mat]||0);
+      for(let i=0;i<ord.length;i++)if(ord[i]===d.mat){if(seen===want){n=i;break;}seen++;}
+      used[d.mat]=want+1;d.seq=n<0?50:n;
+    });
+  });
 }
+const SEQ_SORT=(a,b)=>a.dueDay-b.dueDay||(a.seq==null?60:a.seq)-(b.seq==null?60:b.seq)||a.id-b.id;
 function basicPlan(){
   S.crew={servente:4,pedreiro:3,armador:3};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=(k==="luiz"||k==="pedro");});
   S.supplier={concreto:"mix",ferro:"central",blocos:"vale"};
   P.agenda={concreto:{1:2,2:2,3:2,4:2},ferro:{1:1,2:1,3:1,4:1,5:1},
             blocos:{1:1,2:1,3:1,4:2,5:1,6:1}};
+  P.order={};
   rebuildPlanContracts();
   P.step=2;
   P.reaction={who:"Pedro · mestre de obras",img:CHAR_IMG.pedro,
@@ -1187,7 +1209,7 @@ function clearPlan(){
   S.crew={servente:0,pedreiro:0,armador:0};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=false;});
   S.supplier={concreto:null,ferro:null,blocos:null};
-  P.agenda={concreto:{},ferro:{},blocos:{}};
+  P.agenda={concreto:{},ferro:{},blocos:{}};P.order={};
   rebuildPlanContracts();
   P.step=0;
   P.reaction={who:"Contrato novo",img:null,
@@ -1276,7 +1298,7 @@ function agendaHTML(fromDay,days){
   let html='<div class="agenda">';
   for(let i=0;i<days;i++){
     const day=fromDay+i;
-    const ds=S.deliveries.filter(d=>d.dueDay===day&&["agendada","atrasada","preview"].includes(d.status));
+    const ds=S.deliveries.filter(d=>d.dueDay===day&&["agendada","atrasada","preview"].includes(d.status)).sort(SEQ_SORT);
     html+='<div class="agenda-day'+(S.started&&day===S.day?" today":"")+'">'+
       '<div class="d">Dia '+day+'</div><div class="wd">'+weekday(day)+"</div>"+
       (ds.length?ds.map(d=>{
@@ -1469,8 +1491,8 @@ function planStepHTML(step){
   }).join("");
   const cells=Array.from({length:10},(_,i)=>{
     const day=i+1,count=P.agenda[mat][day]||0;
-    const others=Object.keys(MATERIALS).filter(k=>k!==mat&&(P.agenda[k][day]||0)>0)
-      .map(k=>'<span class="dother" style="background:'+MATERIALS[k].color+'" title="'+MATERIALS[k].name+'"></span>').join("");
+    const ord=dayOrder(day);
+    const others=ord.length>1||ord.some(k=>k!==mat)?ord.map(k=>'<span class="dother'+(k===mat?" me":"")+'" style="background:'+MATERIALS[k].color+'" title="'+MATERIALS[k].name+'"></span>').join(""):"";
     return '<button class="day-cell'+(count?" has":"")+'" data-agenda-day="'+day+'" aria-label="Dia '+day+": "+count+" caminhão(ões) de "+m.name.toLowerCase()+'">'+
       '<span class="dnum">'+day+'</span><span class="dwd">'+weekday(day)+"</span>"+
       '<span class="dtrucks">'+(count?Array.from({length:count},()=>'<img src="'+TRUCK_IMG[mat]+'" alt="" style="width:30px;height:22px;object-fit:contain">').join(""):'<span style="color:var(--muted);font-size:12px;font-weight:700">tocar +</span>')+"</span>"+
@@ -1481,7 +1503,7 @@ function planStepHTML(step){
   return reactionHTML()+consequenceHTML()+
     '<div class="mat-tabs">'+tabs+"</div>"+
     '<p class="hint">Toque num dia pra pôr <b style="color:#fff">1 '+m.truck+" de "+m.name.toLowerCase()+
-    '</b> nele. Toque de novo pra 2, de novo pra tirar. Cada material tem sua agenda.</p>'+
+    '</b> nele. Toque de novo pra 2, de novo pra tirar. No dia, os caminhões chegam na ordem em que você tocou (as bolinhas mostram a fila).</p>'+
     '<div class="day-grid">'+cells+"</div>"+
     '<div class="agenda-summary">'+(tot.trucks?
       "<b>"+tot.trucks+" caminhões</b> programados · na largada saem <b>"+fmt(tot.upfront+salaries)+"</b> (entradas + salários) · depois, <b>"+
@@ -1567,8 +1589,10 @@ function renderPlan(){
   });
   document.querySelectorAll("[data-agenda-day]").forEach(el=>el.onclick=()=>{
     const day=Number(el.dataset.agendaDay),mat=P.agendaMat,m=MATERIALS[mat];
-    const cur=P.agenda[mat][day]||0,nextCount=(cur+1)%3;
+    const cur=P.agenda[mat][day]||0,nextCount=(cur+1)%3,ordBefore=dayOrder(day);
     if(nextCount===0)delete P.agenda[mat][day];else P.agenda[mat][day]=nextCount;
+    /* a ordem dos toques é a ordem de chegada no dia */
+    if(nextCount===0)P.order[day]=ordBefore.filter(k=>k!==mat);else{ordBefore.push(mat);P.order[day]=ordBefore;}
     rebuildPlanContracts();
     const calc=calcFromDates(mat,agendaDates(mat));
     P.reaction={who:m.name+" · agenda própria",img:null,
@@ -1656,7 +1680,7 @@ function sellSurplus(){
 function processDeliveries(){
   if(S.phase!=="dia"||S.decisionOpen||S.finished||S.paused)return;
   const due=S.deliveries.filter(d=>(d.status==="agendada"||d.status==="atrasada")&&
-    (d.dueDay<S.day||(d.dueDay===S.day&&S.hour>=8)));
+    (d.dueDay<S.day||(d.dueDay===S.day&&S.hour>=8))).sort(SEQ_SORT);
   for(const d of due){
     if(S.decisionOpen||S.finished)break;
     const sup=supplierOf(d.mat,d.supplier);
@@ -1712,11 +1736,11 @@ function supplierDelayEvent(d,sup){
 const BAY_WP=[{x:11,y:11.55},{x:11,y:9.7},{x:12.05,y:8.35}];
 const EXIT_WP=[{x:13.45,y:8.35},{x:13.45,y:11.55},{x:21,y:11.55}];
 const QUEUE_GAP=3.35; /* caminhão tem ~2,9 de comprimento: fila sem encostar */
-function moveWorld(t,tx,ty,speed,dt){
+function moveWorld(t,tx,ty,speed,dt,pass){
   const dx=tx-t.wx,dy=ty-t.wy,d=Math.hypot(dx,dy);
-  if(d<0.05){t.wx=tx;t.wy=ty;t.vel=0;t.moving=false;return true;}
+  if(d<0.05){t.wx=tx;t.wy=ty;if(!pass){t.vel=0;t.moving=false;}return true;}
   /* acelera ao sair, freia ao chegar: nada de deslizar em velocidade constante */
-  const desired=speed*clamp(d/1.6,0.22,1);
+  const desired=pass?speed:speed*clamp(d/1.6,0.22,1); /* em ponto de passagem não freia */
   t.vel=lerp(t.vel||0,desired,Math.min(1,dt*2.6));
   const step=Math.min(d,Math.max(t.vel,0.12)*dt);
   t.wx+=dx/d*step;t.wy+=dy/d*step;
@@ -1727,7 +1751,7 @@ function rescheduleExcess(t,qty){
   if(qty<=0)return;
   S.deliveries.push({id:++S.deliverySeq,contractId:t.deliveryId?((S.deliveries.find(d=>d.id===t.deliveryId)||{}).contractId||0):0,
     mat:t.mat,supplier:S.supplier[t.mat],dueDay:S.day+1,qty,costDue:0,
-    status:"agendada",delayedOnce:true,rescheduled:true});
+    status:"agendada",delayedOnce:true,rescheduled:true,seq:-1});
 }
 function updateTrucks(dt){
   if(S.finished)return; /* fila congelada na derrota: nenhuma cobrança nova */
@@ -1746,7 +1770,7 @@ function updateTrucks(dt){
       }else moveWorld(t,slotX,11.55,slotX-t.wx>3?speed*2.6:speed,dt);
     }else if(t.state==="entrando"){
       const wp=BAY_WP[t.wp];
-      if(moveWorld(t,wp.x,wp.y,speed*0.85,dt)){
+      if(moveWorld(t,wp.x,wp.y,speed*2.4,dt,t.wp<BAY_WP.length-1)){
         t.wp++;
         if(t.wp>=BAY_WP.length){
           t.state="baia";t.t=0;t.vel=0;t.moving=false;
@@ -1779,7 +1803,7 @@ function updateTrucks(dt){
     }else if(t.state==="baia"){
       t.t+=dt;
       const m=MATERIALS[t.mat];
-      const rate=t.qty/4.5;
+      const rate=t.qty/2.2; /* ~25 min de jogo pra descarregar */
       const space=m.cap-S.stock[t.mat];
       const move=Math.min(rate*dt,t.unloadLeft,Math.max(0,space));
       S.stock[t.mat]+=move;t.unloadLeft-=move;
@@ -1787,7 +1811,7 @@ function updateTrucks(dt){
         t.state="saindo";t.wp=0;
         log("Descarga concluída: "+m.name.toLowerCase()+" em "+Math.floor(S.stock[t.mat])+"/"+m.cap+". Caminhão saindo pelo outro portão.","good");
         refreshAll();
-      }else if(space<=0.01&&t.t>1.5){
+      }else if(space<=0.01&&t.t>0.8){
         /* outra entrega encheu o depósito no meio da descarga: o resto volta, sem nova taxa */
         const excess=Math.ceil(t.unloadLeft);
         t.unloadLeft=0;t.state="saindo";t.wp=0;t.rejected=(t.rejected||0)+excess;
@@ -1797,7 +1821,7 @@ function updateTrucks(dt){
       }
     }else if(t.state==="saindo"){
       const wp=EXIT_WP[t.wp];
-      if(moveWorld(t,wp.x,wp.y,speed*1.1,dt)){t.wp++;if(t.wp>=EXIT_WP.length)t.state="gone";}
+      if(moveWorld(t,wp.x,wp.y,speed*1.8,dt,t.wp<EXIT_WP.length-1)){t.wp++;if(t.wp>=EXIT_WP.length)t.state="gone";}
     }
   });
   S.trucks=S.trucks.filter(t=>t.state!=="gone");
@@ -2188,7 +2212,7 @@ function winGame(){
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(){
   S=freshState();
-  P.step=0;P.agendaMat="concreto";P.agenda={concreto:{},ferro:{},blocos:{}};
+  P.step=0;P.agendaMat="concreto";P.agenda={concreto:{},ferro:{},blocos:{}};P.order={};
   P.reaction={who:"Contrato novo",quote:"Prédio de 3 andares, caixa de R$ 42.500 e 8 dias. Nada vem pronto: quem comanda a obra?",img:null};
   Object.keys(G.orders).forEach(k=>{G.orders[k]={trucks:1,cadence:0};});
   decisionQueue.length=0;lastAlertSig="";lastIdleShown="";
@@ -3819,6 +3843,12 @@ function currentAlert(){
       const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
       const next=S.deliveries.filter(d=>d.mat===k&&["agendada","atrasada"].includes(d.status))
         .sort((a,b)=>a.dueDay-b.dueDay)[0];
+      const inc=incomingToday(k);
+      if(inc.n>0){
+        return {kind:"info",sig:"vem"+k+inc.onSite+"-"+inc.later,
+          html:"🚚 <b>"+m.name+" a caminho:</b> "+(inc.onSite?inc.onSite+" caminhão(ões) na fila da obra":inc.later+" entrega(s) hoje")+
+            ". A "+st.name.toLowerCase()+" volta quando descarregar.",action:null};
+      }
       if(lastIdleShown!==reason){lastIdleShown=reason;
         log("Gargalo: falta "+m.name.toLowerCase()+" — "+st.name.toLowerCase()+" parada, "+fmt(idle.rate)+"/dia em ociosidade.","bad");}
       return {kind:"warn",sig:"falta"+k+(next?next.dueDay:0),
@@ -3846,6 +3876,12 @@ function currentAlert(){
 }
 /* Todo aviso que pede uma escolha vira decisão: o relógio para na hora,
    uma decisão por vez. Os avisos no topo ficam só como lembrete. */
+/* caminhões desse material já na obra (fila, entrando, baia) ou ainda por chegar hoje */
+function incomingToday(k){
+  const onSite=S.trucks.filter(t=>t.mat===k&&(t.unloadLeft||0)>0.01&&["rua","entrando","baia"].includes(t.state)).length;
+  const later=S.deliveries.filter(d=>d.mat===k&&d.dueDay===S.day&&d.status==="agendada").length;
+  return {onSite,later,n:onSite+later};
+}
 function checkDecisions(){
   if(!S.started||S.finished||S.phase!=="dia"||S.decisionOpen)return;
   S.asked=S.asked||{};
@@ -3864,7 +3900,7 @@ function checkDecisions(){
   }
   const reason=S.idleReason,st=activeStage();
   if(reason&&st){
-    if(reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]&&once(reason+":"+S.day)){
+    if(reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]&&incomingToday(reason.slice(4)).n===0&&once(reason+":"+S.day)){
       const k=reason.slice(4),m=MATERIALS[k],idle=idleInfo();
       const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
       const next=S.deliveries.filter(d=>d.mat===k&&["agendada","atrasada"].includes(d.status)).sort((a,b)=>a.dueDay-b.dueDay)[0];
