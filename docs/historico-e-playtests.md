@@ -44,6 +44,11 @@ Planejamento do zero em 3 decisões (Equipe/Fornecedores/Agenda) com consequênc
 
 **Ajustes do primeiro playtest da v6 (2026-12-19):** caminhões redesenhados com mais detalhe (cabine com para-brisa inclinado, rodas redondas com cubo, grade e faróis, balão listrado girando, ferragem amarrada, munck com coluna, lança e paletes embalados); agora nascem fora da tela e chegam pela rua, fazem fila com folga (sem encostar) e fazem a curva com eixo traseiro arrastado, passando pelos portões alargados sem atravessar a cerca. Toda pessoa contratada aparece: quem trabalha está na frente dela (até 9 por função) e quem está parado espera no ponto de espera da obra, com a contagem em cima. À noite a equipe vai embora.
 
+**Ajustes do segundo playtest da v6 (2026-12-19):**
+- Depósito cheio barra a descarga: na baia o depósito decide quanto cabe; o caminhão descarrega só isso e o resto volta nele, remarcado pra amanhã com taxa de R$ 350 (o caminhão mostra "CHEIO · volta N"). Antes, o consumo da obra abria espaço aos pouquinhos e o caminhão ficava descarregando de gota em gota, travando a baia.
+- Todo aviso que pede escolha pausa o relógio como decisão: acabou material (emergencial, programar entregas ou esperar), caixa apertado (vender sobra, rever entregas ou seguir), frente sem gente ou sem engenheiro e hora extra (uma vez por dia, às 16h). Os avisos do topo ficam só como lembrete.
+- Mais desenho: sombras do sol que mudam com a hora (prédio, guindaste e lança, silo, paletes, postes), sombra de contato na base do prédio, fachada pronta com reboco, caixilhos, peitoril, sacada com guarda-corpo de vidro, porta e toldo na entrada; banheiro químico, gerador, tábuas, monte de areia, carrinho de mão e cones nos portões; pedrisco no lote, tufos de grama, árvores com luz e sombra, bonecos com contorno e volume.
+
 **Verificação:** jogado em 390×844, 360×640 e 1280×800 (abertura, 3 passos do planejamento, obra a 4×, decisões, noite, chuva, caixa zerando e obra entregue), sem erro de JavaScript. Capturas em `assets/playtests/v6/`.
 
 ## Em aberto

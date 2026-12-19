@@ -1624,7 +1624,7 @@ function spawnTruck(mat,qty,costDue,deliveryId,stagger,boletoDue){
   const rear=queue.length?Math.min.apply(null,queue.map(t=>t.wx)):9.2;
   /* nasce fora da tela, à esquerda, e chega pela rua até a fila */
   S.trucks.push({id:++S.truckSeq,mat,qty,loaded:qty,unloadLeft:qty,costDue:costDue||0,boletoDue:boletoDue||0,
-    deliveryId:deliveryId||null,wx:Math.min(-3.5,rear-QUEUE_GAP),wy:11.55,state:"rua",wp:0,t:0,vel:0,
+    deliveryId:deliveryId||null,wx:Math.min(-1.8,rear-QUEUE_GAP),wy:11.55,state:"rua",wp:0,t:0,vel:0,
     spawnIn:stagger||0,headingX:1,headingY:0,moving:false});
 }
 function orderEmergency(mat,qty,opts){
@@ -1723,6 +1723,12 @@ function moveWorld(t,tx,ty,speed,dt){
   t.headingX=dx/d;t.headingY=dy/d;t.moving=t.vel>0.08;
   return false;
 }
+function rescheduleExcess(t,qty){
+  if(qty<=0)return;
+  S.deliveries.push({id:++S.deliverySeq,contractId:t.deliveryId?((S.deliveries.find(d=>d.id===t.deliveryId)||{}).contractId||0):0,
+    mat:t.mat,supplier:S.supplier[t.mat],dueDay:S.day+1,qty,costDue:0,
+    status:"agendada",delayedOnce:true,rescheduled:true});
+}
 function updateTrucks(dt){
   if(S.finished)return; /* fila congelada na derrota: nenhuma cobrança nova */
   const inBay=S.trucks.find(t=>t.state==="baia"||t.state==="entrando");
@@ -1750,8 +1756,23 @@ function updateTrucks(dt){
             const due=t.costDue;t.costDue=0;S.stats.spentMaterials+=due;
             if(!spendMandatory(due,"entrega de "+MATERIALS[t.mat].name.toLowerCase()))return;
           }
-          log(MATERIALS[t.mat].truck.charAt(0).toUpperCase()+MATERIALS[t.mat].truck.slice(1)+
-              " na baia: descarregando "+t.qty+" "+MATERIALS[t.mat].unit+" de "+MATERIALS[t.mat].name.toLowerCase()+".");
+          /* depósito decide quanto cabe ANTES de descarregar: o que não cabe
+             volta no caminhão e é remarcado pra amanhã, com taxa */
+          const m=MATERIALS[t.mat];
+          const fit=Math.max(0,Math.min(t.qty,Math.floor(m.cap-S.stock[t.mat])));
+          if(fit<t.qty){
+            const excess=t.qty-fit,fee=350;
+            S.stats.rescheduleFees+=fee;t.unloadLeft=fit;t.rejected=excess;
+            if(!spendMandatory(fee,"taxa de remarcação do depósito lotado"))return;
+            rescheduleExcess(t,excess);
+            log("Depósito de "+m.name.toLowerCase()+(fit<=0?" CHEIO":" quase cheio")+" ("+Math.floor(S.stock[t.mat])+"/"+m.cap+"): "+
+                (fit>0?"descarrega só "+fit+" "+m.unit+"; ":"nada foi descarregado; ")+excess+" "+m.unit+
+                " voltam no caminhão e foram remarcados pra amanhã, com taxa de "+fmt(fee)+". Cadência também é espaço.","bad");
+            toast(fit<=0?"Depósito cheio":"Depósito quase cheio",excess+" "+m.unit+" de "+m.name.toLowerCase()+" voltam no caminhão pra amanhã · taxa "+fmt(fee)+".");
+            if(fit<=0){t.state="saindo";t.wp=0;}
+          }else
+            log(m.truck.charAt(0).toUpperCase()+m.truck.slice(1)+
+              " na baia: descarregando "+t.qty+" "+m.unit+" de "+m.name.toLowerCase()+".");
           refreshAll();
         }
       }
@@ -1766,17 +1787,12 @@ function updateTrucks(dt){
         t.state="saindo";t.wp=0;
         log("Descarga concluída: "+m.name.toLowerCase()+" em "+Math.floor(S.stock[t.mat])+"/"+m.cap+". Caminhão saindo pelo outro portão.","good");
         refreshAll();
-      }else if(space<=0.01&&t.t>1){
+      }else if(space<=0.01&&t.t>1.5){
+        /* outra entrega encheu o depósito no meio da descarga: o resto volta, sem nova taxa */
         const excess=Math.ceil(t.unloadLeft);
-        const fee=350;
-        S.stats.rescheduleFees+=fee;t.unloadLeft=0;t.state="saindo";t.wp=0;
-        if(!spendMandatory(fee,"taxa de remarcação do depósito lotado"))return;
-        S.deliveries.push({id:++S.deliverySeq,contractId:t.deliveryId?((S.deliveries.find(d=>d.id===t.deliveryId)||{}).contractId||0):0,
-          mat:t.mat,supplier:S.supplier[t.mat],dueDay:S.day+1,qty:excess,costDue:0,
-          status:"agendada",delayedOnce:true,rescheduled:true});
-        log("Depósito de "+m.name.toLowerCase()+" LOTADO ("+m.cap+"/"+m.cap+"): "+excess+" "+m.unit+
-            " não couberam e foram remarcados pra amanhã, com taxa de "+fmt(fee)+". Cadência também é espaço.","bad");
-        toast("Estoque lotado",excess+" "+m.unit+" de "+m.name.toLowerCase()+" remarcados pra amanhã. Taxa de "+fmt(fee)+".");
+        t.unloadLeft=0;t.state="saindo";t.wp=0;t.rejected=(t.rejected||0)+excess;
+        rescheduleExcess(t,excess);
+        log("Depósito de "+m.name.toLowerCase()+" encheu durante a descarga: "+excess+" "+m.unit+" voltam no caminhão pra amanhã.","bad");
         refreshAll();
       }
     }else if(t.state==="saindo"){
@@ -2471,6 +2487,86 @@ function drawCity(td){
     }
   });
 }
+/* direção da sombra: de manhã o sol vem da esquerda, à tarde da direita */
+function sunShadow(td){
+  if(td.night>.6)return null;
+  const t=td.t===undefined?.3:td.t;
+  return{lx:lerp(.95,-.95,t),lz:.32,a:(S.raining?.07:.2)*(1-td.night)};
+}
+function hull(pts){
+  pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],up=[];
+  for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p);}
+  for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p);}
+  up.pop();lo.pop();return lo.concat(up);
+}
+function drawShadows(td,now){
+  const L=sunShadow(td);if(!L||L.a<=0)return;
+  ctx.save();ctx.beginPath();
+  const add=(x0,x1,z0,z1,h)=>{
+    const pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+    const all=pts.concat(pts.map(([x,z])=>[x+L.lx*h,z+L.lz*h]));
+    const hl=hull(all).map(([x,z])=>P3(x,0,z));
+    ctx.moveTo(hl[0][0],hl[0][1]);hl.slice(1).forEach(q=>ctx.lineTo(q[0],q[1]));ctx.closePath();
+  };
+  /* prédio na altura construída */
+  let top=0;S.floors.forEach((f,i)=>{if(f.struct>0)top=i*FH+(f.struct>.62?FH:FH*f.struct*.8);});
+  if(S.floors.every(f=>f.insp>=1))top=FLOORS*FH+.45;
+  add(BLD.x0-.25,BLD.x1+.25,BLD.z0-.2,BLD.z1+.25,Math.max(.25,top));
+  /* guindaste: mastro e lança */
+  const H=craneHeight();
+  add(CRANE.x-.25,CRANE.x+.25,CRANE.z-.25,CRANE.z+.25,H);
+  const a=CRANE_STATE.ang,ux=Math.cos(a),uz=Math.sin(a);
+  const j0=[CRANE.x-ux*CRANE.cjib+L.lx*H,CRANE.z-uz*CRANE.cjib+L.lz*H],j1=[CRANE.x+ux*CRANE.jib+L.lx*H,CRANE.z+uz*CRANE.jib+L.lz*H];
+  const nx=-uz*.14,nz=ux*.14;
+  [[j0[0]+nx,j0[1]+nz],[j1[0]+nx,j1[1]+nz],[j1[0]-nx,j1[1]-nz],[j0[0]-nx,j0[1]-nz]].map(([x,z])=>P3(x,0,z)).forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+  ctx.closePath();
+  /* silo, cavaletes, paletes, poste e banheiro */
+  const sl=DEPOT.silo;add(sl.x-sl.r,sl.x+sl.r,sl.z-sl.r,sl.z+sl.r,sl.h);
+  add(DEPOT.rack.x0-.15,DEPOT.rack.x1+.1,DEPOT.rack.z0,DEPOT.rack.z1,.55+Math.ceil(clamp(S.stock.ferro/MATERIALS.ferro.cap,0,1)*6)*.13);
+  if(S.stock.blocos>1)add(DEPOT.pallets.x0,DEPOT.pallets.x0+2.2,DEPOT.pallets.z0,DEPOT.pallets.z0+3.6,.85);
+  PROPS.forEach(pr=>{if(pr.h)add(pr.x0,pr.x1,pr.z0,pr.z1,pr.h);});
+  [[0.2,10.3],[7.9,10.3],[15.0,10.3]].forEach(([x,z])=>add(x-.06,x+.06,z-.06,z+.06,3));
+  ctx.fillStyle="rgba(24,30,44,"+L.a+")";ctx.fill("nonzero");
+  /* sombra de contato na base do prédio */
+  const g=[P3(BLD.x0-.25,0,BLD.z1+.25),P3(BLD.x1+.25,0,BLD.z1+.25),P3(BLD.x1+.25,0,BLD.z1+.7),P3(BLD.x0-.25,0,BLD.z1+.7)];
+  poly(g,"rgba(30,24,18,.12)",false);
+  ctx.restore();
+}
+/* objetos do canteiro: banheiro químico, areia, carrinho de mão, tábuas, gerador, cones */
+const PROPS=[
+  {k:"wc",x0:.25,x1:.8,z0:9.35,z1:9.9,h:1.3},
+  {k:"gerador",x0:8.05,x1:8.75,z0:6.55,z1:7.05,h:.6},
+  {k:"tabuas",x0:9.35,x1:11.0,z0:6.45,z1:6.9,h:.3},
+];
+function drawProps(td){
+  const night=td.night;
+  /* banheiro químico */
+  const w=PROPS[0];
+  box(w.x0,w.x1,0,1.2,w.z0,w.z1,"#2f7fc4");box(w.x0-.03,w.x1+.03,1.2,1.3,w.z0-.03,w.z1+.03,"#e8edf1");
+  poly([P3(w.x0+.1,.08,w.z1+.003),P3(w.x1-.1,.08,w.z1+.003),P3(w.x1-.1,1.05,w.z1+.003),P3(w.x0+.1,1.05,w.z1+.003)],"#23629a",false);
+  /* monte de areia e carrinho de mão */
+  const[ax,ay]=P3(2.6,0,9.75),r=CAM.k*.75;
+  const sg=ctx.createRadialGradient(ax-r*.3,ay-r*.5,2,ax,ay,r*1.1);
+  sg.addColorStop(0,mix("#f0d39b","#4a4440",night*.7));sg.addColorStop(1,mix("#c99f62","#3a3532",night*.7));
+  ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(ax,ay,r,r*.7,0,Math.PI,0);ctx.ellipse(ax,ay,r,r*.32,0,0,Math.PI);ctx.fill();
+  obox(3.45,9.85,.35,-.35,.25,-.2,.2,.22,.45,"#e8452f");
+  obox(3.45,9.85,.35,-.75,-.35,-.04,.04,.2,.3,"#5d6670",{stroke:false});
+  wheel(3.45,9.85,.35,.28,0.03,.12);
+  /* gerador e tábuas */
+  const g=PROPS[1];box(g.x0,g.x1,0,.6,g.z0,g.z1,"#f4b223");box(g.x0+.08,g.x1-.08,.6,.66,g.z0+.08,g.z1-.08,"#4b5360",{stroke:false});
+  const t=PROPS[2];for(let i=0;i<3;i++)box(t.x0,t.x1,i*.1,i*.1+.09,t.z0+i*.03,t.z1-i*.02,i%2?"#d6a86a":WOOD,{stroke:i===2?undefined:false});
+}
+function drawCones(td){
+  /* cones na calçada, marcando os portões */
+  [9.75,12.25,12.35,14.55].forEach(x=>{
+    const z=10.75,[bx,by]=P3(x,0,z),[tx,ty]=P3(x,.55,z),r=CAM.k*.16;
+    ctx.fillStyle="#2b3038";ctx.fillRect(bx-r*1.3,by-2,r*2.6,3);
+    ctx.fillStyle=mix("#f26b1d","#5a2a18",td.night*.6);ctx.beginPath();ctx.moveTo(bx-r,by-1);ctx.lineTo(tx,ty);ctx.lineTo(bx+r,by-1);ctx.closePath();ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(bx-r*.55,lerp(by,ty,.45),r*1.1,Math.max(1.5,r*.4));
+  });
+}
 function drawGround(td,realNow){
   const night=td.night;
   const grass=mix(S.raining?"#7f9a74":"#8fb07a","#24384a",night*.85);
@@ -2485,8 +2581,13 @@ function drawGround(td,realNow){
     const[bx,by]=P3(x,0,z),[tx,ty]=P3(x,h,z);
     ctx.strokeStyle=mix("#6b5038","#2a2a34",night);ctx.lineWidth=Math.max(1.5,CAM.k*.1);
     ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(tx,ty);ctx.stroke();
-    ctx.fillStyle=mix(i%2?"#5f9b58":"#4f8b52","#1d3340",night*.85);
-    ctx.beginPath();ctx.ellipse(tx,ty-CAM.k*.25,CAM.k*.62,CAM.k*.5,0,0,Math.PI*2);ctx.fill();
+    const leaf=mix(i%2?"#5f9b58":"#4f8b52","#1d3340",night*.85);
+    ctx.fillStyle=shade(leaf,.82);
+    ctx.beginPath();ctx.ellipse(tx+CAM.k*.06,ty-CAM.k*.2,CAM.k*.64,CAM.k*.52,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=leaf;
+    ctx.beginPath();ctx.ellipse(tx-CAM.k*.08,ty-CAM.k*.3,CAM.k*.52,CAM.k*.42,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=shade(leaf,1.18);
+    ctx.beginPath();ctx.ellipse(tx-CAM.k*.2,ty-CAM.k*.45,CAM.k*.24,CAM.k*.18,0,0,Math.PI*2);ctx.fill();
   }
   /* terra do lote */
   groundPoly([[-30,3.9],[40,3.9],[40,10.5],[-30,10.5]],dirt);
@@ -2496,6 +2597,20 @@ function drawGround(td,realNow){
     const[sx,sy]=P3(x,0,z);ctx.fillStyle=i%2?"#8a6a48":"#e6c79c";
     ctx.beginPath();ctx.ellipse(sx,sy,CAM.k*(.5+(i%3)*.25),CAM.k*.12,0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
+  /* pedrisco: pontinhos claros e escuros espalhados no lote */
+  for(let i=0;i<220;i++){
+    const x=-1+((i*97.13)%175)/10,z=4.0+((i*53.71)%64)/10;
+    const[sx,sy]=P3(x,0,z);
+    ctx.fillStyle=i%3?"rgba(120,90,60,.35)":"rgba(255,240,215,.45)";
+    ctx.fillRect(sx,sy,Math.max(1,CAM.k*.07),Math.max(1,CAM.k*.05));
+  }
+  /* tufos de grama no gramado de trás */
+  ctx.strokeStyle=mix("#6f9a5c","#1d3340",night*.85);ctx.lineWidth=Math.max(1,CAM.k*.05);
+  for(let i=0;i<40;i++){
+    const x=-2+((i*61.7)%190)/10,z=1.2+((i*37.3)%22)/10;
+    const[sx,sy]=P3(x,0,z),hh=CAM.k*.22;
+    ctx.beginPath();ctx.moveTo(sx-hh*.4,sy-hh);ctx.lineTo(sx,sy);ctx.lineTo(sx+hh*.4,sy-hh);ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-hh*1.1);ctx.stroke();
+  }
   ctx.strokeStyle="rgba(90,66,44,.28)";ctx.lineWidth=Math.max(1,CAM.k*.07);
   [[-0.25],[0.25]].forEach(([o])=>{
     ctx.beginPath();
@@ -2580,12 +2695,12 @@ function floorState(i){const f=S.floors[i]||{struct:0,mason:0,insp:0};return f;}
 function builtFloors(){let n=0;S.floors.forEach((f,i)=>{if(f.struct>0)n=i+1;});return n;}
 function craneHeight(){return Math.max(1,builtFloors()+1)*FH+3.4;}
 function bayXs(){const w=(BLD.x1-BLD.x0)/3;return[BLD.x0,BLD.x0+w,BLD.x0+2*w,BLD.x1];}
-function drawColumns(xs,z,y0,s,lite){
+function drawColumns(xs,z,y0,s,col){
   const cs=.34,h=FH-.3;
   const conc=h*clamp((s-.12)/.6,0,1),bar=h*clamp(s/.5,0,1);
   xs.forEach(x=>{
     const xa=x-cs/2,xb=x+cs/2;
-    if(conc>.02)box(xa,xb,y0,y0+conc,z-cs,z,CONC);
+    if(conc>.02)box(xa,xb,y0,y0+conc,z-cs,z,col||CONC);
     if(bar>conc+.02){
       const a=P3(x-.08,y0+conc,z-.05),b=P3(x-.08,y0+bar,z-.05),c=P3(x+.08,y0+conc,z-.05),d=P3(x+.08,y0+bar,z-.05);
       ctx.strokeStyle=REBAR;ctx.lineWidth=Math.max(1,CAM.k*.05);
@@ -2595,7 +2710,15 @@ function drawColumns(xs,z,y0,s,lite){
     }
   });
 }
-function brickFace(pts,col){
+const PLASTER="#efe3cf",PLASTER2="#e3d2b6";
+function brickFace(pts,col,plaster){
+  if(plaster){
+    poly(pts,col);
+    /* sombra da laje de cima no reboco */
+    const[a,b,c,d]=pts;const g=ctx.createLinearGradient(0,d[1],0,d[1]+Math.max(4,CAM.k*.35));
+    g.addColorStop(0,"rgba(80,60,40,.22)");g.addColorStop(1,"rgba(80,60,40,0)");
+    ctx.fillStyle=g;poly(pts,g,false);return;
+  }
   poly(pts,col);
   /* juntas de argamassa: linhas paralelas à base, deslocadas a cada fiada */
   const[a,b,c,d]=pts;const rows=Math.max(2,Math.round(Math.hypot(d[0]-a[0],d[1]-a[1])/Math.max(3,CAM.k*.22)));
@@ -2613,6 +2736,17 @@ function windowRect(x0,x1,y0,y1,z,state,td,right){
   if(state===0){poly(pts,"#3a3f4a","rgba(255,255,255,.12)");return;}
   const lit=state===2;
   poly(pts,lit?"#ffd98a":shade(GLASS,right?.78:.95),lit?"#f1b453":"#eef4f8");
+  /* caixilho: moldura clara, montante no meio e travessa */
+  const[q0,q1,q2,q3]=pts,L=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
+  ctx.strokeStyle=lit?"rgba(150,95,30,.8)":"#f7f9fb";ctx.lineWidth=Math.max(1,CAM.k*.06);
+  ctx.beginPath();
+  let m0=L(q0,q1,.5),m1=L(q3,q2,.5);ctx.moveTo(m0[0],m0[1]);ctx.lineTo(m1[0],m1[1]);
+  m0=L(q3,q0,.38);m1=L(q2,q1,.38);ctx.moveTo(m0[0],m0[1]);ctx.lineTo(m1[0],m1[1]);
+  ctx.stroke();
+  ctx.lineWidth=Math.max(1.2,CAM.k*.09);ctx.strokeStyle=lit?"rgba(150,95,30,.9)":"#ffffff";
+  ctx.beginPath();ctx.moveTo(q0[0],q0[1]);[q1,q2,q3].forEach(q=>ctx.lineTo(q[0],q[1]));ctx.closePath();ctx.stroke();
+  /* peitoril */
+  ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(Math.min(q0[0],q1[0])-2,Math.max(q0[1],q1[1]),Math.abs(q1[0]-q0[0])+4,Math.max(1.5,CAM.k*.08));
   if(!lit){
     ctx.fillStyle="rgba(255,255,255,.35)";
     const[p0,p1,,p3]=pts;
@@ -2641,7 +2775,8 @@ function drawFloor(i,td,now){
     box(xa,xb,ySlab,ySlab+.3,z0-.05,z1+.12,col);
   }
   /* pilares do meio (laterais) e da frente */
-  drawColumns([x1],lerp(z0,z1,.5)+.17,y0,f.struct);
+  const colC=delivered?PLASTER2:null;
+  drawColumns([x1],lerp(z0,z1,.5)+.17,y0,f.struct,colC);
   /* alvenaria: 3 vãos na frente + lateral direita, enchendo em sequência */
   const bays=[[xs[0],xs[1]],[xs[1],xs[2]],[xs[2],xs[3]],"R"];
   const total=f.mason*bays.length,hWall=FH-.3;
@@ -2650,7 +2785,7 @@ function drawFloor(i,td,now){
     if(b==="R"){
       if(fill<=0)return;
       const h=hWall*fill,za=z0+.2,zb=z1-.2,x=x1+.02;
-      brickFace([P3(x,y0,zb),P3(x,y0,za),P3(x,y0+h,za),P3(x,y0+h,zb)],shade(BRICK,.8));
+      brickFace([P3(x,y0,zb),P3(x,y0,za),P3(x,y0+h,za),P3(x,y0+h,zb)],delivered?shade(PLASTER,.82):shade(BRICK,.8),delivered);
       if(fill>=1){
         const st=delivered?(night>.3?2:1):0;
         windowRect(za+.55,zb-.55,y0+.75,y0+hWall-.45,0,st,td,x+.005);
@@ -2659,14 +2794,24 @@ function drawFloor(i,td,now){
     }
     if(fill<=0)return;
     const xa=b[0]+.17,xb=b[1]-.17,h=hWall*fill,z=z1;
-    brickFace([P3(xa,y0,z),P3(xb,y0,z),P3(xb,y0+h,z),P3(xa,y0+h,z)],shade(BRICK,.95));
+    brickFace([P3(xa,y0,z),P3(xb,y0,z),P3(xb,y0+h,z),P3(xa,y0+h,z)],delivered?shade(PLASTER,.96):shade(BRICK,.95),delivered);
     if(fill>=1){
       const st=delivered?(night>.3?2:1):0;
       const w=xb-xa;
-      windowRect(xa+w*.18,xb-w*.18,y0+.7,y0+hWall-.4,z+.005,st,td);
+      if(delivered&&i===0&&bi===1){
+        /* entrada do prédio: porta de vidro e toldo */
+        poly([P3(xa+w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+1.75,z+.005),P3(xa+w*.22,y0+1.75,z+.005)],night>.3?"#ffd98a":"#2d4a66","#ffffff");
+        box(xa+w*.1,xb-w*.1,y0+1.85,y0+1.97,z,z+.6,"#2f6fb0");
+      }else windowRect(xa+w*.18,xb-w*.18,y0+.7,y0+hWall-.4,z+.005,st,td);
+      if(delivered&&i>0&&bi===1){
+        /* sacada com guarda-corpo de vidro */
+        box(xa-.1,xb+.1,y0+.02,y0+.16,z,z+.62,"#f2f2ee");
+        poly([P3(xa-.1,y0+.16,z+.62),P3(xb+.1,y0+.16,z+.62),P3(xb+.1,y0+.85,z+.62),P3(xa-.1,y0+.85,z+.62)],"rgba(170,215,240,.35)","rgba(255,255,255,.9)");
+        poly([P3(xb+.1,y0+.16,z+.62),P3(xb+.1,y0+.16,z),P3(xb+.1,y0+.85,z),P3(xb+.1,y0+.85,z+.62)],"rgba(150,200,230,.28)","rgba(255,255,255,.8)");
+      }
     }
   });
-  drawColumns(xs,z1,y0,f.struct);
+  drawColumns(xs,z1,y0,f.struct,colC);
   /* reboco e pintura quando o andar é entregue: faixa clara na laje */
   if(delivered){
     box(x0-.12,x1+.12,ySlab,ySlab+.3,z0-.05,z1+.12,"#eef0ea");
@@ -3054,12 +3199,21 @@ function drawTruck(t,td,now,realNow,dt){
   const pose=truckPose(t);
   const load=t.state==="baia"||t.state==="saindo"?t.unloadLeft/Math.max(1,t.qty):1;
   drawTruckModel(pose.x,pose.z,pose.ang,t.mat,load,{t:realNow,beacon:t.state!=="baia"&&Math.sin(realNow*7+t.id)>.2,headlights:td.night>.4});
+  if(t.rejected&&(t.state==="baia"||t.state==="saindo")){
+    const[lx,ly]=P3(pose.x,2.35,pose.z);
+    const txt="CHEIO · volta "+t.rejected+" "+MATERIALS[t.mat].unit;
+    ctx.font="800 11px Barlow,system-ui,sans-serif";const w=ctx.measureText(txt).width+12;
+    ctx.fillStyle="rgba(150,24,24,.94)";ctx.beginPath();ctx.roundRect(lx-w/2,ly-20,w,16,8);ctx.fill();
+    ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,lx,ly-12);
+  }
+  const unloadingNow=t.state==="baia"&&t.unloadLeft>.01&&S.stock[t.mat]<MATERIALS[t.mat].cap-.01;
   if(t.state==="baia"){
-    const frac=1-t.unloadLeft/Math.max(1,t.qty);
+    const frac=1-t.unloadLeft/Math.max(1,t.qty-(t.rejected||0));
     const from=[pose.x,1.0,pose.z];
     const to=t.mat==="concreto"?[DEPOT.silo.x+.4,DEPOT.silo.h-.3,DEPOT.silo.z+.3]:
       t.mat==="ferro"?[(DEPOT.rack.x0+DEPOT.rack.x1)/2,1.0,DEPOT.rack.z1]:[DEPOT.pallets.x0+1.1,1.0,DEPOT.pallets.z0+3.2];
-    if(t.mat==="concreto"){
+    if(!unloadingNow){}
+    else if(t.mat==="concreto"){
       const A=P3(from[0]-Math.cos(pose.ang)*1.5,.85,from[2]-Math.sin(pose.ang)*1.5),Bp=P3(to[0],to[1],to[2]);
       const mid=[(A[0]+Bp[0])/2,Math.min(A[1],Bp[1])-CAM.k*1.4];
       ctx.strokeStyle="#4b5360";ctx.lineWidth=Math.max(2,CAM.k*.14);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(mid[0],mid[1],Bp[0],Bp[1]);ctx.stroke();
@@ -3092,8 +3246,9 @@ function drawWorkerFigure(x,y,h,opts){
   ctx.strokeStyle="#33455c";ctx.lineWidth=h*.13;
   ctx.beginPath();ctx.moveTo(0,-h*.44-bob);ctx.lineTo(swing*opts.dir,-h*.05);ctx.stroke();
   ctx.beginPath();ctx.moveTo(0,-h*.44-bob);ctx.lineTo(-swing*opts.dir,-h*.05);ctx.stroke();
-  ctx.fillStyle=opts.vest;
-  ctx.beginPath();ctx.roundRect(-h*.17+bend*.4,-h*.8-bob,h*.34,h*.42,h*.09);ctx.fill();
+  ctx.fillStyle=opts.vest;ctx.strokeStyle="rgba(20,26,36,.45)";ctx.lineWidth=Math.max(.6,h*.035);
+  ctx.beginPath();ctx.roundRect(-h*.17+bend*.4,-h*.8-bob,h*.34,h*.42,h*.09);ctx.fill();ctx.stroke();
+  ctx.fillStyle="rgba(0,0,0,.16)";ctx.fillRect(bend*.4+h*.04,-h*.78-bob,h*.12,h*.38);
   ctx.fillStyle="rgba(240,248,255,.85)";ctx.fillRect(-h*.17+bend*.4,-h*.6-bob,h*.34,h*.06);
   ctx.strokeStyle="#b97f52";ctx.lineWidth=h*.1;
   if(opts.carry){
@@ -3145,7 +3300,7 @@ function drawRestArea(td){
 function drawRestLabel(){
   /* quantos estão parados, em cima do ponto de espera */
   const r=REST,info=idleInfo();
-  if(S.started&&S.phase==="dia"&&info.people>0){
+  if(S.started&&!S.finished&&!S.freePlay&&S.phase==="dia"&&info.people>0){
     const[px,py]=P3((r.x0+r.x1)/2,1.75,(r.z0+r.z1)/2);
     const txt="☕ "+info.people+" parado"+(info.people>1?"s":"");
     ctx.font="800 "+Math.max(10,Math.min(13,CAM.k*.5))+"px Barlow,system-ui,sans-serif";
@@ -3293,6 +3448,7 @@ function drawScene(now,realNow){
   drawSky(td,realNow);
   drawCity(td);
   drawGround(td,realNow);
+  drawShadows(td,now);
   /* itens do mundo, de trás para frente */
   /* camadas: 0 = dentro do lote, 1 = cerca, 2 = rua (na frente da cerca) */
   const items=[];
@@ -3307,6 +3463,8 @@ function drawScene(now,realNow){
   [[0.2,10.3],[7.9,10.3],[15.0,10.3]].forEach(([x,z])=>items.push({k:depthKey(x,0,z)+.01,f:()=>drawLamp(x,z,td)}));
   const h=clamp(CAM.k*.92,12,26),dark=td.night>.5;
   items.push({k:depthKey(REST.x0,0,REST.z0)-1.5,f:()=>drawRestArea(td)});
+  items.push({k:depthKey(.25,0,9.9),f:()=>drawProps(td)});
+  items.push({k:1,layer:1.5,f:()=>drawCones(td)});
   items.push({k:99,layer:1,f:drawRestLabel});
   workerSpecs(now).forEach(sp=>items.push({k:depthKey(sp.x,0,sp.z)+(sp.y>0?2:0),f:()=>{
     const[sx,sy]=P3(sp.x,sp.y,sp.z);
@@ -3634,6 +3792,7 @@ function refreshHUD(){
     chip.title=(i+1)+"º andar: "+label;
     chip.className="floor-chip"+(f.insp>=1?" done":f.mason>=1?" insp":f.struct>=1?" alv":f.struct>0?" estr":"");
   });
+  checkDecisions();
   renderAlerts();
   refreshCards();
 }
@@ -3646,11 +3805,10 @@ function currentAlert(){
   const reason=S.phase==="dia"?S.idleReason:"";
   /* 1) caixa apertado */
   if(S.cash<dailyBurn()*2){
-    if(!S.warnedCash){S.warnedCash=true;log("Aviso de fluxo: caixa cobre menos de 2 dias de diárias; compromissos futuros de "+fmt(commitments())+".","bad");}
     return {kind:"bad",sig:"cash"+Math.floor(S.cash/500),
       html:"⚠️ <b>Caixa apertado:</b> "+fmt(S.cash)+" · queima "+fmt(dailyBurn())+"/dia"+
         (commitments()>0?" · compromissos "+fmt(commitments()):""),
-      action:{label:"Vender sobra",fn:()=>sellSurplus()}};
+      action:null};
   }
   if(S.cash>dailyBurn()*3)S.warnedCash=false;
   /* 2) frente parada por falta de material/equipe */
@@ -3666,14 +3824,14 @@ function currentAlert(){
       return {kind:"warn",sig:"falta"+k+(next?next.dueDay:0),
         html:"⚠️ <b>Falta "+m.name.toLowerCase()+"</b> — "+st.name.toLowerCase()+" parada, equipe custando "+fmt(idle.rate)+"/dia"+
           (next?". Próxima entrega dia "+next.dueDay:". Nada programado")+".",
-        action:canAfford(cost)?{label:"Emergencial "+fmt(cost),fn:()=>orderEmergency(k,m.orderQty)}:null};
+        action:{label:"Materiais",fn:()=>goTab("entregas","materiais")}};
     }
     if(st&&(reason==="sem-equipe"||reason==="sem-servente"||reason==="sem-engenheiro"||reason==="pouco-servente")){
       const txt=reason==="sem-engenheiro"?"⚠️ <b>Inspeção travada:</b> sem engenheiro o andar não libera."
         :reason==="sem-equipe"?"⚠️ <b>Sem equipe</b> pra "+st.name.toLowerCase()+"."
         :"⚠️ <b>Faltam serventes:</b> a frente está sem apoio"+(S.chars.pedro.active?" (Pedro já reduz pra 2)":"")+".";
       if(lastIdleShown!==reason){lastIdleShown=reason;log("Gargalo: "+txt.replace(/<[^>]+>/g,""),"bad");}
-      return {kind:"warn",sig:reason,html:txt,
+      return {kind:reason==="pouco-servente"?"info":"warn",sig:reason,html:txt,
         action:{label:reason==="sem-engenheiro"?"Personagens":"Equipe",
                 fn:()=>goTab(reason==="sem-engenheiro"?"personagens":"equipe")}};
     }
@@ -3682,16 +3840,58 @@ function currentAlert(){
   if(S.phase==="dia"&&idle.rate>=700&&S.hour>=10){
     return {kind:"info",sig:"idle"+idle.people,
       html:"👷 <b>Equipe parada:</b> "+idle.people+" pessoa(s) · "+fmt(idle.rate)+"/dia · hoje já foram "+fmt(S.idleToday)+".",
-      action:{label:"Equipe",fn:()=>goTab("equipe")}};
-  }
-  /* 4) hora extra no fim da tarde */
-  if(S.phase==="dia"&&!S.overtime&&S.hour>=14.5&&S.hour<18){
-    const cost=Math.round((dailyBurn()-CRANE_RENT)*0.5);
-    return {kind:"info",sig:"overtime",
-      html:"⏰ <b>Hora extra hoje?</b> Até as 20h por "+fmt(cost)+" · amanhã, 12% de evento.",
-      action:canAfford(cost)?{label:"Decidir",fn:()=>overtimeDecision()}:null};
+      action:{label:"Ver equipe",fn:()=>goTab("equipe")}};
   }
   return null;
+}
+/* Todo aviso que pede uma escolha vira decisão: o relógio para na hora,
+   uma decisão por vez. Os avisos no topo ficam só como lembrete. */
+function checkDecisions(){
+  if(!S.started||S.finished||S.phase!=="dia"||S.decisionOpen)return;
+  S.asked=S.asked||{};
+  const once=key=>{if(S.asked[key])return false;S.asked[key]=1;return true;};
+  /* caixa apertado */
+  if(S.cash<dailyBurn()*2&&!S.warnedCash){
+    S.warnedCash=true;
+    log("Aviso de fluxo: caixa cobre menos de 2 dias de diárias; compromissos futuros de "+fmt(commitments())+".","bad");
+    decisionBalloon("cash","⏸ Caixa apertado",
+      "O caixa tem <b>"+fmt(S.cash)+"</b> e a obra queima <b>"+fmt(dailyBurn())+"/dia</b>"+
+      (commitments()>0?", com <b>"+fmt(commitments())+"</b> em compromissos ainda por vir":"")+". Se zerar, a fase acaba.",
+      [{label:"Vender sobra do estoque",fn:()=>sellSurplus()},
+       {label:"Rever entregas",cls:"ghost",fn:()=>setTimeout(()=>goTab("entregas","agenda"),50)},
+       {label:"Seguir assim",cls:"light",fn:()=>log("Decisão: seguir com o caixa apertado.","warn")}],1);
+    return;
+  }
+  const reason=S.idleReason,st=activeStage();
+  if(reason&&st){
+    if(reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]&&once(reason+":"+S.day)){
+      const k=reason.slice(4),m=MATERIALS[k],idle=idleInfo();
+      const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
+      const next=S.deliveries.filter(d=>d.mat===k&&["agendada","atrasada"].includes(d.status)).sort((a,b)=>a.dueDay-b.dueDay)[0];
+      decisionBalloon("falta-"+k,"⏸ Acabou "+m.name.toLowerCase(),
+        "A "+st.name.toLowerCase()+" parou: não tem <b>"+m.name.toLowerCase()+"</b> no depósito e a equipe parada custa <b>"+fmt(idle.rate)+"/dia</b>. "+
+        (next?"A próxima entrega programada é no <b>dia "+next.dueDay+"</b>.":"<b>Nada programado</b> desse material."),
+        [{label:canAfford(cost)?"Emergencial "+fmt(cost):"Emergencial (sem caixa)",disabled:!canAfford(cost),fn:()=>orderEmergency(k,m.orderQty)},
+         {label:"Programar entregas",cls:"ghost",fn:()=>setTimeout(()=>goTab("entregas","materiais"),50)},
+         {label:next?"Esperar o dia "+next.dueDay:"Esperar",cls:"light",fn:()=>log("Decisão: esperar a entrega de "+m.name.toLowerCase()+".","warn")}],2);
+      return;
+    }
+    if((reason==="sem-equipe"||reason==="sem-servente"||reason==="sem-engenheiro")&&once(reason+":"+S.day)){
+      const eng=reason==="sem-engenheiro";
+      decisionBalloon("gargalo-"+reason,eng?"⏸ Inspeção travada":"⏸ Frente sem gente",
+        eng?"Sem engenheiro na obra, a inspeção não libera o andar e a medição não entra no caixa."
+           :reason==="sem-equipe"?"Ninguém pra tocar a "+st.name.toLowerCase()+": a frente está parada."
+           :"Sem servente, ninguém leva material pras frentes e tudo para.",
+        [{label:eng?"Contratar engenheiro":"Contratar equipe",fn:()=>setTimeout(()=>goTab(eng?"personagens":"equipe"),50)},
+         {label:"Deixar parado",cls:"light",fn:()=>log("Decisão: manter a frente parada por enquanto.","warn")}],2);
+      return;
+    }
+  }
+  /* hora extra: pergunta uma vez por dia no fim da tarde, se tem frente andando */
+  const fr=fronts();
+  if(!S.overtime&&S.hour>=16&&S.hour<17.5&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)&&once("hx:"+S.day)){
+    overtimeDecision();
+  }
 }
 function renderAlerts(){
   const slot=$("alertSlot");if(!slot)return;
