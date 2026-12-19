@@ -24,13 +24,25 @@ Balanceamento refeito com simulação (1.500 partidas/cenário): plano base pass
 Cena ocupando a tela inteira, zero rolagem, menus como folhas sobrepostas, planejamento em telas cheias visuais.
 **Playtest:** piorou — planejamento pré-configurado e maçante; +1 caminhão aumentava todos os recursos; bonecos tipo Paint sobre imagem estática, caminhões enormes deslizando, guindaste só com corda em linha reta; chuva como chuvisco de TV antiga; caixa negativo sem crédito explicado; avisos sobrepostos, jogo sem pausar para decisões e derrota só após entregar toda a fila. Captura em `assets/playtests/v4-captura-felipe.png`.
 
-### v5 — redesenho dos seis pontos (atual)
+### v5 — redesenho dos seis pontos
 Planejamento do zero em 3 decisões (Equipe/Fornecedores/Agenda) com consequência imediata; pedidos e agenda individuais por material com cancelar/remarcar por entrega; caminhões proporcionais com sombra e trajeto, trabalhadores pequenos com capacete/colete, guindaste com carrinho na lança e cabo vertical; chuva com gotas, respingo e poças; compra sem caixa bloqueada e caixa zerando parando o jogo na hora com fila congelada e oferta de empréstimo de teste; eventos pausando de verdade, um por vez, sem sobrepor o dock. Tela fixa e zero rolagem mantidos.
 
 **Verificação:** jogado em viewport de celular (+1 betoneira mexe só no concreto; caixa zerando congela a fila em R$ 0 sem novas cobranças; evento congela o relógio; chuva sem chuvisco).
 **Pendências conhecidas:**
 - Projeção do plano básico mostra ~R$ 2,4 mil de sobra, mas a simulação completa fecha ~R$ 2,1 mil: a projeção perde um boleto de R$ 282 cobrado no fechamento. Correção adiada para depois do playtest da v5.
 - Veredito do playtest da v5 pendente (planejamento gostoso de decidir? cena parou de parecer colagem?).
+
+### v6 — cena desenhada em código e fluxo de celular (2026-12-19)
+**Problema encontrado na v5 do repositório:** a cena da obra carregava `assets/cena.webp` e os caminhões por caminho montado em código (`"assets/"+n`), que nunca foi embutido no HTML. Fora do Muse, a obra aparecia como um céu azul vazio, sem prédio, guindaste, depósito nem caminhões. Em celular de 360×640, as telas sem rolagem cortavam o fornecedor de blocos (sem ele não dá pra avançar), o terceiro pedido de material e a agenda.
+
+**O que mudou:**
+- Cena inteira desenhada em canvas, num traço só (2,5D com sombreamento chapado): prédio que sobe pilar por pilar, laje de madeira virando concreto, alvenaria fechando os vãos, janelas que aparecem na inspeção e acendem à noite; guindaste de torre que gira, com carrinho e cabo vertical, sobe junto com o prédio; depósito onde o estoque é visível (nível do silo, camadas de vergalhão, paletes de bloco); caminhões montados em 3D que viram nas curvas, betoneira com balão girando, descarga com mangote/peças voando; andaime com tela, céu com hora do dia, noite com luz de poste e chuva com poças.
+- Ícones de caminhão e retratos dos personagens gerados pelo mesmo desenho: sai a arte com cara de IA, o HTML cai de 4,4 MB para ~210 KB e abre rápido no celular.
+- Abertura com o nome do jogo sobre a cena viva; aviso para girar o celular quando ele está deitado.
+- Celular: folhas e planejamento rolam quando não cabem (nada mais fica cortado), dock com personagens compactos, avisos sobem para o céu e deixam rua e depósito à vista, etiquetas de estoque tocáveis abrem os pedidos, chips de andar compactos com a cor da etapa.
+- Regras, simulação e balanceamento intocados.
+
+**Verificação:** jogado em 390×844, 360×640 e 1280×800 (abertura, 3 passos do planejamento, obra a 4×, decisões, noite, chuva, caixa zerando e obra entregue), sem erro de JavaScript. Capturas em `assets/playtests/v6/`.
 
 ## Em aberto
 
