@@ -51,6 +51,25 @@ Planejamento do zero em 3 decisões (Equipe/Fornecedores/Agenda) com consequênc
 
 **Verificação:** jogado em 390×844, 360×640 e 1280×800 (abertura, 3 passos do planejamento, obra a 4×, decisões, noite, chuva, caixa zerando e obra entregue), sem erro de JavaScript. Capturas em `assets/playtests/v6/`.
 
+
+**Ajustes do terceiro playtest (2026-12-19):**
+- Falta de material com caminhão daquele material já na fila (ou com entrega marcada para mais tarde no dia) não abre mais a decisão de emergencial: vira lembrete "a caminho", sem pausar.
+- Entregas chegam na ordem agendada: na agenda do planejamento, a ordem dos toques num dia é a ordem de chegada (as bolinhas do dia mostram a fila). Sobra devolvida por depósito cheio chega primeiro no dia seguinte.
+- Caminhão mais ágil no canteiro: entrar, descarregar e sair levava ~2,4 h de jogo; agora ~0,8 h (não freia em cada curva, descarrega em ~25 min).
+
+### v7 — cena em 3D e cartões novos (2026-12-19)
+**Pedido do playtest:** "caminhões parecem caixas de fósforo, guindaste palitos, árvores são bolas, cards feios".
+
+**O que mudou:**
+- Cena do canteiro refeita em 3D com three.js (`prototype/scene3d.js`), com luz do sol que anda com a hora, sombras projetadas, neblina de distância, noite com postes e janelas acesas, chuva. Todos os modelos são feitos em código: caminhões com cabine arredondada, para-brisa e janelas de vidro, grade cromada, faróis, retrovisores, rodas com aro e porcas, giroflex, tanque e escapamento; betoneira com balão torneado e listrado girando, funil, bica, caixa d'água e escada; carreta de ferro com feixes de vergalhão cintados; munck com guindauto dobrado e paletes de bloco embalados. Guindaste de torre treliçado de verdade (mastro, lança triangular, contra-lança com contrapesos, tirantes, cabine, carrinho, cabo, moitão com gancho e carga). Prédio com pilares e gaiola de ferro, escoras, fôrma e malha da laje, blocos cerâmicos com textura, caixilhos, sacadas de vidro, porta com toldo e cobertura com caixa d'água. Árvores baixo-poli com copa irregular, pinheiros, casas vizinhas com telhado, rua de trás.
+- Equipe em 3D (capacete, colete refletivo, braços e pernas animados carregando bloco ou vergalhão), parados no ponto de espera.
+- Pinça (ou roda do mouse) aproxima, arrastar move, dois toques voltam ao enquadramento.
+- Miniaturas dos caminhões e rostos dos personagens renderizados em 3D para os cartões.
+- Cartões e painéis redesenhados: vidro com desfoque, botões "de jogo" com peso, retratos com aro na cor do personagem, folhas com alça, decisão em cartão claro com faixa laranja e botões grandes.
+- Sem WebGL (ou com `?2d`), o jogo segue com a cena 2D da v6.
+
+**Verificação:** 390×844, 360×640 e 1280×800, dia, chuva, noite, obra entregue, planejamento, folhas e decisões, sem erro de JavaScript. Capturas em `assets/playtests/v7/`.
+
 ## Em aberto
 
 - Nível de detalhe dos recursos (equipes, materiais, equipamentos).
