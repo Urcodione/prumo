@@ -1,0 +1,42 @@
+# Prumo — design e regras
+
+## Conceito
+
+- Jogo para celular, tipo city builder focado em **um prédio** que cresce andar por andar.
+- O jogador começa com um caixa e precisa comprar horas-máquina, pedreiros, engenheiro, fundação, ferro, concreto, guindastes e fechar contratos de fornecimento de material. Construir e administrar: **o dinheiro precisa dar certo**.
+- Cada "mapa" é um prédio diferente, com recursos, caixa inicial e prazos diferentes.
+- Monetização pensada desde o início: pacotes para alavancar ou não perder a fase (ex.: empréstimo ao zerar o caixa).
+
+## Decisões centrais
+
+- **Não é idle.** Fase mediana de ~15 minutos (maiores depois), pausável. A obra opera enquanto o jogador olha, decide e lida com eventos.
+- **Mão na massa:** o jogador controla quase tudo.
+- **Caixa depende do contrato da fase:** verba toda upfront ou pagamento por etapa. Em fase de verba fechada, mini-objetivos com bônus permitem aumentar a verba sem dinheiro real.
+- **Caixa zerou no meio da obra = perde a fase**, com oferta de empréstimo por dinheiro real para continuar; se não comprar, a fase finaliza. Sem crédito escondido: compra sem caixa não acontece e a derrota é imediata, com a fila de entregas congelada.
+- **Dia de obra 7h–18h** (~1 minuto no 1x). Sem hora extra autorizada, às 18h uma animação encerra o dia, passa a noite e amanhece. Hora extra gera % de evento aleatório no dia seguinte (acidente, perda de material).
+- **Segurança do trabalho** é sistema do jogo, não enfeite.
+- **Estoque com limite** por material, para existirem entrega, atraso, eventos e a animação dos caminhões. Numerozinho sutil sobre cada pilha, baixando na retirada e subindo na descarga.
+- **Promoções de material por quantidade**, ocupando espaço do estoque e reduzindo o espaço dos outros itens.
+- **Layout da fase é desenhado pela equipe do jogo**, não montado pelo jogador. Canteiro aberto, com respiro: rotas de ida e volta, fila de entregas, betoneira entrando e saindo, baia de descarga, depósito organizado.
+- **O foco é o fluxo de recursos** entrando e saindo do canteiro — é isso que dá imersão. O zoom afasta conforme os andares sobem.
+- **Personagens nomeados com bônus exatos e legíveis**, contrato com renovação semanal: Jorge (+2 dias de prazo), Pedro (−2 serventes necessários), Luiz (−3% no concreto). Nada de qualidade abstrata ou defeito escondido.
+- **Nota final concreta:** tempo, dinheiro que sobrou, horas extras usadas, estoque que sobrou.
+- **Consequências imediatas e visíveis** na escala do dia de ~1 minuto. Inspeção é obrigatória, não dá para pular. Mudança do cliente precisa de espaço físico real no design da fase.
+- **Tela fixa, sem rolagem:** cena inteira com HUD, menus, botões e áreas sobre ela. Nada de planilha.
+- **Planejamento pré-obra** faz parte do jogo: desenho do prédio como precisa ficar, cotação, compra e programação de entregas a partir do consumo diário da equipe — mas sem vir pré-configurado; as decisões precisam ser gostosas de fazer, e cada material/caminhão tem controle individual.
+- **Evento de decisão pausa o relógio**, um por vez, sem botões sobrepostos. Chuva é gota com respingo, nunca riscos na tela.
+
+## Regra de ouro
+
+Toda tarefa exige equipe certa, material, transporte/equipamento e etapa anterior liberada. O jogador remove gargalos em vez de clicar para construir.
+
+## Arte
+
+- Referência visual: `assets/conceito/06-tela-referencia.webp` (prédio à esquerda com andares em etapas diferentes, guindaste içando, canteiro amplo à direita, HUD em pílulas, cartões de personagem embaixo).
+- A arte gerada inicial tem cara de IA; a direção definitiva busca traço próprio, na linha Canva/Tripo.
+- Arte precisa ser coerente em escala e animação: nada de figuras em escala errada deslizando sobre imagem estática.
+
+## Tecnologia
+
+- Protótipo nasce no navegador para validar o loop; **Godot é o canal definitivo**.
+- Protótipo como sandbox de validação, sem limites artificiais: comprar várias coisas ao mesmo tempo, testar travas (ex.: contratar 2 engenheiros) e tentar quebrar a base como usuário.
