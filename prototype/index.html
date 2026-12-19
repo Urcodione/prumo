@@ -2261,6 +2261,7 @@ const STAGING={x:8.7,z:9.15};               /* onde o guindaste pega a carga */
 const DEPOT={silo:{x:9.25,z:5.2,r:.62,h:3.0},rack:{x0:10.2,x1:11.95,z0:4.9,z1:5.8},
   pallets:{x0:12.35,z0:4.8,cols:2,rows:4}};
 const BAY={x0:11.25,x1:13.0,z0:7.55,z1:9.15};
+const RESERVED={x0:14.0,x1:15.3,z0:8.85,z1:10.15}; /* área reservada do aditivo */
 const CAM={k:22,ox:0,oy:0,kTarget:22,ready:false};
 const V3={x:SKEW,y:DEPTH,z:1};             /* direção "para o observador" */
 
@@ -2507,6 +2508,12 @@ function drawGround(td,realNow){
   for(let i=-6;i<12;i++){const a=P3(BAY.x0+i*.35,0,BAY.z1),b=P3(BAY.x0+i*.35+1.6,0,BAY.z0);
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}
   ctx.restore();
+  /* área reservada: só ali cabe a mudança do cliente */
+  if(!S.additive.accepted){
+    ctx.save();ctx.setLineDash([CAM.k*.25,CAM.k*.18]);
+    groundPoly([[RESERVED.x0,RESERVED.z0],[RESERVED.x1,RESERVED.z0],[RESERVED.x1,RESERVED.z1],[RESERVED.x0,RESERVED.z1]],"rgba(62,166,255,.10)","rgba(62,166,255,.7)");
+    ctx.restore();
+  }
   /* área de içamento do guindaste */
   groundPoly([[STAGING.x-.75,STAGING.z-.5],[STAGING.x+.75,STAGING.z-.5],[STAGING.x+.75,STAGING.z+.5],[STAGING.x-.75,STAGING.z+.5]],"rgba(242,107,29,.12)","rgba(242,107,29,.55)");
   /* calçada, rua e calçada da frente */
@@ -2546,6 +2553,17 @@ function drawFence(td){
   [[10.45,11.65],[12.85,14.05]].forEach(([a,b])=>{
     [a,b].forEach(x=>box(x-.12,x+.12,0,1.25,10.38,10.62,"#e9ecef"));
   });
+}
+function drawGourmet(td){
+  /* aditivo: área gourmet subindo na área reservada */
+  if(!S.additive.accepted)return;
+  const r=RESERVED;
+  const t=S.additive.done?1:clamp(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2,0.15,.95);
+  box(r.x0,r.x1,0,.15,r.z0,r.z1,"#cfc8bb");
+  const ph=FH*.85*Math.min(1,t*1.6);
+  [[r.x0+.1,r.z0+.1],[r.x1-.25,r.z0+.1],[r.x0+.1,r.z1-.25],[r.x1-.25,r.z1-.25]].forEach(([x,z])=>box(x,x+.15,.15,.15+ph,z,z+.15,WOOD));
+  if(t>.6)box(r.x0-.1,r.x1+.1,.15+ph,.32+ph,r.z0-.1,r.z1+.1,S.additive.done?"#b5543a":WOOD);
+  if(S.additive.done){box(r.x0+.5,r.x1-.5,.15,.7,r.z0+.5,r.z1-.5,"#8a6a4a");}
 }
 function drawLamp(x,z,td){
   box(x-.06,x+.06,0,3.0,z-.06,z+.06,"#5d6673",{stroke:false});
@@ -3135,6 +3153,7 @@ function drawScene(now,realNow){
   items.push({k:8.6,f:()=>{drawCrane(td,now);}});
   items.push({k:depthKey(BLD.x0,0,BLD.z1+.6),f:()=>{drawScaffold(td);drawFrontHighlight(now);}});
   items.push({k:0,layer:1,f:()=>drawFence(td)});
+  items.push({k:depthKey(RESERVED.x0,0,RESERVED.z1),f:()=>drawGourmet(td)});
   [[0.2,10.3],[7.9,10.3],[15.0,10.3]].forEach(([x,z])=>items.push({k:depthKey(x,0,z)+.01,f:()=>drawLamp(x,z,td)}));
   const h=clamp(CAM.k*.78,10,22),dark=td.night>.5;
   workerSpecs(now).forEach(sp=>items.push({k:depthKey(sp.x,0,sp.z)+(sp.y>0?2:0),f:()=>{
