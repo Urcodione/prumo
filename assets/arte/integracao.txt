@@ -1,0 +1,8 @@
+PRUMO • Dados de integração
+Extraia assets/arte/ na raiz do projeto. A abertura é a segunda composição, com logo separado.
+Equipe • 192 × 256 px, faixa horizontal. Direita por padrão, sufixo -tras-direita para a segunda vista. Andando e carregando 8 quadros, trabalhando e prancheta 6, parado 4.
+Frota • 768 × 512, 00 direita, sentido horário na tela em passos de 45 graus. O balão isolado gira em vista lateral em 4 quadros. O tanque opaco tem o mesmo exterior cheio e vazio.
+GLB • +X frente, +Y cima, metros. Nós roda_* giram no Z local e balao no X local. O jogo controla as rotações.
+Prédio • 1200 × 900, manter o retângulo completo. Passo vertical 330 px. Sobrepor paredes aos pilares. Alternar formas e laje. O andar pronto substitui a estrutura. Térreo e pavimentos compartilham camadas de construção.
+Guindaste • Topo com pivô comum (800, 514) e ponta a 720 px na vista lateral. Mastro com passo de 314 px. Desenhar o cabo no jogo.
+Cenário • 2160 × 2340, portões centrados em cerca de 24% e 75% da largura. Dia e noite são ilustrações distintas. Conferir a transição no motor. Ícones claros para fundo escuro.

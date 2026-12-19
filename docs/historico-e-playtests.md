@@ -70,6 +70,20 @@ Planejamento do zero em 3 decisões (Equipe/Fornecedores/Agenda) com consequênc
 
 **Verificação:** 390×844, 360×640 e 1280×800, dia, chuva, noite, obra entregue, planejamento, folhas e decisões, sem erro de JavaScript. Capturas em `assets/playtests/v7/`.
 
+
+### v8 — arte ilustrada embarcada (2026-12-19)
+**Ajustes antes da arte:** a obra começa sem pedreiro (só armador e servente são obrigatórios; sem pedreiro o planejamento avisa que a alvenaria espera a contratação). Cena 3D com menos brilho e resolução cheia da tela.
+
+**Arte recebida** (gerada a partir de `docs/guia-de-arte.md`): 180 peças no formato pedido, mais modelos GLB dos caminhões. Originais em `assets/arte/`; versão para celular em `prototype/arte/` (WebP, metade da resolução nos sprites, cenário a 1440 px): de 14,6 MB para ~2,5 MB.
+
+**O que mudou:**
+- Cena padrão passa a ser a ilustrada (`prototype/sceneArt.js`): cenário de dia e de noite com transição, prédio em camadas por etapa (pilares de ferro, pilares de concreto, fôrma, laje, alvenaria 25 a 100%, andar pronto e aceso à noite, cobertura), andaime e tela no andar em obra, guindaste com mastro que cresce, topo em 8 direções, cabo, moitão e carga, caminhões em 8 direções cheios e vazios, equipe animada pelas folhas de sprite (andando, carregando, trabalhando, parado, de frente e de costas), depósito com silo, cavaletes de 0 a 6 camadas e paletes cheios ou vazios, objetos do canteiro e área gourmet em 3 estágios. Pinça, arrasto e dois toques continuam.
+- Caminho dos caminhões ajustado ao cenário: entram pelo portão da esquerda, descarregam na baia no meio do lote e saem pelo da direita (`ROAD` guarda a cabeça da fila e o ponto de entrar).
+- Interface: retratos ilustrados, caminhões dos cartões com a arte, ícones SVG no dock, no topo e na equipe, abertura ilustrada com o logo.
+- Ainda não usados: modelos GLB (servem para a cena 3D ou para o Godot), retratos feliz e preocupado, balão girando em vista lateral, árvores, arbustos e postes avulsos (o cenário já os traz).
+
+**Verificação:** 390×844, 360×640 e 1280×800, dia, chuva, noite, obra entregue com área gourmet, planejamento e folhas, sem erro de JavaScript.
+
 ## Em aberto
 
 - Nível de detalhe dos recursos (equipes, materiais, equipamentos).

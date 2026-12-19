@@ -654,6 +654,20 @@
   .b-decision .row{padding:2px 14px 0;flex-direction:column;gap:9px}
   .b-decision .row .btn{width:100%;min-height:46px;font-size:15.5px}
   .b-decision .row .btn.ghost{background:linear-gradient(180deg,#2a4e7c,#1a3558);color:#fff}
+
+  /* cena ilustrada: abertura, logo e ícones da arte */
+  .title-bg.art{background:linear-gradient(180deg,rgba(8,18,34,0) 0%,rgba(8,18,34,0) 42%,rgba(8,18,34,.8) 66%,rgba(8,18,34,.96) 100%),var(--abertura) center 30%/cover no-repeat}
+  .art-logo{width:min(82%,330px);height:auto;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+  .title-bg.art .title-logo h1{display:none}
+  img.art-ico{width:22px;height:22px;display:block}
+  .dock-btn img.art-ico{width:20px;height:20px;padding:5px;box-sizing:content-box;border-radius:10px;background:linear-gradient(180deg,#3d6aa3,#26497a);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+  .dock-btn:nth-child(1) img.art-ico{background:linear-gradient(180deg,#4bb3ff,#1e74d6)}
+  .dock-btn:nth-child(2) img.art-ico{background:linear-gradient(180deg,#ff9a4d,#e5631a)}
+  .dock-btn:nth-child(3) img.art-ico{background:linear-gradient(180deg,#46d18a,#1e9e57)}
+  .coin img.art-ico{width:20px;height:20px}
+  .gear-btn img.art-ico{width:24px;height:24px}
+  .crew-ico img.art-ico{width:30px;height:30px}
+  .char-card .portrait img,.char-img,.char-pick img,.eng-card img{object-fit:cover;object-position:center 20%}
 </style>
 </head>
 <body>
@@ -1842,6 +1856,7 @@ function supplierDelayEvent(d,sup){
 /* Movimento dos caminhões no mundo isométrico */
 const BAY_WP=[{x:11,y:11.55},{x:11,y:9.7},{x:12.05,y:8.35}];
 const EXIT_WP=[{x:13.45,y:8.35},{x:13.45,y:11.55},{x:21,y:11.55}];
+const ROAD={queueHead:9.2,gateTrigger:8.4}; /* cabeça da fila e ponto de entrar no portão (a cena ilustrada ajusta) */
 const QUEUE_GAP=3.35; /* caminhão tem ~2,9 de comprimento: fila sem encostar */
 function moveWorld(t,tx,ty,speed,dt,pass){
   const dx=tx-t.wx,dy=ty-t.wy,d=Math.hypot(dx,dy);
@@ -1869,9 +1884,9 @@ function updateTrucks(dt){
     const speed=1.55;
     if(t.state==="rua"){
       const idx=queue.indexOf(t);
-      let slotX=9.2-idx*QUEUE_GAP;
+      let slotX=ROAD.queueHead-idx*QUEUE_GAP;
       if(idx>0)slotX=Math.min(slotX,queue[idx-1].wx-QUEUE_GAP);
-      if(idx===0&&!inBay&&t.wx>8.4){
+      if(idx===0&&!inBay&&t.wx>ROAD.gateTrigger){
         t.state="entrando";t.wp=0;
         log("Portão liberado: "+MATERIALS[t.mat].truck+" de "+MATERIALS[t.mat].name.toLowerCase()+" entrando pra baia.");
       }else moveWorld(t,slotX,11.55,slotX-t.wx>3?speed*2.6:speed,dt);
@@ -4179,6 +4194,7 @@ log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de 3 andares, prazo de
 requestAnimationFrame(tick);
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./scene3d.js"></script>
+<script type="module">/* cena 3D só com ?3d; a padrão é a ilustrada (sceneArt.js) */if(/[?&]3d\b/.test(location.search))import("./scene3d.js");</script>
+<script type="module" src="./sceneArt.js"></script>
 </body>
 </html>

@@ -1233,7 +1233,7 @@ function bust(lk){
 /* ligação com o jogo                                                  */
 /* ------------------------------------------------------------------ */
 try{
-  if(/[?&]2d\b/.test(location.search))throw new Error("cena 2D pedida na URL");
+  if(!/[?&]3d\b/.test(location.search))throw new Error("cena 3D só com ?3d (a padrão é a ilustrada)");
   init();
   G.drawScene=frame;
   G.P3=(x,y,z)=>project(x,y,z);
@@ -1242,6 +1242,6 @@ try{
   document.documentElement.classList.add("s3d");
   window.PRUMO3D={scene,camera,renderer,THREE};
 }catch(e){
-  console.warn("Prumo: cena 3D indisponível, seguindo com a 2D.",e);
+  if(/[?&]3d\b/.test(location.search))console.warn("Prumo: cena 3D indisponível, seguindo com a 2D.",e);
   if(canvas)canvas.remove();const old=document.getElementById("scene");if(old)old.style.display="";
 }
