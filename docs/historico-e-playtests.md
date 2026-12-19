@@ -42,6 +42,8 @@ Planejamento do zero em 3 decisões (Equipe/Fornecedores/Agenda) com consequênc
 - Celular: folhas e planejamento rolam quando não cabem (nada mais fica cortado), dock com personagens compactos, avisos sobem para o céu e deixam rua e depósito à vista, etiquetas de estoque tocáveis abrem os pedidos, chips de andar compactos com a cor da etapa.
 - Regras, simulação e balanceamento intocados.
 
+**Ajustes do primeiro playtest da v6 (2026-12-19):** caminhões redesenhados com mais detalhe (cabine com para-brisa inclinado, rodas redondas com cubo, grade e faróis, balão listrado girando, ferragem amarrada, munck com coluna, lança e paletes embalados); agora nascem fora da tela e chegam pela rua, fazem fila com folga (sem encostar) e fazem a curva com eixo traseiro arrastado, passando pelos portões alargados sem atravessar a cerca. Toda pessoa contratada aparece: quem trabalha está na frente dela (até 9 por função) e quem está parado espera no ponto de espera da obra, com a contagem em cima. À noite a equipe vai embora.
+
 **Verificação:** jogado em 390×844, 360×640 e 1280×800 (abertura, 3 passos do planejamento, obra a 4×, decisões, noite, chuva, caixa zerando e obra entregue), sem erro de JavaScript. Capturas em `assets/playtests/v6/`.
 
 ## Em aberto
