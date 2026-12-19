@@ -1329,10 +1329,14 @@ function planTotals(){
     boletos:active.reduce((s,c)=>s+(c.perBoleto||0)*c.trucks,0),
   };
 }
+const CREW_REQUIRED=["servente","armador"]; /* pedreiro entra quando a alvenaria abrir */
 function planWarnings(){
   const w=[],f=forecast(),tot=planTotals();
   if(!engineer())w.push({kind:"bad",text:"<b>Sem engenheiro a obra não começa.</b> Ele é obrigatório e libera as inspeções."});
-  Object.keys(CREW).forEach(k=>{if(S.crew[k]<=0)w.push({kind:"bad",text:"<b>Sem "+CREW[k].name.toLowerCase()+"</b> a frente correspondente não anda."});});
+  /* só quem trabalha desde o 1º dia é obrigatório: pedreiro pode ser contratado quando a alvenaria abrir */
+  Object.keys(CREW).forEach(k=>{if(S.crew[k]<=0){
+    if(CREW_REQUIRED.includes(k))w.push({kind:"bad",text:"<b>Sem "+CREW[k].name.toLowerCase()+"</b> a frente correspondente não anda."});
+    else w.push({kind:"warn",text:"<b>Sem "+CREW[k].name.toLowerCase()+" por enquanto:</b> a alvenaria só anda quando você contratar (a contratação na obra chega no mesmo dia se for antes das 14h)."});}});
   Object.keys(MATERIALS).forEach(k=>{
     if(!supplierChosen(k))w.push({kind:"bad",text:"<b>"+MATERIALS[k].name+":</b> escolha um fornecedor."});
     const m=MATERIALS[k],need=remainingNeed(k),have=S.stock[k]+scheduledQty(k);
@@ -1487,10 +1491,11 @@ function placeOrder(mat){
 /* ---------------- Consequência visível do plano ---------------- */
 function consequenceHTML(){
   const f=forecast(),tot=planTotals(),proj=projectedFinal();
-  const crewOk=Object.keys(CREW).every(k=>S.crew[k]>0);
+  const crewOk=CREW_REQUIRED.every(k=>S.crew[k]>0);
   const eng=engineer();
   let termina,terminaCls="";
   if(!eng||!crewOk){termina="monte a equipe";terminaCls="warn small";}
+  else if(S.crew.pedreiro<=0){termina="pedreiro depois";terminaCls="warn small";}
   else if(isFinite(f.totalDays)){
     termina="~"+Math.ceil(f.totalDays)+" dias";
     terminaCls=f.totalDays<=deadline()?"good":"bad";
@@ -1613,7 +1618,7 @@ function planStepHTML(step){
       "Nenhuma entrega programada: o estoque inicial acaba no meio e o emergencial custa <b>+18%</b>.")+"</div>";
 }
 function planStepValid(step){
-  if(step===0)return !!engineer()&&Object.keys(CREW).every(k=>S.crew[k]>0);
+  if(step===0)return !!engineer()&&CREW_REQUIRED.every(k=>S.crew[k]>0);
   if(step===1)return Object.keys(MATERIALS).every(k=>supplierChosen(k));
   return planTotals().trucks>0;
 }
@@ -1635,7 +1640,7 @@ function renderPlan(){
   next.disabled=false;
   if(P.step===0){
     if(!engineer()){next.textContent="Escolha o engenheiro";next.disabled=true;next.className="btn";}
-    else if(!Object.keys(CREW).every(k=>S.crew[k]>0)){next.textContent="Contrate pelo menos 1 de cada";next.disabled=true;next.className="btn";}
+    else if(!CREW_REQUIRED.every(k=>S.crew[k]>0)){next.textContent="Contrate armador e servente";next.disabled=true;next.className="btn";}
     else{next.textContent="Continuar: Fornecedores";next.className="btn";}
   }else if(P.step===1){
     const chosen=Object.keys(MATERIALS).filter(k=>supplierChosen(k)).length;

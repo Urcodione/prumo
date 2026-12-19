@@ -32,7 +32,7 @@ function canvasTex(w,h,draw,rep){
   const c=document.createElement("canvas");c.width=w;c.height=h;
   draw(c.getContext("2d"),w,h);
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=4;
+  t.anisotropy=8;
   if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;}
   return t;
 }
@@ -208,7 +208,7 @@ function init(){
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
   if(!renderer.capabilities.isWebGL2&&!renderer.getContext())throw new Error("sem webgl");
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setClearColor(0x000000,0);
   scene=new THREE.Scene();
@@ -231,7 +231,7 @@ function init(){
 }
 function resize(){
   const r=stage.getBoundingClientRect();W.w=Math.max(1,r.width);W.h=Math.max(1,r.height);
-  const dpr=Math.min(2,window.devicePixelRatio||1)*(W.w<500?.9:1);
+  const dpr=Math.min(2.5,window.devicePixelRatio||1);
   renderer.setPixelRatio(dpr);renderer.setSize(W.w,W.h,false);
   camera.aspect=W.w/W.h;camera.updateProjectionMatrix();CAMF.ready=false;
   if(measureChrome)measureChrome();
@@ -1044,10 +1044,10 @@ function frame(now,realNow){
   sun.position.set(7.5+sx,sy,8+11);sun.target.position.set(7.5,0,7.5);
   const warm=td.warm||0;
   sun.color.set("#fff4e2").lerp(new THREE.Color(td.morning?"#ffc58a":"#ff9f63"),warm*.8);
-  sun.intensity=(S.raining?1.0:3.4)*(1-night*.92);
-  hemi.intensity=(S.raining?1.0:.95)*(1-night*.55);
+  sun.intensity=(S.raining?.9:2.7)*(1-night*.92);
+  hemi.intensity=(S.raining?.9:.75)*(1-night*.55);
   hemi.color.set(night>.5?"#6f86b8":"#dcecff");hemi.groundColor.set(night>.5?"#3a3550":"#8a7356");
-  renderer.toneMappingExposure=1.08-night*.25;
+  renderer.toneMappingExposure=.9-night*.2;
   dyn.cityMat.emissiveIntensity=night*1.2;
   lampLights.forEach(l=>{l.L.intensity=night*6;l.bulb.material.emissiveIntensity=night*3;});
   dyn.grassMat.color.set(S.raining?"#c7d3c2":"#ffffff");dyn.dirtMat.color.set(S.raining?"#b59f85":"#ffffff");
