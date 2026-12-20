@@ -2,7 +2,7 @@
    Desenha o canteiro com as peças de assets/arte (otimizadas em prototype/arte).
    Lê o mesmo estado do jogo e não muda regra nenhuma: só ajusta o caminho
    dos caminhões ao portão de entrada e ao de saída do cenário ilustrado.
-   ?3d usa a cena 3D, ?2d a cena desenhada em código. */
+   3D por padrão, ?arte para sprites, ?2d para o desenho em código. */
 const G=window;
 const Q=location.search;
 const ART="arte/";
@@ -634,7 +634,7 @@ function uiArt(){
 /* ligação com o jogo                                                  */
 /* ------------------------------------------------------------------ */
 async function start(){
-  if(/[?&](2d|3d)\b/.test(Q))return;
+  if(/[?&]2d\b/.test(Q))return;
   stage=document.getElementById("stage");const old=document.getElementById("scene");
   cv=document.createElement("canvas");cv.id="sceneArt";cv.setAttribute("aria-label",old.getAttribute("aria-label")||"");
   cv.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block";
@@ -660,6 +660,13 @@ async function start(){
   document.head.appendChild(style);
   uiArt();
   try{buildCards&&buildCards();refreshAll&&refreshAll();}catch(e){console.warn(e);}
+  document.documentElement.classList.add("art-scene");
+  if(!/[?&]arte\b/.test(Q)){
+    try{
+      await import("./scene3d.js");
+      if(G.PRUMO3D)return;
+    }catch(err){console.warn("Prumo: usando a cena ilustrada.",err);}
+  }
   await loadAll();
   if(!IMG["cenario/cenario-dia"]){console.warn("Prumo: arte não carregou, seguindo com a cena 2D.");return;}
   Object.keys(IMG).filter(n=>n.startsWith("caminhoes/")).forEach(measure);
@@ -668,7 +675,6 @@ async function start(){
   tagLayer=document.createElement("div");tagLayer.id="s3tags";tagLayer.style.cssText="position:absolute;inset:0;pointer-events:none;z-index:11;overflow:hidden";cv.after(tagLayer);
   window.addEventListener("resize",resize);resize();gestures();
   G.drawScene=frame;G.placeTags=placeTagsArt;
-  document.documentElement.classList.add("art-scene");
   try{if(document.getElementById("planBg")?.classList.contains("show"))renderPlan&&renderPlan();}catch(e){}
   window.PRUMO_ART={IMG,CAM,USER};
 }
