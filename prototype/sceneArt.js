@@ -617,7 +617,7 @@ function confetti(t){const cols=["#ffc531","#f26b1d","#37c978","#3ea6ff","#ff5a8
 /* ------------------------------------------------------------------ */
 function uiArt(){
   const IU=ART+"interface/";
-  Object.keys(CHARACTERS).forEach(k=>{CHAR_IMG[k]=IU+"retrato-"+k+".webp";});
+  Object.values(candidates).flat().forEach(([id])=>{portraits[id]=IU+"retrato-"+id+".webp";});Object.keys(CHARACTERS).forEach(k=>CHAR_IMG[k]=portraits[CHARACTERS[k].id]);renderPlan();
   Object.keys(MATERIALS).forEach(k=>{TRUCK_IMG[k]=ART+"caminhoes/caminhao-"+TRUCK_TYPE[k]+"-01.webp";});
   const ico=(sel,n)=>document.querySelectorAll(sel).forEach(el=>{const svg=el.querySelector("svg");if(svg){const im=document.createElement("img");im.src=IU+n+".svg";im.alt="";im.className="art-ico";svg.replaceWith(im);}});
   ico('[data-dock="equipe"]',"icone-equipe");ico('[data-dock="entregas"]',"icone-materiais");ico('[data-dock="contratos"]',"icone-contratos");

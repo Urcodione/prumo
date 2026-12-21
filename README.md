@@ -10,6 +10,12 @@ Sirva a pasta `prototype/` e abra no navegador (por exemplo `cd prototype && pyt
 
 Arraste para deslocar a câmera e use a pinça ou a roda do mouse para o zoom. Em 3D, gire dois dedos ou arraste com o botão direito ou Shift pressionado para mudar o ângulo. Dois toques no canteiro restauram a vista inicial. A tela é pensada para celular, em retrato, tela fixa e sem rolagem. `?3d` no endereço abre a cena 3D e `?2d` a 2D desenhada em código.
 
+## Planejamento e equipe
+
+A cada nova obra, inclusive ao repetir a fase, o jogo sorteia três profissionais entre nove. Há duas opções de engenharia e uma de mestre de obras. A escolha fica estável durante o planejamento. O jogo evita repetir o trio da partida anterior quando o armazenamento local está disponível.
+
+O **Plano rápido** ajusta o número de serventes ao bônus da equipe e monta uma agenda inicial. Confira as entradas, as diárias e as entregas antes de começar. A previsão de chuva aparece em dias variáveis. A cobertura protege os blocos, mas a chuva ainda reduz em 35% o ritmo da estrutura e da alvenaria.
+
 ## O que tem neste repositório
 
 - `prototype/index.html` — protótipo jogável (abertura, planejamento pré-obra, obra em tempo real, eventos, vitória/derrota) e cena 2D de reserva.

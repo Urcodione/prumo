@@ -236,7 +236,7 @@ function init(){
 }
 function resize(){
   const r=stage.getBoundingClientRect();W.w=Math.max(1,r.width);W.h=Math.max(1,r.height);
-  const dpr=Math.min(1.75,Math.max(1.25,window.devicePixelRatio||1));
+  const dpr=Math.min(1.65,window.devicePixelRatio||1,Math.sqrt(1150000/(W.w*W.h)));
   renderer.setPixelRatio(dpr);renderer.setSize(W.w,W.h,false);
   camera.aspect=W.w/W.h;camera.updateProjectionMatrix();CAMF.ready=false;
   if(measureChrome)measureChrome();
@@ -593,7 +593,7 @@ function depot(){
   const bar=new THREE.CylinderGeometry(.028,.028,r.x1-r.x0+.3,6);bar.rotateZ(Math.PI/2);
   dyn.rebar=new THREE.InstancedMesh(bar,mat("#9a5636",{r:.55,m:.35}),6*9);dyn.rebar.castShadow=true;dyn.rebar.receiveShadow=true;
   const mtx=new THREE.Matrix4();let k=0;
-  for(let l=0;l<6;l++)for(let b=0;b<9;b++){mtx.makeTranslation((r.x0+r.x1)/2,.6+l*.065,r.z0+.08+b*((r.z1-r.z0-.16)/8)+(l%2)*.03);dyn.rebar.setMatrixAt(k++,mtx);}
+  for(let l=0;l<6;l++)for(let b=0;b<9;b++){mtx.makeTranslation((r.x0+r.x1)/2,.588+l*.056,r.z0+.08+b*((r.z1-r.z0-.16)/8)+(l%2)*.03);dyn.rebar.setMatrixAt(k++,mtx);}
   scene.add(dyn.rebar);
   /* paletes de blocos */
   const p=D.pallets;dyn.pallets=[];
@@ -604,13 +604,19 @@ function depot(){
     const stack=new THREE.Group();scene.add(stack);
     B(stack,x+.06,x+.94,.14,.84,z+.05,z+.75,brickM,{uv:[.68,.34]});
     B(stack,x+.04,x+.96,.14,.86,z+.03,z+.77,wrapM,{cast:false});
-    stack.userData={r:rr,c};dyn.pallets.push(stack);
+    const band=mat("#253f46",{r:.49});
+    for(const off of [.24,.75]){
+      B(stack,x+off-.018,x+off+.018,.14,.87,z+.019,z+.781,band,{cast:false});
+    }
+    batchRigid(stack);
+    stack.userData={r:rr,c,x:x+.5,z:z+.4};dyn.pallets.push(stack);
   }
   /* pilha de içamento perto do guindaste */
+  dyn.pallets.sort((a,b)=>(b.userData.r-a.userData.r)||(a.userData.c-b.userData.c));
   dyn.staging=new THREE.Group();scene.add(dyn.staging);
   const st=STAGING;
   dyn.stagingFerro=new THREE.Group();dyn.staging.add(dyn.stagingFerro);
-  for(let i=0;i<2;i++)bundle(dyn.stagingFerro,st.x,.16+i*.0,st.z-.2+i*.42,1.3,10);
+  for(let i=0;i<2;i++)bundle(dyn.stagingFerro,st.x,.037,st.z-.2+i*.42,1.3,10);
   dyn.stagingBlocos=new THREE.Group();dyn.staging.add(dyn.stagingBlocos);
   pallet(dyn.stagingBlocos,st.x-.5,st.x+.4,st.z-.4,st.z+.35,palM);
   B(dyn.stagingBlocos,st.x-.45,st.x+.35,.14,.6,st.z-.35,st.z+.3,brickM,{uv:[.68,.34]});
@@ -877,7 +883,7 @@ function wheel(parent,x,z,r){
 function makeTruck(matKey){
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
   const cabCol=TRUCK_COL[matKey]||"#d8432a";
-  const cabM=mat(cabCol,{r:.32,m:.15}),chrome=mat("#d4d9de",{r:.2,m:.9}),dark=mat("#2b3036",{r:.6,m:.3}),glass=mat("#1d2b3a",{r:.06,m:.7});
+  const cabM=mat(cabCol,{r:.32,m:.15}),chrome=mat("#d4d9de",{r:.2,m:.9}),dark=mat("#2b3036",{r:.6,m:.3}),glass=mat("#33536a",{r:.21,m:.26,e:"#203d52",ei:.45});
   if(!_cabGeo)_cabGeo=cabGeo();
   const parts={wheels:[]};
   /* chassi */
@@ -893,6 +899,10 @@ function makeTruck(matKey){
   const ws=M(new THREE.BoxGeometry(.03,.52,.86),glass,false,false);
   ws.position.set(1.31,1.36,0);ws.rotation.z=Math.atan2(1.6-1.1,1.22-1.38)+Math.PI/2;body.add(ws);
   [-1,1].forEach(sd=>{
+    const shine=mat("#6991aa",{r:.29,e:"#31516b",ei:.4});
+    B(body,.701,1.15,1.477,1.515,sd*.499-.002,sd*.499+.002,shine,{cast:false});
+    B(body,.795,.817,1.08,1.55,sd*.502-.003,sd*.502+.003,dark,{cast:false});
+    B(body,.65,1.29,.576,.604,sd*.502-.005,sd*.502+.005,dark,{cast:false});
     const sh=new THREE.Shape();sh.moveTo(.68,1.08);sh.lineTo(1.3,1.08);sh.lineTo(1.16,1.56);sh.lineTo(.68,1.56);sh.lineTo(.68,1.08);
     const wg=new THREE.ShapeGeometry(sh);const wm=M(wg,glass,false,false);wm.position.z=sd*.495;if(sd<0)wm.rotation.y=Math.PI,wm.position.x=0,wm.scale.x=-1;body.add(wm);
     /* faixa e maçaneta */
@@ -999,12 +1009,17 @@ function limb(a,b,z,width,color){
   piece("limbs",cube,color,[(a[0]+b[0])/2,(a[1]+b[1])/2,z],
     [Math.hypot(b[0]-a[0],b[1]-a[1])+.016,width,width],Math.atan2(b[1]-a[1],b[0]-a[0]));
 }
+const crewLooks={
+  jorge:["#aa6847","#fff9ea","#7a4fd0"],lara:["#80492f","#fff9ef","#158c85"],caio:["#aa643e","#f9f5e7","#348753"],
+  luiz:["#ba724d","#ffffff","#0e8f8a"],kenji:["#d49a72","#2464c8","#29416c"],celia:["#ba7456","#fcfaf3","#9b5292"],
+  pedro:["#b87853","#ffb21f","#c93a6e"],rita:["#e8a575","#f46b12","#ffcc28"],davi:["#79442d","#ffbd14","#f26116"]
+};
 function workersInit(){dyn.workers=new THREE.Group();scene.add(dyn.workers);}
 function updateWorkers(now,dt){
   people.forEach(b=>b.count=0);
   const specs=workerSpecs(now),roles={},alive=new Set();
   for(const sp of specs){
-    const role=sp.clipboard?"eng":sp.helmet,idx=roles[role]||0;
+    const role=sp.clipboard?(sp.helmet==="#ffc531"?"master":"eng"):sp.helmet,idx=roles[role]||0;
     roles[role]=idx+1;
     const key=role+":"+idx;alive.add(key);
     let x=sp.x,z=sp.z,y=sp.y;
@@ -1014,7 +1029,7 @@ function updateWorkers(now,dt){
       const p=pingPong(now,.185,idx*.37);
       x=lerp(10.82-.12*(idx%3),8.28+.29*(idx%3),p.t);
       z=lerp(7.17+.33*(idx%3),8.42+.12*(idx%3),p.t);
-      sp.carry=p.dir>0?(idx%2?"bloco":"ferro"):null;
+      sp.carry=p.dir>0?(idx%2&&S.stock.blocos>.01?"bloco":S.stock.ferro>.01?"ferro":null):null;
     }
     if(mason&&!sp.idle)y=y>.1?Math.round(y/FH)*FH+.08:.018;
     const prev=walkState.get(key);
@@ -1027,11 +1042,14 @@ function updateWorkers(now,dt){
     const stride=moving?1:(prev?.stride||0)*Math.exp(-dt*15);
     walkState.set(key,{x,z,phase,angle,stride});
     pRig.position.set(x,y,z);pRig.rotation.y=angle;pRig.updateMatrix();
-    const skin=["#b76d46","#d48e5f","#935236"][idx%3],navy="#25354b";
+    const lead=sp.clipboard?CHARACTERS[sp.helmet==="#ffc531"?"pedro":engineer()]?.id:null;
+    const uniform=crewLooks[lead];
+    if(uniform)sp.helmet=uniform[1];
+    const skin=uniform?.[0]||["#b76d46","#d48e5f","#935236"][idx%3],navy="#25354b";
     const work=sp.working&&!sp.idle,effort=work?.5-.5*Math.cos(sp.phase):0;
     const hip=.405-.024*stride*Math.abs(Math.sin(phase))-.053*effort;
     const lean=work?.08+.08*effort:sp.clipboard?.046:.014*Math.sin(sp.phase);
-    const shirt=sp.vest;
+    const shirt=uniform?.[2]||sp.vest;
     piece("torso",()=>new RoundedBoxGeometry(1,1,1,1,.14),shirt,[lean*.5,hip+.16,0],[.217,.355,.316],-lean*2);
     piece("trim",cube,"#ffeb89",[lean*.36,hip+.115,0],[.229,.041,.33],-lean*2);
     piece("head",round,skin,[lean,hip+.441,0],[.244,.281,.245]);
@@ -1054,7 +1072,10 @@ function updateWorkers(now,dt){
       piece("glove",round,"#e8c999",[...hand,.187*sign],[.095,.1,.091]);
       piece("eyes",cube,"#32291e",[lean+.109,hip+.449,sign*.054],[.021,.029,.022]);
     }
-    if(cargo==="bloco")piece("block",cube,"#d65e2f",[handX,handY,0],[.189,.154,.32]);
+    if(cargo==="bloco"){
+      piece("block",cube,"#da7547",[handX,handY,0],[.189,.154,.32]);
+      for(const z of [-.091,0,.091])piece("hollow",cube,"#85391e",[handX,handY+.078,z],[.112,.006,.056]);
+    }
     if(cargo==="ferro")piece("bar",cube,"#874324",[handX,handY,0],[.05,.057,.94]);
     if(tool)piece("tool",cube,"#94a5ae",[handX+.08,handY+.083*Math.sin(sp.phase*2),.187],[.21,.023,.095],-.23);
     if(sp.clipboard)piece("board",cube,"#fff5d8",[handX,handY,0],[.028,.25,.337],-.56);
@@ -1068,18 +1089,49 @@ function lerpAngle(a,b,t){let d=((b-a+Math.PI*3)%TAU)-Math.PI;return a+d*t;}
 /* chuva e confete                                                     */
 /* ------------------------------------------------------------------ */
 function rainInit(){
-  const n=900,pos=new Float32Array(n*6);
-  for(let i=0;i<n;i++){const x=-4+Math.random()*24,y=Math.random()*14,z=2+Math.random()*12;
-    pos.set([x,y,z,x-.03,y-.45,z+.02],i*6);}
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  dyn.rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#cfe3f5",transparent:true,opacity:.55}));
-  dyn.rain.visible=false;dyn.rain.frustumCulled=false;scene.add(dyn.rain);
+  // Stable per-drop phases. A long frame never resets an entire band at once.
+  const n=980, pos=new THREE.BufferAttribute(new Float32Array(n*6),3);
+  pos.setUsage(THREE.DynamicDrawUsage);
+  const g=new THREE.BufferGeometry();g.setAttribute("position",pos);
+  dyn.rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#d1edff",transparent:true,depthWrite:false,opacity:.32}));
+  dyn.rain.frustumCulled=false;dyn.rain.visible=false;scene.add(dyn.rain);
+  const rand=i=>{const t=Math.sin(i*91.63+2.7)*43758.54;return t-Math.floor(t)};
+  dyn.drops=Array.from({length:n},(_,i)=>({x:-5+rand(i*4)*27,z:-2+rand(i*4+1)*24,offset:rand(i*4+2),speed:.76+rand(i*4+3)*.36}));
+  dyn.rainTime=0;
+  const ring=new THREE.RingGeometry(.76,1,10);ring.rotateX(-Math.PI/2);
+  dyn.ripples=new THREE.InstancedMesh(ring,new THREE.MeshBasicMaterial({color:"#c1e4f5",transparent:true,opacity:.55,depthWrite:false}),110);
+  dyn.ripples.frustumCulled=false;dyn.ripples.visible=false;scene.add(dyn.ripples);
+  dyn.pools=new THREE.Group();scene.add(dyn.pools);
+  const water=new THREE.MeshStandardMaterial({color:"#597488",transparent:true,opacity:.49,roughness:.16,depthWrite:false});
+  for(const [x,z,rx,rz] of [[3.8,11.27,1.25,.12],[8.8,11.92,.96,.14],[7.3,8.7,.62,.21],[9.8,9.77,.62,.17],[14.73,7.8,.71,.28],[2.42,9.64,.47,.18],[11,6.42,.64,.21]]){
+    const geo=new THREE.CircleGeometry(1,19);geo.rotateX(-Math.PI/2);
+    const p=geo.attributes.position;
+    for(let j=1;j<p.count;j++){const s=.75+rand(j%19)*.35;p.setXYZ(j,p.getX(j)*s,0,p.getZ(j)*s)}
+    const puddle=M(geo,water,false,true);puddle.scale.set(rx,1,rz);puddle.position.set(x,.018,z);dyn.pools.add(puddle);
+  }
+  batchRigid(dyn.pools);dyn.pools.visible=false;
 }
+const waveMatrix=new THREE.Matrix4();
 function updateRain(dt){
-  const on=!!S.raining;dyn.rain.visible=on;if(!on)return;
+  const on=!!S.raining;dyn.rain.visible=dyn.ripples.visible=dyn.pools.visible=on;if(!on)return;
+  dyn.rainTime+=dt;
   const p=dyn.rain.geometry.attributes.position,a=p.array;
-  for(let i=0;i<a.length;i+=6){a[i+1]-=dt*16;a[i+4]-=dt*16;if(a[i+4]<0){const y=12+Math.random()*3;a[i+1]=y;a[i+4]=y-.45;}}
-  p.needsUpdate=true;
+  const roof=S.floors.reduce((h,f,i)=>f.struct>=.99?(i+1)*FH:h,0);
+  let hits=0;
+  for(let i=0;i<dyn.drops.length;i++){
+    const d=dyn.drops[i],j=i*6;
+    const ground=d.x>BLD.x0&&d.x<BLD.x1&&d.z>BLD.z0&&d.z<BLD.z1?roof:0;
+    const phase=(d.offset+dyn.rainTime*d.speed)%1;
+    const y=(1-phase)*(13-ground),len=.24*d.speed;
+    a[j]=d.x+.13*(y+len);a[j+1]=ground+y+len;a[j+2]=d.z-.038*(y+len);
+    a[j+3]=d.x+.13*y;a[j+4]=ground+y;a[j+5]=d.z-.038*y;
+    if(phase<.19&&hits<110&&d.x>0&&d.x<16&&d.z>4&&d.z<12.2){
+      const r=.025+.59*phase;
+      waveMatrix.makeScale(r,1,r);waveMatrix.setPosition(d.x,ground+.027,d.z);
+      dyn.ripples.setMatrixAt(hits++,waveMatrix);
+    }
+  }
+  dyn.ripples.count=hits;dyn.ripples.instanceMatrix.needsUpdate=true;p.needsUpdate=true;
 }
 function confettiInit(){
   const g=new THREE.PlaneGeometry(.12,.07);
@@ -1140,12 +1192,12 @@ function frame(now,realNow){
   const warm=td.warm||0;
   sun.color.set("#fff4e2").lerp(new THREE.Color(td.morning?"#ffc58a":"#ff9f63"),warm*.8);
   sun.intensity=(S.raining?.9:2.7)*(1-night*.92);
-  hemi.intensity=(S.raining?1.14:1.15)*(1-night*.55);
-  hemi.color.set(night>.5?"#6f86b8":"#dcecff");hemi.groundColor.set(night>.5?"#3a3550":"#8a7356");
-  renderer.toneMappingExposure=1.04-night*.18;
+  hemi.intensity=(S.raining?1.14:1.15)*(1-night*.22);
+  hemi.color.set(night>.5?"#96b5e4":"#dcecff");hemi.groundColor.set(night>.5?"#3a3550":"#8a7356");
+  renderer.toneMappingExposure=1.04-night*.04;
   dyn.cityMat.emissiveIntensity=night*1.2;dyn.homeWindow.emissiveIntensity=night*2.3;
-  lampLights.forEach(l=>{l.L.intensity=night*6;l.bulb.material.emissiveIntensity=night*3;});
-  dyn.grassMat.color.set(S.raining?"#c7d3c2":"#ffffff");dyn.dirtMat.color.set(S.raining?"#b59f85":"#ffffff");
+  lampLights.forEach(l=>{l.L.intensity=night*8;l.bulb.material.emissiveIntensity=night*3;});
+  dyn.asphaltMat.color.set(S.raining?"#9daec2":"#ffffff");dyn.grassMat.color.set(S.raining?"#c7d3c2":"#ffffff");dyn.dirtMat.color.set(S.raining?"#b59f85":"#ffffff");
   dyn.dirtMat.roughness=S.raining?.6:.96;dyn.asphaltMat.roughness=S.raining?.35:.88;
   /* prédio */
   for(let i=0;i<FLOORS;i++){const sg=floorSig(i,td);if(sg!==dyn.floorSig[i]){dyn.floorSig[i]=sg;buildFloor(i,td);batchRigid(dyn.floorGroups[i]);}}
@@ -1176,13 +1228,22 @@ function frame(now,realNow){
   dyn.staging.visible=!!tg.staged;dyn.stagingFerro.visible=tg.kind==="ferro";dyn.stagingBlocos.visible=tg.kind==="blocos";
   /* depósito */
   const cf=clamp01(S.stock.concreto/MATERIALS.concreto.cap);
-  const [a,b]=dyn.siloRange;dyn.siloLevel.scale.y=Math.max(.01,(b-a)*cf/.01);dyn.siloLevel.position.y=a+(b-a)*cf/2;
+  const [a,b]=dyn.siloRange;dyn.siloLevel.visible=cf>0;dyn.siloLevel.scale.y=Math.max(.01,(b-a)*cf/.01);dyn.siloLevel.position.y=a+(b-a)*cf/2;
   dyn.siloLevel.material.color.set(cf<.12?"#ff6b5a":"#9fb0c0");dyn.siloLevel.material.emissive.set(cf<.12?"#ff2a1a":"#4a6a8a");
-  const layers=Math.ceil(clamp01(S.stock.ferro/MATERIALS.ferro.cap)*6);dyn.rebar.count=layers*9;
-  const p=DEPOT.pallets,per=MATERIALS.blocos.cap/(p.cols*p.rows),n=Math.ceil(S.stock.blocos/per-.05);
-  const order=dyn.pallets.slice().sort((A,Bb)=>(Bb.userData.r-A.userData.r)||(A.userData.c-Bb.userData.c));
-  order.forEach((st,k)=>st.visible=k<n);
-  /* caminhões */
+  // Keep partial pallets seated on their timber bases.
+  const unloadingTruck=S.trucks.find(t=>t.state==="baia"&&t.mat!=="concreto");
+  const displayed=k=>{
+    const t=unloadingTruck;
+    if(!t||t.mat!==k)return S.stock[k];
+    const accepted=t.qty-(t.rejected||0),delivered=accepted-t.unloadLeft;
+    return S.stock[k]-delivered*(1-smooth((delivered/Math.max(accepted,.01)-.82)/.08));
+  };
+  dyn.rebar.count=Math.ceil(clamp01(displayed("ferro")/MATERIALS.ferro.cap)*54);
+  const stacks=clamp01(displayed("blocos")/MATERIALS.blocos.cap)*dyn.pallets.length;
+  dyn.pallets.forEach((st,k)=>{
+    const fraction=clamp01(stacks-k);st.visible=fraction>0;
+    st.scale.y=Math.ceil(fraction*5)/5;st.position.y=.14*(1-st.scale.y);
+  });
   const seen=new Set(),used=new Set();
   S.trucks.forEach(tk=>{
     if(tk.spawnIn>0||tk.wx< -3||tk.wx>20)return;seen.add(tk);
@@ -1193,7 +1254,7 @@ function frame(now,realNow){
     }
     const pose=drivePose(tk);
     T.root.position.set(pose.x,0,pose.z);T.root.rotation.y=-pose.ang;
-    if(T.lastX!==null){const d=Math.hypot(pose.x-T.lastX,pose.z-T.lastZ);T.roll+=d/.25;}
+    if(T.lastX!==null){const d=Math.hypot(pose.x-T.lastX,pose.z-T.lastZ);T.roll+=d/T.parts.wheels[0].position.y;}
     T.lastX=pose.x;T.lastZ=pose.z;
     T.parts.wheels.forEach(w=>{
       w.rotation.order="YXZ";w.rotation.z=-T.roll;
@@ -1232,7 +1293,7 @@ function frame(now,realNow){
   if(dyn.hose&&!used.has("hose")){dyn.hose.visible=false;}
   if(!used.has("hoist"))dyn.hoist(null,null);
   /* equipe */
-  if(!S.paused||!S.started||!walkState.size)updateWorkers(now,step);
+  updateWorkers(now,step);
   /* parados */
   const info=idleInfo();
   if(S.started&&!S.finished&&!S.freePlay&&S.phase==="dia"&&info.people>0){
@@ -1240,7 +1301,7 @@ function frame(now,realNow){
     placeEl(tag("rest","s3rest"),x,y,"☕ "+info.people+" parado"+(info.people>1?"s":""));used.add("rest");
   }
   hideTags(used);
-  updateRain(step);
+  updateRain(S.paused?0:dt);
   updateConfetti(realNow);
   renderer.render(scene,camera);
   placeTags();
@@ -1303,13 +1364,19 @@ function makeHoist(){
   B(block,-.3,.3,.14,.56,-.25,.25,mat("#ffffff",{map:TEX.brick}),{uv:[.48,.28]});
   bundle(steel,0,.04,0,1.68,10);
   const hook=M(new THREE.BoxGeometry(.14,.14,.14),dark);g.add(hook);
+  let current=null,destination;
   const rest=new THREE.Vector3(11.42,1.04,7.31);
   return (truck,pose)=>{
     const metal=truck?.mat==="ferro";
     const t=truck?clamp01(1-truck.unloadLeft/Math.max(1,truck.qty-(truck.rejected||0))):0;
     const f=smooth((t-.27)/.44),reach=smooth(t/.12)-smooth((t-.89)/.11);
     const cargo=new THREE.Vector3((pose?.x||12.05)-(metal?.5:.95),.61,8.35);
-    cargo.lerp(metal?new THREE.Vector3(11.04,.85,5.35):new THREE.Vector3(12.85,.16,6.88),f);
+    if(truck&&current!==truck){
+      const slot=dyn.pallets.find(p=>!p.visible||p.scale.y<1)||dyn.pallets.at(-1);
+      destination=metal?new THREE.Vector3(11.075,.56+Math.ceil(dyn.rebar.count/9)*.056,5.35):new THREE.Vector3(slot.userData.x,.14+.73*slot.scale.y,slot.userData.z);
+    }
+    current=truck;
+    if(truck)cargo.lerp(destination,f);
     cargo.y+=(metal?1.17:1.52)*(smooth((t-.12)/.15)-smooth((t-.71)/.17));
     const attached=t>=.12&&t<.88;
     block.visible=attached&&!metal;steel.visible=attached&&metal;

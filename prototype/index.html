@@ -669,7 +669,48 @@
   .crew-ico img.art-ico{width:30px;height:30px}
   .char-card .portrait img,.char-img,.char-pick img,.eng-card img{object-fit:cover;object-position:center 20%}
 </style>
-</head>
+<style>
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
+button:enabled:active{filter:brightness(1.18);transform:scale(.97)}
+button:focus-visible{outline:3px solid #ffc14c;outline-offset:1px}
+button:disabled{opacity:.54}
+#planMini{display:grid;grid-template-columns:1.3fr 1fr 1fr;font-size:11px;line-height:1.35}
+#planMini div+div{padding-left:10px;border-left:1px solid #ffffff30}
+#planMini b{display:block;font-size:14px;font-variant-numeric:tabular-nums}
+#planMini div:first-child b{color:#7fe6ac}
+#planMini.danger div:first-child b{color:#ff9387}
+#planBody .eng-row,#planBody .crew-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#planBody .eng-card{min-width:0;gap:3px;border-radius:15px;padding:8px 3px;background:linear-gradient(#214262,#112740)}
+#planBody .eng-card.selected{background:linear-gradient(#1c514b,#112e36);border-color:#55e3a1;box-shadow:0 0 0 1px #55e3a1}
+#planBody .eng-card img{width:clamp(46px,7vh,66px);height:clamp(46px,7vh,66px);border-radius:50%}
+#planBody .eng-card .cbonus{background:none;white-space:normal;font-size:11px;line-height:1.2;color:#94efc4;padding:2px;min-height:31px;display:grid;place-items:center}
+#planBody .eng-card .csal{margin-top:auto;font-size:11px;color:#e2eaf2}
+#planBody .crew-card{min-width:0;padding-inline:2px}
+#planBody .big-step{gap:1px;width:100%;justify-content:center}
+#planBody .big-step button{width:clamp(30px,9vw,40px);height:40px;flex-shrink:0;border-radius:12px}
+#planBody .big-step .val{min-width:21px;font-size:20px}
+.plan-step,.plan-alt-row .btn,.b-decision .btn,.scene-alert .btn{min-height:42px}
+.b-decision{max-height:65dvh;overflow:auto}
+#weather{font-size:10px;color:#ffd087;line-height:1.4;white-space:nowrap;font-weight:700}
+#weather.wet{color:#96dcff}
+#hudClock{font-variant-numeric:tabular-nums}
+#btnSpeed,#btnPause{min-height:43px;min-width:43px}
+#btnPause.on{background:#237552}
+#btnSpeed.on{background:#914517}
+@media(max-width:380px){.plan-step{padding-inline:2px}.plan-foot .btn{font-size:14px;padding-inline:6px}#planMini b{font-size:12px}}
+</style><style>
+#planBg{background:#0d2036}
+#planBody .crew-card .pip{min-width:0;min-height:0;width:10px;height:6px;flex:0 0 10px;border-radius:4px}
+#planBody .crew-card .pips{align-items:center}
+#planBody .crew-summary{color:#c1d5eb;text-align:center;font-size:12px;padding:6px}
+#planBasic{background:#175846;border-color:#55e3a1;color:#ddfff0}
+#planBody .plan-alt-row{order:0}
+#planBody .plan-alt-row button{min-height:40px}
+#planBody .eng-card .crole{font-size:11px}
+#planNext:disabled{background:#2b4056;color:#d4dfeb;opacity:1;box-shadow:none;border-color:#455870}
+#planBody .eng-card.selected .csal{color:#aaffca}
+#planBody .eng-card .cname{font-size:17px}
+</style></head>
 <body>
 <div id="backdrop"></div>
 <div id="stage" class="intro">
@@ -694,7 +735,7 @@
       <div class="pill-hud clock-pill">
         <div>
           <div class="time"><span id="hudSunIco">☀️</span> <span id="hudClock">07:00</span></div>
-          <div class="sun-track"><div class="sun-dot" id="sunDot"></div></div>
+          <div id="weather"></div><div class="sun-track"><div class="sun-dot" id="sunDot"></div></div>
         </div>
       </div>
       <div class="pill-hud day-pill">
@@ -715,10 +756,10 @@
       <span id="stageText" style="font-weight:800;white-space:nowrap">—</span>
     </div>
     <div class="toast-pill" id="toastPill" role="status"></div>
-    <div class="alert-slot" id="alertSlot" aria-live="polite"></div>
+    <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
   </div>
 
-  <div class="balloons" id="balloons"></div>
+  <div class="balloons" id="balloons" aria-live="assertive"></div>
   <div class="title-bg" id="titleBg">
     <div class="title-logo">
       <svg viewBox="0 0 46 58" aria-hidden="true"><path d="M23 2v12" stroke="#e8eef5" stroke-width="2.5"/><path d="M12 16h22l-4 10 -7 28-7-28z" fill="#ffc531" stroke="#8a5a12" stroke-width="2" stroke-linejoin="round"/><path d="M16 22h14" stroke="#f26b1d" stroke-width="3"/></svg>
@@ -872,14 +913,36 @@ const CREW={
   pedreiro:{name:"Pedreiros",singular:"pedreiro",daily:320,color:"#f26b1d",desc:"Levantam a alvenaria dos andares"},
   armador:{name:"Armadores",singular:"armador",daily:340,color:"#37c978",desc:"Montam a ferragem da estrutura"},
 };
-const CHARACTERS={
-  jorge:{name:"Jorge",role:"Engenheiro",slot:"engenheiro",salary:2900,color:"#7a4fd0",initials:"JO",
-         bonus:"+2 dias de prazo · renovação −30%",desc:"Negociou prazo e renovação barata com o cliente. Vale quando o plano é apertado ou pode atrasar. Libera as inspeções."},
-  luiz:{name:"Luiz",role:"Engenheiro",slot:"engenheiro",salary:3200,color:"#0e8f8a",initials:"LU",
-         bonus:"−3% no preço do concreto",desc:"Tem contato nas concreteiras: o desconto compensa o salário maior se a obra andar no ritmo. Libera as inspeções."},
-  pedro:{name:"Pedro",role:"Mestre de obras",slot:"mestre",salary:2100,color:"#c93a6e",initials:"PE",
-         bonus:"−2 serventes · alvenaria +12%",desc:"Organiza as frentes paralelas: a obra rende com 2 serventes a menos e a alvenaria anda mais rápido. Dá pra dispensar antes da renovação sem custo."},
+// Stable slot keys keep team state independent from the current draw.
+const CHARACTERS={}, portraits={};
+const candidates={
+ jorge:[["jorge","Jorge",2900,2,30],["lara","Lara",2450,1,40],["caio","Caio",3100,2,45]],
+ luiz:[["luiz","Luiz",3200,3],["kenji","Kenji",3400,5],["celia","Célia",3000,2]],
+ pedro:[["pedro","Pedro",2100,2,12],["rita","Rita",1900,1,18],["davi","Davi",2300,2,16]]
 };
+function drawTeam(){
+ let previous="";
+ try{previous=localStorage.getItem("prumo.team")||""}catch{}
+ const old=Object.values(CHARACTERS).map(c=>c.id).join("/");
+ const teams=[];
+ for(const a of candidates.jorge)for(const b of candidates.luiz)for(const c of candidates.pedro){
+   const trio=[a,b,c],signature=trio.map(x=>x[0]).join("/");
+   if(signature!==old&&signature!==previous)teams.push(trio);
+ }
+ const picked=teams[Math.floor(Math.random()*teams.length)];
+ try{localStorage.setItem("prumo.team",picked.map(x=>x[0]).join("/"))}catch{}
+ Object.keys(candidates).forEach((k,i)=>{
+   const [id,name,salary,power,extra]=picked[i],master=k==="pedro",female=["lara","celia","rita"].includes(id);
+   const role=master?(female?"Mestra":"Mestre")+" de obras":female?"Engenheira":"Engenheiro";
+   const short=["+"+power+"d de prazo", "−"+power+"% concreto","−"+power+" serv."][i];
+   const bonus=[short+" · renovação −"+extra+"%",short,short+" · alvenaria +"+extra+"%"][i];
+   const desc=["Amplia o prazo e reduz a própria diária após a primeira semana.","Reduz o preço do concreto em novos pedidos e contratos.","Reduz a necessidade de apoio e acelera a alvenaria."][i];
+   CHARACTERS[k]={id,name,role,salary,power,extra,bonus,short,desc,slot:master?"mestre":"engenheiro",color:["#7a4fd0","#0e8f8a","#c93a6e"][i],initials:name.slice(0,2).toUpperCase()};
+   if(portraits[id])CHAR_IMG[k]=portraits[id];
+ });
+}
+drawTeam();
+const renewal=k=>CHARACTERS[k].salary/7*(k==="jorge"?1-CHARACTERS[k].extra/100:1);
 const STAGES=[
   {id:"estrutura",name:"Estrutura",days:1.5,crew:"armador"},
   {id:"alvenaria",name:"Alvenaria",days:1.5,crew:"pedreiro"},
@@ -908,7 +971,7 @@ function freshState(){
     stats:{overtimeDays:0,loan:0,spentMaterials:0,orders:0,lateDays:0,idleCost:0,rescheduleFees:0,events:0},
     idleToday:0,idleReason:"",idleBalloonDay:0,warnedCash:false,finished:false,freePlay:false,
     injuredServentes:0,sentHome:{},pendingCrew:[],
-    promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:false,rainCovered:false,
+    forecastDay:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:false,rainCovered:false,
     additive:{offered:false,accepted:false,done:false,dueDay:0,parcela2Day:0},
     renewalDoneFor:0,decisionOpen:false,bankruptInfo:null,
   };
@@ -917,14 +980,14 @@ S=freshState();
 /* Planejamento v5: 3 decisões. Agenda é por material, dia a dia:
    P.agenda[mat][dia] = nº de caminhões daquele material naquele dia. */
 const P={step:0,agendaMat:"concreto",agenda:{concreto:{},ferro:{},blocos:{}},order:{},
-         reaction:{who:"Contrato novo",quote:"Prédio de 3 andares, caixa de R$ 42.500 e 8 dias. Nada vem pronto: quem comanda a obra?",img:null}};
+         reaction:{who:"Contrato novo",quote:"Escolha um responsável pela engenharia. Mestre de obras é opcional. Contrate ao menos um servente e um armador.",img:null}};
 /* Pedidos durante a obra: estado INDEPENDENTE por material. */
 const G={orders:{concreto:{trucks:1,cadence:0},ferro:{trucks:1,cadence:0},blocos:{trucks:1,cadence:0}}};
 const PLAN_STEPS=["Equipe","Fornecedores","Agenda"];
 const PLAN_TITLES=["Quem toca a obra?","De quem você compra?","Agenda de entregas"];
 
 const engineer=()=>Object.keys(CHARACTERS).find(k=>CHARACTERS[k].slot==="engenheiro"&&S.chars[k].active)||null;
-const deadline=()=>BASE_DEADLINE+(S.chars.jorge.active?2:0)+S.deadlineBonus;
+const deadline=()=>BASE_DEADLINE+(S.chars.jorge.active?CHARACTERS.jorge.power:0)+S.deadlineBonus;
 const dayLengthHours=()=>(S.overtime?OVERTIME_END:DAY_END)-DAY_START;
 const activeFloor=()=>S.floors[S.currentFloor]||null;
 /* Frentes paralelas: estrutura do andar de cima anda junto com a
@@ -951,7 +1014,7 @@ const supplierOf=(mat,key)=>SUPPLIERS[mat].find(s=>s.key===(key||S.supplier[mat]
 const supplierChosen=mat=>!!S.supplier[mat];
 function unitPrice(mat,supplierKey){
   let p=supplierOf(mat,supplierKey).price;
-  if(mat==="concreto"&&S.chars.luiz.active)p*=0.97;
+  if(mat==="concreto"&&S.chars.luiz.active)p*=1-CHARACTERS.luiz.power/100;
   return p;
 }
 function effectiveCrewCount(role){
@@ -1023,7 +1086,7 @@ function bankrupt(label,amount,before){
   S.bankruptInfo={label,amount,before,shortfall:Math.max(0,amount-before),resumePhase};
   S.finished=true;S.phase="fim";S.paused=true;
   decisionQueue.length=0;S.decisionOpen=false;
-  ["promo","warn","info","delay","rain","additive","overtime"].forEach(hideBalloon);
+  Object.keys(balloons).forEach(hideBalloon);
   if(typeof closeSheet==="function")closeSheet();
   const fila=S.trucks.length+S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status)).length;
   log("CAIXA ZEROU pagando "+label+" ("+fmt(amount)+"; tinha "+fmt(before)+"). O relógio parou na hora e a fila de entregas congelou — nenhuma entrega nova vai cobrar.","bad");
@@ -1063,7 +1126,7 @@ function showBalloon(id,cls,html){
 function hideBalloon(id){if(balloons[id]){balloons[id].remove();delete balloons[id];}}
 let toastTimer=null;
 function toast(title,body){
-  const el=$("toastPill");if(!el)return;
+  const el=$("toastPill");if(!el||S.decisionOpen)return;
   el.innerHTML="<span><b>"+title+"</b> · "+body+"</span>";
   el.classList.add("show");
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),5200);
@@ -1090,7 +1153,7 @@ function showNextDecision(){
     if(!S.finished){S.paused=decisionWasPaused;syncPauseBtn();}
     refreshAll();return;
   }
-  S.decisionOpen=true;S.paused=true;syncPauseBtn();S.stats.events++;
+  $("toastPill").classList.remove("show");S.decisionOpen=true;S.paused=true;syncPauseBtn();S.stats.events++;
   if(typeof closeSheet==="function")closeSheet();
   const d=showBalloon(q.id,"b-decision","<h4>"+q.title+"</h4><p>"+q.body+"</p>"+
     '<div class="row">'+q.buttons.map((b,i)=>'<button class="btn small '+(b.cls||"")+'" data-dec="'+i+'"'+(b.disabled?" disabled":"")+">"+b.label+"</button>").join("")+"</div>"+
@@ -1129,7 +1192,7 @@ function supportNeeded(frontCount){
   const fr=fronts();
   const n=frontCount!==undefined?frontCount:((fr.struct!==null?1:0)+(fr.mason!==null?1:0));
   if(n<=0)return 0;
-  return Math.max(1,n*2-(S.chars.pedro.active?2:0));
+  return Math.max(1,n*2-(S.chars.pedro.active?CHARACTERS.pedro.power:0));
 }
 function supportFactor(frontCount){
   const need=supportNeeded(frontCount);
@@ -1149,7 +1212,7 @@ function stagePace(stageId,frontCount){
   const cf=crewFactorFor(st.crew),sup=Math.min(1,supportFactor(frontCount===undefined?2:frontCount));
   if(cf<=0||sup<=0)return 0;
   let pace=(1/st.days)*cf*sup;
-  if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1.12;
+  if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1+CHARACTERS.pedro.extra/100;
   return pace;
 }
 function forecast(){
@@ -1308,17 +1371,17 @@ function rebuildPlanContracts(){
 }
 const SEQ_SORT=(a,b)=>a.dueDay-b.dueDay||(a.seq==null?60:a.seq)-(b.seq==null?60:b.seq)||a.id-b.id;
 function basicPlan(){
-  S.crew={servente:4,pedreiro:3,armador:3};
+  S.crew={servente:4-CHARACTERS.pedro.power,pedreiro:3,armador:3};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=(k==="luiz"||k==="pedro");});
-  S.supplier={concreto:"mix",ferro:"central",blocos:"vale"};
+  S.supplier={concreto:"express",ferro:"central",blocos:"vale"};
   P.agenda={concreto:{1:2,2:2,3:2,4:2},ferro:{1:1,2:1,3:1,4:1,5:1},
-            blocos:{1:1,2:1,3:1,4:2,5:1,6:1}};
+            blocos:{2:1,3:2,4:2,5:1,6:1}};
   P.order={};
   rebuildPlanContracts();
   P.step=2;
-  P.reaction={who:"Pedro · mestre de obras",img:CHAR_IMG.pedro,
-    quote:"Básico montado: Luiz, eu e a agenda equilibrada. Mexa no que quiser — cada toque mostra o efeito."};
-  log("Plano básico montado a pedido do jogador (equipe 4·3·3, Luiz + Pedro, fornecedores equilibrados, agenda escalonada). Nada disso veio imposto.","good");
+  P.reaction={who:CHARACTERS.pedro.name+" · "+CHARACTERS.pedro.role,img:CHAR_IMG.pedro,
+    quote:"Equipe com "+CHARACTERS.luiz.name+" e "+CHARACTERS.pedro.name+". Confira as entregas antes de iniciar."};
+  log(P.reaction.quote,"good");
   renderPlan();refreshAll();
 }
 function clearPlan(){
@@ -1382,9 +1445,9 @@ function projectedFinal(){
   (f.structDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_STRUCT));
   (f.inspDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_INSP));
   if(f.structDoneDay&&f.structDoneDay[0]!==undefined&&f.structDoneDay[0]<=2)add(2,OBJECTIVE_BONUS);
-  add(4,-RAIN_COVER); /* reserva pra cobrir a chuva prevista */
+  add(S.forecastDay,-RAIN_COVER); /* reserva pra cobrir a chuva prevista */
   const renewalDaily=Object.keys(CHARACTERS).filter(k=>S.chars[k].active)
-    .reduce((s,k)=>s+CHARACTERS[k].salary/7*(k==="jorge"?0.7:1),0);
+    .reduce((s,k)=>s+renewal(k),0);
   let cash=START_CASH-tot.upfront-salaries;
   const curve=[{day:0,cash}];
   let vale={day:0,cash},lateFine=0,renewalTotal=0;
@@ -1410,7 +1473,6 @@ function projectedFinal(){
    ================================================================ */
 /* sprites gerados em código pelo mesmo desenho da cena (ver buildSprites) */
 const TRUCK_IMG={},CHAR_IMG={};
-const DOCK_BONUS={jorge:"+2 dias de prazo",pedro:"−2 serventes",luiz:"−3% no concreto"};
 const PERSONAS=["Barato, atrasa","Equilibrado","Pontual, fatura"];
 const fmtK=v=>(v<0?"−":"")+"R$ "+(Math.abs(v)/1000).toFixed(1).replace(".",",")+" mil";
 
@@ -1549,13 +1611,12 @@ function planStepHTML(step){
   if(step===0){
     const charCard=k=>{
       const c=CHARACTERS[k],active=S.chars[k].active;
-      const bonus=k==="jorge"?"+2 dias de prazo":k==="luiz"?"−3% no concreto":"−2 serventes · alv. +12%";
-      const role=k==="pedro"?"Mestre · opcional":"Engenheiro · obrigatório";
-      return '<button class="eng-card'+(active?" selected":"")+'" data-plan-char="'+k+'">'+
+      const bonus=c.bonus, role=c.role;
+      return '<button class="eng-card'+(active?" selected":"")+'" aria-pressed="'+active+'" data-plan-char="'+k+'">'+
         '<img src="'+CHAR_IMG[k]+'" alt="'+c.name+'">'+
         '<span class="cname">'+c.name+'</span><span class="crole">'+role+"</span>"+
         '<span class="cbonus">'+bonus+"</span>"+
-        '<span class="csal">'+fmt(c.salary)+"/semana<br>"+(active?"na obra ✓":"tocar pra contratar")+"</span></button>";
+        '<span class="csal">'+fmt(c.salary)+"/semana<br>"+(active?"na obra ✓":"Selecionar")+"</span></button>";
     };
     const crewCards=Object.keys(CREW).map(k=>{
       const c=CREW[k],n=S.crew[k];
@@ -1569,13 +1630,10 @@ function planStepHTML(step){
     }).join("");
     const totalPeople=S.crew.servente+S.crew.pedreiro+S.crew.armador+
       Object.keys(CHARACTERS).filter(k=>S.chars[k].active).length;
-    return reactionHTML()+consequenceHTML()+
+    return '<div class="plan-alt-row"><button class="btn ghost" id="planBasic">Plano rápido</button><button class="btn ghost" id="planClear">Limpar tudo</button></div>'+reactionHTML()+consequenceHTML()+
       '<div class="eng-row">'+charCard("jorge")+charCard("pedro")+charCard("luiz")+"</div>"+
       '<div class="crew-grid">'+crewCards+"</div>"+
-      '<div class="site-strip"><span class="site-tag">Canteiro: '+totalPeople+" pessoa(s) · fixo "+fmt(dailyBurn())+"/dia</span>"+
-      '<div class="site-people">'+Array.from({length:Math.min(totalPeople,18)},()=>'<span class="person"></span>').join("")+"</div></div>"+
-      '<div class="plan-alt-row"><button class="btn ghost" id="planBasic">Começar com o básico</button>'+
-      '<button class="btn ghost" id="planClear">Limpar tudo</button></div>';
+      '<div class="crew-summary">Equipe: '+totalPeople+' · Diárias e guindaste: '+fmt(dailyBurn())+'</div>';
   }
   if(step===1){
     return consequenceHTML()+
@@ -1638,17 +1696,19 @@ function planStepValid(step){
 }
 function renderPlan(){
   $("planTitle").textContent=PLAN_TITLES[P.step];
-  $("planKicker").textContent="Decisão "+(P.step+1)+"/3 · 3 andares · caixa "+fmt(START_CASH)+" · prazo "+deadline()+"d";
+  $("planKicker").textContent="Decisão "+(P.step+1)+"/3 · 3 andares · prazo "+deadline()+"d";
   $("planSteps").innerHTML=PLAN_STEPS.map((label,i)=>
     '<button class="plan-step'+(i===P.step?" on":planStepValid(i)?" done":"")+'" data-plan-step="'+i+'">'+
     '<span class="n">'+(planStepValid(i)&&i!==P.step?"✓":i+1)+"</span>"+label+"</button>").join("");
   document.querySelectorAll("[data-plan-step]").forEach(el=>el.onclick=()=>{P.step=Number(el.dataset.planStep);renderPlan();});
+  if($("planBody").dataset.step!==String(P.step))$("planBody").scrollTop=0;
   $("planBody").dataset.step=P.step;
   $("planBody").innerHTML=planStepHTML(P.step);
-  const tot=planTotals(),proj=projectedFinal();
-  $("planMini").innerHTML="Caixa <b>"+fmt(START_CASH)+"</b> · "+tot.trucks+" caminhões · "+fmt(tot.total)+
-    (tot.trucks>0?" · fim <b>"+fmt(proj.final)+"</b>":"")+
-    (engineer()?"":" · <b style=\"color:var(--red)\">sem engenheiro</b>");
+  const tot=planTotals();
+  const available=START_CASH-tot.upfront-Object.keys(CHARACTERS).reduce((v,k)=>v+(S.chars[k].active?CHARACTERS[k].salary:0),0);
+  $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Por dia <b>'+fmt(dailyBurn())+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
+  $("planMini").classList.toggle("danger",available<=0);
+  document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=12;});
   $("planBack").style.display=P.step===0?"none":"";
   const next=$("planNext");
   next.disabled=false;
@@ -1663,6 +1723,7 @@ function renderPlan(){
   }else{
     if(!planStepValid(0)){next.textContent="Falta equipe/engenheiro";next.disabled=true;next.className="btn";}
     else if(!planStepValid(1)){next.textContent="Falta fornecedor";next.disabled=true;next.className="btn";}
+    else if(available<=0){next.disabled=true;next.textContent="Reduza as entradas";next.className="btn";}
     else if(tot.trucks===0){next.textContent="▶ Começar sem entregas";next.className="btn";}
     else{next.textContent="▶ Começar a obra";next.className="btn green";}
   }
@@ -1682,13 +1743,13 @@ function renderPlan(){
       else{
         if(cur)S.chars[cur].active=false;
         S.chars[k].active=true;
-        P.reaction={who:c.name+" · engenheiro",img:CHAR_IMG[k],
-          quote:k==="jorge"?"Comigo o prazo folga: +2 dias e renovação 30% mais barata.":"Concreto sai 3% mais barato comigo. Ritmo é dinheiro."};
+        P.reaction={who:c.name+" · "+c.role,img:CHAR_IMG[k],
+          quote:c.bonus+". "+c.desc};
       }
     }else{
       S.chars[k].active=!S.chars[k].active;
-      P.reaction={who:"Pedro · mestre de obras",img:CHAR_IMG.pedro,
-        quote:S.chars[k].active?"Eu organizo as frentes: 2 serventes a menos e alvenaria +12%.":"Sem mim, servente a mais pra dar conta."};
+      P.reaction={who:CHARACTERS.pedro.name+" · "+CHARACTERS.pedro.role,img:CHAR_IMG.pedro,
+        quote:S.chars[k].active?c.bonus+". "+c.desc:"Equipe sem mestre de obras."};
     }
     rebuildPlanContracts(); /* Luiz muda o preço do concreto da agenda */
     renderPlan();refreshAll();
@@ -1754,7 +1815,7 @@ function startObra(){
   log(tot.trucks>0?("Agenda em execução: "+Object.keys(MATERIALS).map(k=>agendaTrucks(k)+"× "+MATERIALS[k].truck).join(", ")+". Compromissos futuros de "+fmt(commitments())+" — visíveis em Materiais.")
                    :"Sem nenhuma entrega programada: o estoque inicial dura pouco e o emergencial custa 18% a mais. Boa sorte.","warn");
   syncPauseBtn();updateOvertimeBtn();refreshAll();
-  setTimeout(()=>{if(S.started&&!S.finished&&!S.decisionOpen)
+  const currentRun=S;setTimeout(()=>{if(S===currentRun&&S.started&&!S.finished&&!S.decisionOpen)
     toast("Dica","toque nas pilhas do depósito pra pedir material · arraste e pince pra ver a obra de perto · ❚❚ pausa o relógio");},900);
 }
 function crewIcon(k){
@@ -1987,8 +2048,6 @@ function hireCharacter(key){
     S.chars[key]={active:true,since:S.day};
     log(c.name+" ("+c.role.toLowerCase()+") contratado por "+fmt(c.salary)+"/semana. Bônus ativo: "+c.bonus+".","good");
     if(key==="jorge")log("Prazo da obra agora é de "+deadline()+" dias.","good");
-    if(key==="luiz")log("Concreto 3% mais barato a partir de agora.","good");
-    if(key==="pedro")log("Frente organizada: serventes necessários caem de 4 para 2.","good");
     refreshAll();
   };
   if(current&&current!==key){
@@ -2006,7 +2065,7 @@ function dismissCharacter(key){
   S.chars[key].active=false;
   log(c.name+" dispensado. Bônus encerrado: "+c.bonus+".","warn");
   if(c.slot==="engenheiro")log("Obra sem engenheiro: a inspeção fica travada até contratar outro.","bad");
-  if(key==="jorge")log("Prazo volta para "+deadline()+" dias sem o Jorge.","warn");
+  if(key==="jorge")log("Prazo volta para "+deadline()+" dias após a saída.","warn");
   refreshAll();
 }
 
@@ -2111,8 +2170,8 @@ function endOfDay(){
     log("Mini-objetivo perdido: a estrutura do 1º andar não fechou até o dia 2. Sem bônus.","warn");
   }
   if(S.day>=8){
-    const daily=Object.keys(CHARACTERS).filter(k=>S.chars[k].active)
-      .reduce((sum,k)=>sum+CHARACTERS[k].salary/7*(k==="jorge"?0.7:1),0);
+    const daily=Object.keys(CHARACTERS).filter(k=>S.chars[k].active&&S.day-S.chars[k].since>=7)
+      .reduce((sum,k)=>sum+renewal(k),0);
     if(daily>0){
       if(!spendMandatory(Math.round(daily),"renovação diária dos personagens"))return;
       log("Renovação diária dos personagens (semana 2): −"+fmt(daily)+". Sem penhasco na segunda-feira.","money");
@@ -2158,8 +2217,8 @@ function startNextDay(){
     if(S.rainCovered){
       log("Choveu como previsto, mas o estoque estava coberto. Ritmo da obra cai 35% hoje.","warn");
     }else{
-      const lost=Math.max(30,Math.floor(S.stock.blocos*0.12));
-      S.stock.blocos-=lost;
+      const lost=Math.min(Math.floor(S.stock.blocos),Math.max(30,Math.floor(S.stock.blocos*0.12)));
+      S.stock.blocos=Math.max(0,S.stock.blocos-lost);
       log("Choveu sem cobertura: "+lost+" blocos estragaram e o ritmo cai 35% hoje.","bad");
       toast("Chuva na obra",lost+" blocos perdidos por falta de cobertura. Ritmo −35% hoje.");
     }
@@ -2188,37 +2247,37 @@ function startNextDay(){
   }
   updateOvertimeBtn();refreshAll();
   /* renovação semanal na segunda-feira */
-  if(S.day>1&&(S.day-1)%7===0&&S.renewalDoneFor!==S.day&&!S.finished){
+  if(S.day>1&&Object.keys(S.chars).some(k=>S.chars[k].active&&S.day-S.chars[k].since===7)&&S.renewalDoneFor!==S.day&&!S.finished){
     S.renewalDoneFor=S.day;
-    setTimeout(weeklyRenewal,600);
+    weeklyRenewal();
   }
 }
 function weeklyRenewal(){
   if(S.finished)return;
-  const active=Object.keys(CHARACTERS).filter(k=>S.chars[k].active);
+  const active=Object.keys(CHARACTERS).filter(k=>S.chars[k].active&&S.day-S.chars[k].since===7);
   if(!active.length)return;
-  const daily=active.reduce((sum,k)=>sum+CHARACTERS[k].salary/7*(k==="jorge"?0.7:1),0);
+  const daily=active.reduce((sum,k)=>sum+renewal(k),0);
   const eng=engineer(),other=eng==="jorge"?"luiz":"jorge";
   const st=activeStage();
-  log("Segunda-feira: janela de renovação semanal. Daqui pra frente os personagens custam por dia ("+fmt(daily)+"/dia no total), sem cobrança única.","warn");
-  openModal("Renovação semanal",
+  log("Fim da semana de contrato. Daqui pra frente os personagens custam por dia ("+fmt(daily)+"/dia no total), sem cobrança única.","warn");
+  decisionBalloon("renewal","Renovação semanal",
     "<p>Contratos vencendo: <b>"+active.map(k=>CHARACTERS[k].name).join(", ")+"</b>. A renovação agora é <b>diária</b>: "+fmt(daily)+"/dia somando todo mundo"+
-    (S.chars.jorge.active?" (Jorge já com os 30% de desconto dele)":"")+" — nada de penhasco no caixa na segunda-feira.</p>"+
-    (st?"<p>A etapa em andamento é <b>"+st.name.toLowerCase()+"</b>: é a hora de trocar o bônus pelo que ajuda agora, ou dispensar quem não rende mais (Pedro pode sair sem custo).</p>":""),
+    (active.includes("jorge")?" (desconto de renovação incluído)":"")+".</p>"+
+    (st?"<p>A etapa em andamento é <b>"+st.name.toLowerCase()+"</b>: é a hora de trocar o bônus pelo que ajuda agora, ou dispensar quem não rende mais.</p>":""),
     [{label:"Renovar no diário ("+fmt(daily)+"/dia)",fn:()=>{
-        active.forEach(k=>{S.chars[k].since=S.day;});
+        /* Keep hire dates for daily billing. */
         log("Contratos renovados no regime diário: "+fmt(daily)+"/dia até o fim da obra.","money");
         refreshAll();
       }},
-     ...(eng?[{label:"Trocar engenheiro por "+CHARACTERS[other].name,cls:"ghost",fn:()=>{
+     ...(active.includes(eng)?[{label:"Trocar por "+CHARACTERS[other].name+" · "+fmt(renewal(other))+"/dia",cls:"ghost",fn:()=>{
         S.chars[eng].active=false;
-        S.chars[other]={active:true,since:S.day};
-        log("Renovação com troca: "+CHARACTERS[other].name+" assume como engenheiro ("+CHARACTERS[other].bonus+"), custando "+fmt(CHARACTERS[other].salary/7)+"/dia na semana 2.","warn");
+        S.chars[other]={active:true,since:S.day-7};
+        log("Renovação com troca: "+CHARACTERS[other].name+" assume como engenheiro ("+CHARACTERS[other].bonus+"), custando "+fmt(renewal(other))+"/dia.","warn");
         refreshAll();
       }}]:[]),
-     {label:"Não renovar ninguém",cls:"danger",fn:()=>{
+     {label:"Encerrar vencidos",cls:"danger",fn:()=>{
         active.forEach(k=>{S.chars[k].active=false;});
-        log("Contratos não renovados: personagens fora da obra, bônus encerrados. Sem engenheiro, a inspeção trava.","bad");
+        log("Contratos vencidos encerrados. Inspeções exigem responsável pela engenharia.","bad");
         refreshAll();
       }}]);
 }
@@ -2247,7 +2306,7 @@ function rainForecast(){
   if(S.finished||!S.started)return;
   log("Previsão: chuva forte amanhã.","warn");
   decisionBalloon("rain","⏸ Chuva prevista amanhã",
-    "A previsão marca <b>chuva forte amanhã</b>. Sem cobertura, parte dos blocos estraga e o ritmo cai 35%. Cobrir o estoque e as frentes custa <b>"+fmt(RAIN_COVER)+"</b> agora."+
+    "A previsão marca <b>chuva forte amanhã</b>. O ritmo da estrutura e da alvenaria cai 35% mesmo com proteção. Sem cobertura você perde 12% dos blocos (mínimo de 30, limitado ao estoque). Proteger os blocos custa <b>"+fmt(RAIN_COVER)+"</b> agora."+
     (canAfford(RAIN_COVER)?"":" <b>Sem caixa pra cobrir</b> ("+fmt(S.cash)+" em caixa)."),
     [{label:canAfford(RAIN_COVER)?"Cobrir estoque "+fmt(RAIN_COVER):"Cobrir (sem caixa)",disabled:!canAfford(RAIN_COVER),fn:()=>{
         if(!spendOptional(RAIN_COVER,"cobertura da chuva")){S.rainTomorrow=true;S.rainCovered=false;return;}
@@ -2280,7 +2339,7 @@ function additiveOffer(){
 function timedEvents(){
   if(S.phase!=="dia"||S.finished)return;
   if(S.day===3&&S.hour>=10&&!S.promoOffered){S.promoOffered=true;offerPromo();}
-  else if(S.day===4&&S.hour>=15&&!S.rainOffered){S.rainOffered=true;rainForecast();}
+  else if(S.day===S.forecastDay&&S.hour>=15&&!S.rainOffered){S.rainOffered=true;rainForecast();}
   else if(S.day===5&&S.hour>=9&&!S.additive.offered){additiveOffer();}
 }
 
@@ -2333,12 +2392,15 @@ function winGame(){
 }
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(){
+  $("modalBg").classList.remove("show");
+  drawTeam(); $("speedLabel").textContent="x1"; $("btnSpeed").classList.remove("on");
+  clearTimeout(toastTimer);$("toastPill").classList.remove("show");
   S=freshState();
   P.step=0;P.agendaMat="concreto";P.agenda={concreto:{},ferro:{},blocos:{}};P.order={};
-  P.reaction={who:"Contrato novo",quote:"Prédio de 3 andares, caixa de R$ 42.500 e 8 dias. Nada vem pronto: quem comanda a obra?",img:null};
+  P.reaction={who:"Contrato novo",quote:"Escolha um responsável pela engenharia. Mestre de obras é opcional. Contrate ao menos um servente e um armador.",img:null};
   Object.keys(G.orders).forEach(k=>{G.orders[k]={trucks:1,cadence:0};});
   decisionQueue.length=0;lastAlertSig="";lastIdleShown="";
-  ["promo","warn","info","delay","rain","additive","overtime"].forEach(hideBalloon);
+  Object.keys(balloons).forEach(hideBalloon);
   $("log").innerHTML="";$("nightTag").style.display="none";$("alertSlot").innerHTML="";
   closeSheet();
   buildCards();syncPauseBtn();updateOvertimeBtn();refreshAll();renderPlan();
@@ -2354,9 +2416,9 @@ function tick(ts){
   if(!S.started)sceneTime+=dtReal*0.35;
   else if(!S.paused&&!S.finished)sceneTime+=dtReal*S.speed;
   if(S.started&&!S.paused&&!S.finished){
-    const dt=dtReal*S.speed;
+    const dt=S.phase==="dia"?Math.min(dtReal*S.speed,Math.max(0,(S.overtime?OVERTIME_END:DAY_END)-S.hour)*DAY_SECONDS/11):dtReal*S.speed;
     if(S.phase==="dia"){
-      S.hour+=(11/DAY_SECONDS)*dt;
+      S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
       const dayFrac=dt/DAY_SECONDS;
       S.idleReason=stageRatePerDay().reason;
       S.pendingCrew=S.pendingCrew.filter(p=>{
@@ -2371,7 +2433,7 @@ function tick(ts){
         const r=frontRate(spec[0]);
         if(r.floor===null||r.rate<=0)return;
         const f=S.floors[r.floor];
-        const dP=Math.min(r.rate*dayFrac,1-f[spec[1]]);
+        const dP=Math.min(r.rate*dayFrac,1-f[spec[1]],...Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===spec[0]).map(k=>S.stock[k]/MATERIALS[k].perFloor));
         consumeForProgress(spec[0],dP);
         f[spec[1]]+=dP;
         if(f[spec[1]]>=1)spec[2](r.floor);
@@ -2385,22 +2447,22 @@ function tick(ts){
         log("Equipe parada custando "+fmt(idle.rate)+"/dia ("+idle.people+" pessoas ociosas). Dispensar, remanejar ou destravar o gargalo.","bad");
       }
       processBoletos();
-      if(!S.finished){
+      if(!S.finished&&!S.decisionOpen){
         processDeliveries();
         timedEvents();
         updateTrucks(dt);
       }
       const endHour=S.overtime?OVERTIME_END:DAY_END;
-      if(S.hour>=endHour){S.hour=endHour;endOfDay();}
+      if(!S.finished&&!S.decisionOpen&&S.hour>=endHour-1e-8){S.hour=endHour;endOfDay();}
     }else if(S.phase==="noite"){
-      S.nightT+=dtReal;
+      S.nightT+=dt;
       updateTrucks(dt*0.4);
       if(S.nightT>3.2)startNextDay();
     }
   }
-  drawScene(sceneTime,ts/1000);
+  if(!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
   uiTick+=dtReal;
-  if(uiTick>0.16){uiTick=0;refreshHUD();}
+  if(uiTick>0.18){uiTick=0;if(S.started&&!S.paused&&!S.finished)refreshHUD();}
   requestAnimationFrame(tick);
 }
 
@@ -3074,8 +3136,8 @@ function drawPallets(td){
 }
 function stockAnchor(mat){
   if(mat==="concreto")return P3(DEPOT.silo.x,DEPOT.silo.h+.45,DEPOT.silo.z);
-  if(mat==="ferro")return P3((DEPOT.rack.x0+DEPOT.rack.x1)/2,1.65,DEPOT.rack.z1);
-  return P3(DEPOT.pallets.x0+1.1,1.35,DEPOT.pallets.z0+3.6);
+  if(mat==="ferro")return P3((DEPOT.rack.x0+DEPOT.rack.x1)/2,1.85,DEPOT.rack.z0-.2);
+  return P3(DEPOT.pallets.x0+1.3,1.71,DEPOT.pallets.z0-.55);
 }
 
 /* ---------- guindaste de torre ---------- */
@@ -3518,7 +3580,15 @@ function placeTag(id,x,y,anchor){
   el.style.left=x+"px";el.style.top=y+"px";
 }
 function placeTags(){
-  ["concreto","ferro","blocos"].forEach(k=>{const p=stockAnchor(k);placeTag("tag-"+k,p[0],p[1]);});
+  const labels=[];
+  for(const k of ["ferro","concreto","blocos"]){
+    const [x,y]=stockAnchor(k);
+    let top=y;
+    for(const other of labels.slice().sort((a,b)=>b.y-a.y)){
+      if(Math.abs(other.x-x)<84&&Math.abs(other.y-top)<34)top=other.y-34;
+    }
+    labels.push({x,y:top});placeTag("tag-"+k,x,top);
+  }
   for(let i=0;i<FLOORS;i++){
     const p=P3(BLD.x0-.3,i*FH+FH*.55,BLD.z1+.6);
     const el=$("floor-"+i);if(!el)continue;
@@ -3707,12 +3777,12 @@ function renderDock(){
   const el=$("dockChars");if(!el)return;
   el.innerHTML=DOCK_ORDER.map(k=>{
     const c=CHARACTERS[k],active=S.chars[k].active;
-    return '<button class="char-card'+(active?"":" off")+'" style="--c:'+c.color+'" data-dock-char="'+k+'" aria-label="'+c.name+", "+c.role+(active?", na obra":", fora da obra — tocar pra contratar")+'">'+
+    return '<button class="char-card'+(active?"":" off")+'" style="--c:'+c.color+'" data-dock-char="'+k+'" aria-label="'+c.name+", "+c.role+(active?", na obra":", fora da obra — Selecionar")+'">'+
       '<span class="portrait"><img src="'+CHAR_IMG[k]+'" alt=""></span>'+
       '<span class="cname">'+c.name+'</span><span class="crole">'+c.role+"</span>"+
-      '<span class="cbonus">'+DOCK_BONUS[k]+"</span></button>";
+      '<span class="cbonus">'+c.short+"</span></button>";
   }).join("");
-  el.querySelectorAll("[data-dock-char]").forEach(b=>b.onclick=()=>goTab("personagens"));
+  el.querySelectorAll("[data-dock-char]").forEach(b=>b.onclick=()=>{goTab("personagens");$("charbtn-"+b.dataset.dockChar)?.closest(".card")?.scrollIntoView({block:"nearest"});});
 }
 let sheetOpen=null;
 const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Sandbox / validação"};
@@ -3723,7 +3793,7 @@ function goTab(name,sub){
   if(name==="entregas")setEntregasSub(sub||"materiais");
   $("sheetBg").classList.add("show");
   document.querySelectorAll("[data-dock]").forEach(x=>
-    x.classList.toggle("on",x.dataset.dock===name||(name==="entregas"&&x.dataset.dock==="contratos"&&sub==="agenda")));
+    x.classList.toggle("on",x.dataset.dock===(name==="entregas"&&sub==="agenda"?"contratos":name)));
   if(name==="sandbox"){
     const logEl=$("log");
     Array.from(logEl.children).forEach((el,i)=>{el.style.display=i<3?"":"none";});
@@ -3739,6 +3809,7 @@ $("sheetBg").addEventListener("click",e=>{if(e.target===$("sheetBg"))closeSheet(
 function setEntregasSub(sub){
   document.querySelectorAll("#entregasSeg button").forEach(b=>b.classList.toggle("on",b.dataset.sub===sub));
   ["materiais","agenda"].forEach(s=>{$("sub-"+s).hidden=s!==sub;});
+  document.querySelectorAll("[data-dock]").forEach(x=>x.classList.toggle("on",x.dataset.dock===(sub==="agenda"?"contratos":"entregas")));
   if(sub==="agenda")renderAgenda();
 }
 document.querySelectorAll("#entregasSeg button").forEach(b=>b.onclick=()=>setEntregasSub(b.dataset.sub));
@@ -3814,7 +3885,7 @@ function renderAgenda(){
     el.onclick=()=>{rescheduleDelivery(Number(el.dataset.rescheduleDelivery));renderAgenda();};
   });
 }
-function refreshAll(){refreshHUD();refreshCards();renderAgenda();renderDock();}
+function refreshAll(){refreshHUD();renderAgenda();renderDock();}
 function refreshCards(){
   const idle=idleInfo();
   Object.keys(CREW).forEach(k=>{
@@ -3872,8 +3943,8 @@ function refreshCards(){
     btn.className="btn small"+(active?" ghost":"");
     btn.disabled=!active&&S.started&&!canAfford(c.salary);
     meta.innerHTML=active
-      ?"semana 1 paga · depois "+fmt(c.salary/7*(k==="jorge"?0.7:1))+"/dia (renovação diária)"
-      :fmt(c.salary)+" na 1ª semana · depois "+fmt(c.salary/7*(k==="jorge"?0.7:1))+"/dia"+
+      ?(S.day-S.chars[k].since>=7?"Renovação · ":"Semana paga · depois ")+fmt(renewal(k))+"/dia"
+      :fmt(c.salary)+" na 1ª semana · depois "+fmt(renewal(k))+"/dia"+
        (S.started&&!canAfford(c.salary)?' · <b style="color:var(--red)">sem caixa</b>':"");
   });
 }
@@ -3891,12 +3962,15 @@ function refreshHUD(){
     $("hudBurn").textContent="queima "+fmt(dailyBurn())+"/dia"+(commit>0?" · compromissos "+fmt(commit):"");
     $("hudDay").textContent="Dia "+S.day+"/"+deadline();
     const hh=String(Math.floor(S.hour)).padStart(2,"0"),mm=String(Math.floor((S.hour%1)*60)).padStart(2,"0");
-    $("hudClock").textContent=S.phase==="noite"?"noite":hh+":"+mm;
+    $("hudClock").textContent=S.phase==="noite"?String(Math.floor((S.hour+(24+DAY_START-S.hour)*clamp(S.nightT/3.2,0,1))%24)).padStart(2,"0")+"h":hh+":"+mm;
     $("hudClock").parentElement.classList.toggle("paused",!!S.paused&&S.phase!=="noite");
     $("hudDeadline").textContent=S.day>deadline()?"ATRASADO":weekday(Math.max(1,S.day));
   }
+  const weather=S.phase==="noite"?(S.rainTomorrow?"Chuva amanhã":"Noite"):S.raining?"Chuva −35%":S.rainTomorrow?(S.rainCovered?"☂ Protegido":"Chuva amanhã"):S.hour<8.5?"Amanhecer":S.hour>=17?"Entardecer":"Sol";
+  $("weather").textContent=weather;
+  $("weather").classList.toggle("wet",S.raining||S.rainTomorrow);
   $("hudDeadline").style.color=S.started&&S.day>deadline()?"var(--red)":"";
-  $("dayFill").style.width=clamp(S.started?S.day/deadline()*100:0,0,100)+"%";
+  $("dayFill").style.width=clamp(S.started?(S.day-1+(S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1)))/deadline()*100:0,0,100)+"%";
   $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
   const t=!S.started?0.06:S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1);
   const dot=$("sunDot");
@@ -3940,7 +4014,7 @@ function refreshHUD(){
   });
   checkDecisions();
   renderAlerts();
-  refreshCards();
+  if(sheetOpen)refreshCards();
 }
 /* Área única de alertas: UM por vez, por prioridade, acima do dock.
    Decisão aberta esconde tudo; nada cobre botão nem outro aviso. */
@@ -3981,7 +4055,7 @@ function currentAlert(){
     if(st&&(reason==="sem-equipe"||reason==="sem-servente"||reason==="sem-engenheiro"||reason==="pouco-servente")){
       const txt=reason==="sem-engenheiro"?"⚠️ <b>Inspeção travada:</b> sem engenheiro o andar não libera."
         :reason==="sem-equipe"?"⚠️ <b>Sem equipe</b> pra "+st.name.toLowerCase()+"."
-        :"⚠️ <b>Faltam serventes:</b> a frente está sem apoio"+(S.chars.pedro.active?" (Pedro já reduz pra 2)":"")+".";
+        :"⚠️ <b>Faltam serventes:</b> a frente está sem apoio"+(S.chars.pedro.active?" (bônus de apoio aplicado)":"")+".";
       if(lastIdleShown!==reason){lastIdleShown=reason;log("Gargalo: "+txt.replace(/<[^>]+>/g,""),"bad");}
       return {kind:reason==="pouco-servente"?"info":"warn",sig:reason,html:txt,
         action:{label:reason==="sem-engenheiro"?"Personagens":"Equipe",
@@ -4005,7 +4079,7 @@ function incomingToday(k){
   return {onSite,later,n:onSite+later};
 }
 function checkDecisions(){
-  if(!S.started||S.finished||S.phase!=="dia"||S.decisionOpen)return;
+  if(!S.started||S.finished||S.phase!=="dia"||S.decisionOpen||$("modalBg").classList.contains("show"))return;
   S.asked=S.asked||{};
   const once=key=>{if(S.asked[key])return false;S.asked[key]=1;return true;};
   /* caixa apertado */
@@ -4073,10 +4147,12 @@ function overtimeDecision(){
 
 /* ---------------- Controles ---------------- */
 function syncPauseBtn(){
+  $("btnPause").setAttribute("aria-label",S.paused?"Retomar obra":"Pausar obra");
   $("btnPause").textContent=S.paused?"▶":"❚❚";
   $("btnPause").className="round-btn"+(S.paused?" on":"");
 }
 $("btnPause").onclick=()=>{
+  if(S.finished)return;
   if(!S.started){$("planBg").classList.add("show");renderPlan();return;}
   if(S.decisionOpen){toast("Decisão aberta","O relógio só retoma depois que você escolher.");return;}
   S.paused=!S.paused;syncPauseBtn();
@@ -4087,7 +4163,7 @@ $("btnSpeed").onclick=()=>{
   S.speed=S.speed===1?2:S.speed===2?4:1;
   $("speedLabel").textContent="x"+S.speed;
   $("btnSpeed").className="round-btn"+(S.speed>1?" on":"");
-  log("Velocidade em "+S.speed+"×"+(S.speed===4?" (modo teste do sandbox)":"")+".");
+  log("Velocidade em "+S.speed+"×.");
 };
 function updateOvertimeBtn(){
   const b=$("btnOvertime");if(!b)return;
@@ -4107,7 +4183,7 @@ $("btnOvertime").onclick=authorizeOvertime;
 document.querySelectorAll("[data-dock]").forEach(b=>{
   b.onclick=()=>{
     const name=b.dataset.dock;
-    if(name==="contratos"){sheetOpen==="entregas"?closeSheet():goTab("entregas","agenda");}
+    if(name==="contratos"||name==="entregas"){const sub=name==="contratos"?"agenda":"materiais";sheetOpen==="entregas"&&!$("sub-"+sub).hidden?closeSheet():goTab("entregas",sub);}
     else if(sheetOpen===name)closeSheet();
     else goTab(name);
   };
@@ -4173,6 +4249,12 @@ $("sbReset").onclick=()=>{
     [{label:"Resetar",fn:()=>{closeSheet();resetGame();}},{label:"Cancelar",cls:"ghost"}]);
 };
 
+document.addEventListener("visibilitychange",()=>{
+  lastTs=performance.now();
+  if(document.hidden&&S.started&&!S.finished){
+    S.paused=true;decisionWasPaused=true;modalWasPaused=true;syncPauseBtn();refreshHUD();
+  }
+});
 /* ---------------- Início ---------------- */
 buildSprites();
 resizeScene();
@@ -4198,3 +4280,4 @@ requestAnimationFrame(tick);
 <script type="module" src="./sceneArt.js"></script>
 </body>
 </html>
+
