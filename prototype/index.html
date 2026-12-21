@@ -721,6 +721,50 @@ button:disabled{opacity:.54}
 .crew-actions [data-hire]{background:#116749;border-color:#63bd91}
 .crew-cancel{background:#503122;color:#ffdbab;border-color:#b07b4f;font-size:13px}
 .crew-cancel[hidden]{display:none}
+</style><style>
+#boardBg{position:fixed;inset:0;z-index:78;background:#071629d9;display:grid;place-items:center;overflow:auto;padding:8px 0;overscroll-behavior:contain}
+#boardBg[hidden],#boardOpen[hidden]{display:none}
+#boardPanel{width:min(96vw,450px);margin:auto;padding:16px;border:1px solid #48647d;border-radius:22px;color:#f4f8ff;background:linear-gradient(135deg,#183958,#0a1e34 75%);box-shadow:0 16px 48px #02091199;display:grid;gap:13px}
+#boardPanel header,.boardTitle,.order span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#boardPanel header small{display:block;color:#ffc05e;font-size:11px;letter-spacing:.06em;font-weight:800}
+#boardPanel h2{font:800 25px/1.2 system-ui;margin:2px 0 0}
+#boardPanel .bank{font-size:16px;font-weight:800;text-align:right}
+#boardPanel .bank small{color:#7ae9bf;letter-spacing:0;margin-top:3px}
+.map{display:grid;grid-template-columns:22px repeat(3,minmax(0,1fr));align-items:center;gap:6px;font-size:12px;text-align:center;color:#b2cbe4}
+.storey{font-size:15px}
+#boardPanel .square{border-radius:11px;min-height:clamp(52px,7.6dvh,75px);background:#0b1c30;color:#7991a9;border:1px dashed #36546e;opacity:1;font-size:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:2px}
+.square em,.square small{font-size:11px;font-style:normal;font-weight:700}
+#boardPanel .square.focus{background:#3a3528;color:#ffda90;border:2px solid #ffaf35;box-shadow:0 0 0 2px #ffaf3526}
+#boardPanel .square.ready{background:#284765;border:1px solid #9fc7e5;color:white}
+#boardPanel .square.used{border:1px solid var(--ink);color:var(--ink);background:#17314a}
+.rules{font-size:12px;color:#dbebfb;line-height:1.45;display:grid;gap:6px}
+.rules div{display:grid;grid-template-columns:43px 1fr auto;align-items:center;gap:6px}
+.rules b{color:#ffce67;text-align:center;background:#091a2b;border-radius:6px;padding:4px 0}
+.rules strong{color:#74e6b6;white-space:nowrap}
+.boardAction{border-top:1px solid #41566b;padding-top:12px}
+.boardTitle strong{font-size:17px}.boardTitle span{font-size:11px;color:#c4d8ec}
+#boardPanel p{font-size:13px;line-height:1.3;color:#bbd0e2;margin:6px 0 10px;min-height:34px}
+.hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.order{background:#173650;color:var(--ink);border:1px solid #436079;border-top:3px solid var(--ink);border-radius:12px;display:grid;gap:3px;text-align:left;padding:6px 8px}
+.order span{font-size:12px;font-weight:800}.order span b{font-size:23px;line-height:1}
+.order strong{font-size:15px}.order small{color:#d5e2ee;font-size:11px;line-height:1.22}
+.order[aria-pressed=true]{outline:2px solid var(--ink);background:#294966;transform:translateY(-3px)}
+#freightPick{width:100%;min-width:0;margin-top:10px;height:42px;background:#092039;border:1px solid #6184aa;border-radius:9px;color:#fff;font-size:13px}
+.boardStock{font-size:11px;text-align:center;color:#c0ddf4;margin-top:9px}
+#commitOrder{width:100%;min-height:47px;font-size:16px}
+#commitOrder:disabled{opacity:1;background:#243d56;color:#a5bfd5;box-shadow:none;border-color:#466079}
+#boardOpen{color:#fff;border:1px solid #6085a7;background:#122f4a;border-radius:10px;padding:6px 12px;margin-top:7px;font-size:12px;font-weight:800;min-height:34px;box-shadow:0 2px 4px #06162c44}
+#btnQuick{margin-bottom:9px}
+#btnTitleStart{background:#18324bed;color:#fff;box-shadow:none;border:1px solid #ffffff75;min-height:45px;font-size:16px}
+@media(max-height:720px),(max-width:370px){
+ #boardPanel{gap:8px;padding:11px}
+ #boardPanel .square{min-height:47px;font-size:11px}
+ .map{gap:4px;font-size:11px;grid-template-columns:18px repeat(3,minmax(0,1fr))}
+ #boardPanel h2{font-size:21px}.rules{font-size:11px;gap:3px}
+ #boardPanel p{margin:3px 0 6px;font-size:12px;min-height:30px}
+ .order{padding:5px}.order small{font-size:10px}.boardAction{padding-top:7px}
+ .boardStock{font-size:10px}#commitOrder{min-height:43px;font-size:14px}
+}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -766,6 +810,7 @@ button:disabled{opacity:.54}
       <div class="stagebar" title="Progresso da etapa atual"><i id="stageFill"></i></div>
       <span id="stageText" style="font-weight:800;white-space:nowrap">—</span>
     </div>
+    <button id="boardOpen" hidden>▦ Tabuleiro</button>
     <div class="toast-pill" id="toastPill" role="status"></div>
     <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
   </div>
@@ -778,8 +823,9 @@ button:disabled{opacity:.54}
     </div>
     <p class="title-tag">Toque a obra do jeito certo: monte a equipe, programe as entregas e erga o prédio sem deixar o caixa zerar.</p>
     <div class="title-chips"><span>🏢 <b>3</b> andares</span><span>💰 <b>R$ 42,5 mil</b></span><span>📅 <b>8</b> dias</span></div>
-    <button class="btn big" id="btnTitleStart">Planejar a obra</button>
-    <p class="title-hint">Jogue com o celular em pé. Dá pra pausar quando quiser.</p>
+    <button class="btn big" id="btnQuick">Jogar agora</button>
+    <button class="btn big" id="btnTitleStart">Personalizar o plano</button>
+    <p class="title-hint">Jogar agora usa equipe e entregas do plano rápido.</p>
   </div>
   <div class="night-tag" id="nightTag">🌙 Fim de expediente — a obra dorme</div>
 
@@ -858,6 +904,7 @@ button:disabled{opacity:.54}
   </div>
 </div>
 
+<div id="boardBg" hidden role="dialog" aria-modal="true" aria-label="Tabuleiro da obra"><div id="boardPanel"></div></div>
 <!-- Planejamento antes da obra -->
 <div class="plan-bg" id="planBg" role="dialog" aria-modal="true" aria-label="Planejamento da obra">
   <div class="plan-sheet">
@@ -1822,13 +1869,14 @@ function startObra(){
   S.contracts.forEach(c=>{if(!c.cancelled)c.paidUpfront=true;});
   S.deliveries.forEach(d=>{if(d.status==="preview")d.status="agendada";});
   Object.keys(CHARACTERS).forEach(k=>{if(S.chars[k].active)S.chars[k].since=1;});
-  S.started=true;S.phase="dia";S.paused=false;S.hour=DAY_START;
+  S.started=true;S.phase="dia";S.paused=false;S.hour=DAY_START;S.board=newBoard();
   $("planBg").classList.remove("show");
   log("Obra começou (segunda-feira, 7h): caixa de "+fmt(S.cash)+" depois de "+fmt(tot.upfront)+" de entradas e "+fmt(salaries)+" de salários. Prazo de "+deadline()+" dias.","good");
   log(tot.trucks>0?("Agenda em execução: "+Object.keys(MATERIALS).map(k=>agendaTrucks(k)+"× "+MATERIALS[k].truck).join(", ")+". Compromissos futuros de "+fmt(commitments())+" — visíveis em Materiais.")
                    :"Sem nenhuma entrega programada: o estoque inicial dura pouco e o emergencial custa 18% a mais. Boa sorte.","warn");
   syncPauseBtn();updateOvertimeBtn();refreshAll();
-  const currentRun=S;setTimeout(()=>{if(S===currentRun&&S.started&&!S.finished&&!S.decisionOpen)
+  boardCheck();
+  const currentRun=S;setTimeout(()=>{if(S===currentRun&&!S.board?.open&&S.started&&!S.finished&&!S.decisionOpen)
     toast("Dica","toque nas pilhas do depósito pra pedir material · arraste e pince pra ver a obra de perto · ❚❚ pausa o relógio");},900);
 }
 function crewIcon(k){
@@ -2123,9 +2171,11 @@ function frontRate(stageId){
   const fr=fronts();
   const idx=stageId==="estrutura"?fr.struct:stageId==="alvenaria"?fr.mason:fr.insp;
   if(idx===null)return{rate:0,reason:"",floor:null};
+  const boost=boardMultiplier(idx,stageId);
+  if(!boost)return{rate:0,reason:"tabuleiro",floor:idx};
   if(stageId==="inspecao"){
     if(!engineer())return{rate:0,reason:"sem-engenheiro",floor:idx};
-    return{rate:stagePace("inspecao"),reason:"",floor:idx};
+    return{rate:stagePace("inspecao")*boost,reason:"",floor:idx};
   }
   const st=STAGES.find(x=>x.id===stageId);
   if(effectiveCrewCount(st.crew)<=0)
@@ -2133,7 +2183,7 @@ function frontRate(stageId){
   const mats=Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===stageId);
   for(const k of mats)if(S.stock[k]<=0.01)return{rate:0,reason:"sem-"+k,floor:idx};
   if(supportFactor()<=0)return{rate:0,reason:"sem-servente",floor:idx};
-  let rate=stagePace(stageId);
+  let rate=stagePace(stageId)*boost;
   if(S.raining)rate*=0.65;
   return{rate,reason:supportFactor()<1?"pouco-servente":"",floor:idx};
 }
@@ -2391,6 +2441,7 @@ function scoreHTML(){
     ["Taxas de remarcação",fmt(S.stats.rescheduleFees)],
     ["Mini-objetivo",S.objective.done?"cumprido (+"+fmt(OBJECTIVE_BONUS)+")":"não cumprido"],
   ];
+  if(S.board)rows.push(["Tabuleiro · "+S.board.lines+"/6 combinações · "+S.board.hits+"/3 alvos",fmt(S.board.earned)+" recebidos"]);
   if(S.additive.done)rows.push(["Aditivo do cliente","área gourmet entregue (+"+fmt(3500)+" líquidos)"]);
   if(S.stats.loan>0)rows.push(["Empréstimo de resgate",fmt(S.stats.loan)+" (desconta da nota)"]);
   if(S.stats.lateDays>0)rows.push(["Dias de atraso (multa)",S.stats.lateDays+" dia(s)"]);
@@ -2415,16 +2466,17 @@ function winGame(){
   const{html,scoreValue}=scoreHTML();
   let stars=1;
   if(S.day<=deadline())stars++;
-  if(scoreValue>=9000&&S.stats.loan===0)stars++;
+  if(scoreValue>=9000&&S.stats.loan===0&&(!S.board||S.board.lines>=4))stars++;
   const starHTML='<div class="stars">'+"★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+"</span></div>";
   log("Prédio entregue: 3 andares inspecionados e aprovados.","good");
   openModal("Obra entregue!",starHTML+
-    "<p>O prédio de 3 andares está pronto. A nota mede só coisa concreta — tempo, caixa, ociosidade e sobra valendo 35%:</p>"+html,
+    "<p>O prédio de 3 andares está pronto. Estrelas extras por entregar no prazo e por alcançar 9.000 pontos com 4 combinações ou mais, sem empréstimo. Pontuação: "+fmt(scoreValue)+".</p>"+html,
     [{label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}},
      {label:"Planejar de novo",cls:"ghost",fn:resetGame}]);
 }
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(){
+  $("boardBg").hidden=true;
   $("modalBg").classList.remove("show");
   drawTeam(); $("speedLabel").textContent="x1"; $("btnSpeed").classList.remove("on");
   clearTimeout(toastTimer);$("toastPill").classList.remove("show");
@@ -2448,7 +2500,8 @@ function tick(ts){
   /* cena anda com o jogo: decisão aberta ou pausa congela guindaste/equipe */
   if(!S.started)sceneTime+=dtReal*0.35;
   else if(!S.paused&&!S.finished)sceneTime+=dtReal*S.speed;
-  if(S.started&&!S.paused&&!S.finished){
+  if(S.board&&!S.paused)boardCheck();
+  if(S.started&&!S.paused&&!S.finished&&!S.board?.open){
     const dt=S.phase==="dia"?Math.min(dtReal*S.speed,Math.max(0,(S.overtime?OVERTIME_END:DAY_END)-S.hour)*DAY_SECONDS/11):dtReal*S.speed;
     if(S.phase==="dia"){
       S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
@@ -2471,7 +2524,7 @@ function tick(ts){
         const dP=Math.min(r.rate*dayFrac,1-f[spec[1]],...Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===spec[0]).map(k=>S.stock[k]/MATERIALS[k].perFloor));
         consumeForProgress(spec[0],dP);
         f[spec[1]]+=dP;
-        if(f[spec[1]]>=1)spec[2](r.floor);
+        if(f[spec[1]]>=1){settleCell(r.floor*3+BOARD_KEYS.indexOf(spec[1]));spec[2](r.floor);}
       });
       /* ociosidade queimando em tempo real */
       const idle=idleInfo();
@@ -2495,7 +2548,8 @@ function tick(ts){
       if(S.nightT>3.2)startNextDay();
     }
   }
-  if(!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
+  if(S.board&&!S.board.open&&!S.paused)boardCheck();
+  if(!S.board?.open&&!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
   uiTick+=dtReal;
   if(uiTick>0.18){uiTick=0;if(S.started&&!S.paused&&!S.finished)refreshHUD();}
   requestAnimationFrame(tick);
@@ -4005,6 +4059,8 @@ function refreshCards(){
   });
 }
 function refreshHUD(){
+  $("boardOpen").hidden=!S.board||S.finished||S.freePlay;
+  if(S.board)$("boardOpen").textContent="▦ Tabuleiro  ·  "+S.board.paid.filter(Boolean).length+"/9  ·  +"+fmt(S.board.earned);
   const cashEl=$("hudCash");
   cashEl.textContent=fmt(S.cash);
   cashEl.className="value"+(S.started&&S.cash<dailyBurn()*2?" low":"");
@@ -4135,6 +4191,7 @@ function incomingToday(k){
   return {onSite,later,n:onSite+later};
 }
 function checkDecisions(){
+  if(S.board&&(S.board.open||availableCells().length))return;
   if(!S.started||S.finished||S.phase!=="dia"||S.decisionOpen||$("modalBg").classList.contains("show"))return;
   S.asked=S.asked||{};
   const once=key=>{if(S.asked[key])return false;S.asked[key]=1;return true;};
@@ -4311,6 +4368,131 @@ document.addEventListener("visibilitychange",()=>{
     S.paused=true;decisionWasPaused=true;modalWasPaused=true;syncPauseBtn();refreshHUD();
   }
 });
+/* Tabuleiro do contrato. Cada casa só recebe uma carta, paga na conclusão. */
+const TACTICS=[
+  {name:"Ritmo",icon:"»",effect:"+35% de ritmo",factor:1.35,color:"#ffb54b"},
+  {name:"Caixa",icon:"$",effect:"+R$ 650 no fim",factor:1,color:"#62e6ae"},
+  {name:"Frete",icon:"⇥",effect:"+10% e 1 carga",factor:1.10,color:"#7bc9ff"}
+];
+const BOARD_KEYS=["struct","mason","insp"], BOARD_NAMES=["Estrutura","Alvenaria","Inspeção"];
+const BOARD_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+function newBoard(){
+  // As três pistas pertencem a uma solução válida de linhas e colunas.
+  const offset=Math.floor(Math.random()*3),dir=Math.random()<.5?1:2,targets={};
+  for(let row=0;row<3;row++){
+    const col=Math.floor(Math.random()*3);
+    targets[row*3+col]=(offset+row*dir+col)%3;
+  }
+  return {targets,cards:Array(9).fill(null),paid:Array(9).fill(false),lines:0,hits:0,earned:0,open:false};
+}
+function availableCells(){
+  const b=S.board,f=fronts();
+  return BOARD_KEYS.flatMap((key,i)=>f[key]===null?[]:[3*f[key]+i]).filter(id=>b.cards[id]===null);
+}
+function boardMultiplier(idx,stage){
+  if(!S.board||S.freePlay)return 1;
+  const card=S.board.cards[idx*3+STAGES.findIndex(x=>x.id===stage)];
+  return card===null?0:TACTICS[card].factor;
+}
+function settleCell(id){
+  const b=S.board;
+  if(!b||b.paid[id]||b.cards[id]===null)return;
+  b.paid[id]=true;
+  const hit=b.targets[id]===b.cards[id];
+  const combos=BOARD_LINES.filter(line=>line.includes(id)&&line.every(k=>b.paid[k])&&new Set(line.map(k=>b.cards[k])).size===3).length;
+  const reward=(b.cards[id]===1?650:0)+(hit?400:0)+combos*550;
+  b.lines+=combos;b.hits+=Number(hit);b.earned+=reward;S.cash+=reward;
+  if(reward)log("Tabuleiro · "+(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3]+" +"+fmt(reward)+(combos?" · "+combos+" combinação(ões)":"")+(hit?" · alvo cumprido":""),"good");
+}
+function freights(){
+  return S.deliveries.filter(d=>d.status==="agendada"&&d.dueDay>S.day)
+    .sort(SEQ_SORT).filter((d,i,all)=>all.findIndex(x=>x.mat===d.mat)===i);
+}
+function remainingCards(type){
+  return 3-S.board.cards.filter(x=>x===type).length;
+}
+function placeOrder(id,type,deliveryId){
+  const b=S.board;
+  if(!b?.open||S.finished||!availableCells().includes(id)||!TACTICS[type]||remainingCards(type)<1)return false;
+  if(type===2&&deliveryId){
+    const d=freights().find(x=>x.id===deliveryId);
+    if(!d)return false;
+    log("Frete · "+MATERIALS[d.mat].name+" do dia "+d.dueDay+" antecipado para hoje. Pagamento na entrega.","money");
+    d.dueDay=S.day;d.seq=99;
+  }
+  b.cards[id]=type;
+  log((Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3]+" recebeu "+TACTICS[type].name+".","good");
+  return true;
+}
+function showBoard(){
+  if(!S.board||S.freePlay||S.finished||S.decisionOpen||$("modalBg").classList.contains("show"))return;
+  const b=S.board;
+  if(!b.open){b.resume=!S.paused;b.open=true;S.paused=true;syncPauseBtn();closeSheet();}
+  b.focus=availableCells()[0]??-1;b.pick=null;b.delivery=0;
+  $("boardBg").hidden=false;$("toastPill").classList.remove("show");
+  drawBoard();
+}
+function closeBoard(){
+  const b=S.board;
+  if(!b||availableCells().length)return;
+  b.open=false;$("boardBg").hidden=true;
+  S.paused=!b.resume||document.hidden;
+  S.idleReason=stageRatePerDay().reason;
+  syncPauseBtn();refreshAll();
+}
+function boardCheck(){
+  if(!S.board||S.freePlay||S.finished||S.board.open||S.phase!=="dia"||S.decisionOpen||$("modalBg").classList.contains("show"))return;
+  if(availableCells().length)showBoard();
+}
+function drawBoard(){
+  const b=S.board,ready=availableCells(),id=b.focus,selected=b.pick;
+  const done=b.paid.filter(Boolean).length;
+  const clue=k=>b.targets[k]===undefined?"":'<em style="color:'+TACTICS[b.targets[k]].color+'">★ '+TACTICS[b.targets[k]].name+'</em>';
+  const squares=[2,1,0].map(floor=>{
+    const row=BOARD_NAMES.map((name,col)=>{
+      const k=floor*3+col,type=b.cards[k],active=ready.includes(k),t=TACTICS[type];
+      const progress=Math.floor(S.floors[floor][BOARD_KEYS[col]]*100);
+      return '<button data-cell="'+k+'" aria-label="'+(floor+1)+'º '+name+'" class="square '+(k===id?'focus':active?'ready':t?'used':'locked')+'" '+(active?'':'disabled')+' style="--ink:'+(t?.color||'#fff')+'">'+
+        (t?'<strong>'+t.icon+' '+t.name+'</strong><small>'+(b.paid[k]?'✓ Concluída':progress+'%')+'</small>':
+          '<strong>'+(active?(k===id?'Selecionada':'Disponível'):'• • •')+'</strong>'+clue(k))+'</button>';
+    }).join("");
+    return '<b class="storey">'+(floor+1)+'º</b>'+row;
+  }).join("");
+  const cards=TACTICS.map((t,k)=>{
+    const n=remainingCards(k);
+    return '<button class="order" style="--ink:'+t.color+'" data-tactic="'+k+'" aria-pressed="'+(selected===k)+'" '+(!n?'disabled':'')+'><span><b>'+t.icon+'</b> ×'+n+'</span><strong>'+t.name+'</strong><small>'+t.effect+'</small></button>';
+  }).join("");
+  const shipment=selected===2?freights():[];
+  const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega</option>').join("");
+  const stock=Object.keys(MATERIALS).map(k=>MATERIALS[k].name+' '+Math.floor(S.stock[k])+'/'+MATERIALS[k].cap).join("  ·  ");
+  const title=id<0?"Mapa da obra":(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3];
+  const detail=id<0?'3ª estrela exige 4 combinações, 9.000 pontos e nenhum empréstimo.':
+    selected===null?'Cada carta vale para uma etapa. A escolha é definitiva.':
+    selected===2?(opts?'Antecipe uma carga ou mantenha a agenda.':'Sem carga futura. Você mantém o ganho de 10%.'):
+    selected===0?'Produção 35% mais rápida. O material também acaba antes.':'Receba R$ 650 ao concluir esta etapa.';
+  $("boardPanel").innerHTML=`
+    <header><div><small>PRUMO &nbsp; / &nbsp; DIA ${S.day} DE ${deadline()}</small><h2>Plano de obra</h2></div><div class="bank">${fmt(S.cash)}<small>+ ${fmt(b.earned)} em bônus</small></div></header>
+    <div class="map"><span></span>${BOARD_NAMES.map(n=>'<b>'+n+'</b>').join("")}${squares}</div>
+    <div class="rules"><div><b>${b.lines}/6</b> 3 cartas diferentes por linha ou coluna <strong>R$ 550</strong></div><div><b>★ ${b.hits}/3</b> Use a carta indicada <strong>R$ 400</strong></div></div>
+    <section class="boardAction">
+    <div class="boardTitle"><strong>${title}</strong><span>${done}/9 concluídas</span></div>
+    <p aria-live="polite">${detail}</p>
+    ${id<0?'': '<div class="hand">'+cards+'</div>'}
+    ${opts?'<select aria-label="Antecipar entrega" id="freightPick"><option value="0">Manter entregas programadas</option>'+opts+'</select>':''}
+    <div class="boardStock">${stock}</div>
+    </section>
+    <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar ao canteiro":selected===null?"Escolha uma carta":'Usar '+TACTICS[selected].name+(ready.length>1?' · próxima casa':' e liberar etapa')}</button>`;
+  $("boardPanel").querySelectorAll("[data-cell]").forEach(el=>el.onclick=()=>{b.focus=+el.dataset.cell;b.pick=null;b.delivery=0;drawBoard()});
+  $("boardPanel").querySelectorAll("[data-tactic]").forEach(el=>el.onclick=()=>{b.pick=+el.dataset.tactic;b.delivery=0;drawBoard()});
+  if($("freightPick"))$("freightPick").onchange=e=>b.delivery=+e.target.value;
+  $("commitOrder").onclick=()=>{
+    if(id>=0&&!placeOrder(id,selected,b.delivery))return;
+    if(availableCells().length)showBoard();else closeBoard();
+  };
+}
+$("boardOpen").onclick=showBoard;
+$("btnQuick").onclick=()=>{openPlanning();basicPlan();startObra();};
+
 /* ---------------- Início ---------------- */
 buildSprites();
 resizeScene();
