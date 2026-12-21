@@ -1365,7 +1365,7 @@ function cancelContract(id){
   c.cancelled=true;
   let refund=0;
   if(S.started&&c.paidUpfront&&c.trucks>0&&future.length>0){
-    refund=Math.round(c.upfront*(future.length/c.trucks)*0.5);
+    refund=Math.round(c.upfront*(future.filter(d=>!d.excess).length/c.trucks)*0.5);
     S.cash+=refund;
   }
   log("Contrato de "+MATERIALS[c.mat].name.toLowerCase()+" cancelado: "+future.length+" entrega(s) futura(s) saíram da agenda"+
@@ -1582,7 +1582,7 @@ function cancelDelivery(id){
   d.status="cancelada";
   const c=S.contracts.find(x=>x.id===d.contractId);
   let refund=0;
-  if(c&&c.paidUpfront&&c.trucks>0){
+  if(!d.excess&&c&&c.paidUpfront&&c.trucks>0){
     refund=Math.round(c.upfront/c.trucks*0.5);
     S.cash+=refund;
   }
@@ -1612,6 +1612,7 @@ function orderCalc(mat){
     arrival:"1ª no dia "+calc.firstDay+" ("+weekday(calc.firstDay)+")",emergency:false,calc};
 }
 function placeOrder(mat){
+  if(!S.started||S.finished||S.decisionOpen||S.board?.open)return;
   const o=G.orders[mat],m=MATERIALS[mat],calc=orderCalc(mat);
   if(o.cadence===0){
     if(!spendOptional(calc.payNow,o.trucks+"× "+m.truck+" emergencial"))return;
@@ -1933,7 +1934,7 @@ function processDeliveries(){
       break;
     }
     d.status="entregue";
-    const c=S.contracts.find(x=>x.id===d.contractId);if(c)c.delivered++;
+    const c=S.contracts.find(x=>x.id===d.contractId);if(c&&!d.excess)c.delivered++;
     S.stats.orders++;
     spawnTruck(d.mat,d.qty,d.costDue,d.id,0,d.boletoDue||0);
     log("Entrega programada chegou: "+d.qty+" "+MATERIALS[d.mat].unit+" de "+MATERIALS[d.mat].name.toLowerCase()+
@@ -1995,7 +1996,7 @@ function rescheduleExcess(t,qty){
   if(qty<=0)return;
   S.deliveries.push({id:++S.deliverySeq,contractId:t.deliveryId?((S.deliveries.find(d=>d.id===t.deliveryId)||{}).contractId||0):0,
     mat:t.mat,supplier:S.supplier[t.mat],dueDay:S.day+1,qty,costDue:0,
-    status:"agendada",delayedOnce:true,rescheduled:true,seq:-1});
+    status:"agendada",delayedOnce:true,rescheduled:true,excess:true,seq:-1});
 }
 function updateTrucks(dt){
   if(S.finished)return; /* fila congelada na derrota: nenhuma cobrança nova */
@@ -2027,7 +2028,7 @@ function updateTrucks(dt){
           /* depósito decide quanto cabe ANTES de descarregar: o que não cabe
              volta no caminhão e é remarcado pra amanhã, com taxa */
           const m=MATERIALS[t.mat];
-          const fit=Math.max(0,Math.min(t.qty,Math.floor(m.cap-S.stock[t.mat])));
+          const fit=Math.max(0,Math.min(t.qty,Math.floor(m.cap-S.stock[t.mat]+1e-8)));
           if(fit<t.qty){
             const excess=t.qty-fit,fee=350;
             S.stats.rescheduleFees+=fee;t.unloadLeft=fit;t.rejected=excess;
@@ -2051,7 +2052,8 @@ function updateTrucks(dt){
       const space=m.cap-S.stock[t.mat];
       const move=Math.min(rate*dt,t.unloadLeft,Math.max(0,space));
       S.stock[t.mat]+=move;t.unloadLeft-=move;
-      if(t.unloadLeft<=0.01){
+      if(t.unloadLeft<=1e-8){
+        t.unloadLeft=0;
         t.state="saindo";t.wp=0;
         log("Descarga concluída: "+m.name.toLowerCase()+" em "+Math.floor(S.stock[t.mat])+"/"+m.cap+". Caminhão saindo pelo outro portão.","good");
         refreshAll();
@@ -2181,7 +2183,7 @@ function frontRate(stageId){
   if(effectiveCrewCount(st.crew)<=0)
     return{rate:0,reason:S.sentHome[st.crew]===S.day?"remanejada":"sem-equipe",floor:idx};
   const mats=Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===stageId);
-  for(const k of mats)if(S.stock[k]<=0.01)return{rate:0,reason:"sem-"+k,floor:idx};
+  for(const k of mats)if(S.stock[k]<=1e-8)return{rate:0,reason:"sem-"+k,floor:idx};
   if(supportFactor()<=0)return{rate:0,reason:"sem-servente",floor:idx};
   let rate=stagePace(stageId)*boost;
   if(S.raining)rate*=0.65;
@@ -2457,7 +2459,7 @@ function winGame(){
     if(c.cancelled)return;
     const future=S.deliveries.filter(d=>d.contractId===c.id&&["agendada","atrasada"].includes(d.status));
     future.forEach(d=>d.status="cancelada");
-    if(c.paidUpfront&&c.trucks>0)refund+=Math.round(c.upfront*(future.length/c.trucks)*0.5);
+    if(c.paidUpfront&&c.trucks>0)refund+=Math.round(c.upfront*(future.filter(d=>!d.excess).length/c.trucks)*0.5);
   });
   if(refund>0){S.cash+=refund;log("Entregas futuras canceladas na entrega da obra: reembolso de "+fmt(refund)+".","money");}
   const boletosPendentes=S.boletos.reduce((sum,b)=>sum+b.amount,0);
@@ -2524,7 +2526,7 @@ function tick(ts){
         const dP=Math.min(r.rate*dayFrac,1-f[spec[1]],...Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===spec[0]).map(k=>S.stock[k]/MATERIALS[k].perFloor));
         consumeForProgress(spec[0],dP);
         f[spec[1]]+=dP;
-        if(f[spec[1]]>=1){settleCell(r.floor*3+BOARD_KEYS.indexOf(spec[1]));spec[2](r.floor);}
+        if(f[spec[1]]>=1-1e-10){f[spec[1]]=1;settleCell(r.floor*3+BOARD_KEYS.indexOf(spec[1]));spec[2](r.floor);}
       });
       /* ociosidade queimando em tempo real */
       const idle=idleInfo();
@@ -4411,7 +4413,7 @@ function freights(){
 function remainingCards(type){
   return 3-S.board.cards.filter(x=>x===type).length;
 }
-function placeOrder(id,type,deliveryId){
+function playTactic(id,type,deliveryId){
   const b=S.board;
   if(!b?.open||S.finished||!availableCells().includes(id)||!TACTICS[type]||remainingCards(type)<1)return false;
   if(type===2&&deliveryId){
@@ -4463,7 +4465,7 @@ function drawBoard(){
     return '<button class="order" style="--ink:'+t.color+'" data-tactic="'+k+'" aria-pressed="'+(selected===k)+'" '+(!n?'disabled':'')+'><span><b>'+t.icon+'</b> ×'+n+'</span><strong>'+t.name+'</strong><small>'+t.effect+'</small></button>';
   }).join("");
   const shipment=selected===2?freights():[];
-  const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega</option>').join("");
+  const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega'+(d.boletoDue?' + boleto '+fmt(d.boletoDue):'')+'</option>').join("");
   const stock=Object.keys(MATERIALS).map(k=>MATERIALS[k].name+' '+Math.floor(S.stock[k])+'/'+MATERIALS[k].cap).join("  ·  ");
   const title=id<0?"Mapa da obra":(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3];
   const detail=id<0?'3ª estrela exige 4 combinações, 9.000 pontos e nenhum empréstimo.':
@@ -4486,7 +4488,7 @@ function drawBoard(){
   $("boardPanel").querySelectorAll("[data-tactic]").forEach(el=>el.onclick=()=>{b.pick=+el.dataset.tactic;b.delivery=0;drawBoard()});
   if($("freightPick"))$("freightPick").onchange=e=>b.delivery=+e.target.value;
   $("commitOrder").onclick=()=>{
-    if(id>=0&&!placeOrder(id,selected,b.delivery))return;
+    if(id>=0&&!playTactic(id,selected,b.delivery))return;
     if(availableCells().length)showBoard();else closeBoard();
   };
 }

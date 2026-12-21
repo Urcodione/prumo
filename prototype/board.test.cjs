@@ -20,22 +20,22 @@ function setup(){
 }
 test("Etapas sem carta ficam paradas e frentes simultâneas são independentes",()=>setup()(`
   assert.equal(frontRate("estrutura").rate,0);
-  assert.equal(placeOrder(3,0),false);
-  assert.equal(placeOrder(0,0),true);
-  assert.equal(placeOrder(0,1),false);
+  assert.equal(playTactic(3,0),false);
+  assert.equal(playTactic(0,0),true);
+  assert.equal(playTactic(0,1),false);
   assert.equal(boardMultiplier(0,"estrutura"),1.35);
   assert.ok(frontRate("estrutura").rate>0);
   S.floors[0].struct=1;
   assert.equal(availableCells().sort().join(), "1,3");
-  assert.ok(placeOrder(1,1));
+  assert.ok(playTactic(1,1));
   assert.ok(frontRate("alvenaria").rate>0);
   assert.equal(frontRate("estrutura").rate,0);
-  assert.ok(placeOrder(3,0));
+  assert.ok(playTactic(3,0));
   S.floors[1].struct=1;
-  assert.ok(placeOrder(6,0));
+  assert.ok(playTactic(6,0));
   S.floors[0].mason=1;
-  assert.equal(placeOrder(2,0),false);
-  assert.ok(placeOrder(2,1));
+  assert.equal(playTactic(2,0),false);
+  assert.ok(playTactic(2,1));
 `));
 test("Seis combinações e três alvos pagam uma vez, inclusive ao fechar duas linhas",()=>setup()(`
   const b=S.board;
@@ -49,10 +49,66 @@ test("Seis combinações e três alvos pagam uma vez, inclusive ao fechar duas l
 `));
 test("Frete antecipa só a carga escolhida e preserva a cobrança",()=>setup()(`
   S.deliveries=[1,2].map(id=>({id,mat:Object.keys(MATERIALS)[id-1],status:"agendada",dueDay:3,costDue:190}));
-  assert.equal(placeOrder(0,2,99),false);
-  assert.ok(placeOrder(0,2,2));
+  assert.equal(playTactic(0,2,99),false);
+  assert.ok(playTactic(0,2,2));
   assert.equal(S.deliveries[0].dueDay,3);
   assert.equal(S.deliveries[1].dueDay,S.day);
   assert.equal(S.deliveries[1].costDue,190);
   assert.equal(S.cash,42000);
+`));
+
+test("Comprar material durante a obra não usa cartas nem altera o tabuleiro",()=>setup()(`
+  S.board.open=false;
+  S.supplier={concreto:"express",ferro:"central",blocos:"vale"};
+  for(const mat of Object.keys(MATERIALS)){
+    const before=S.cash;
+    const cost=orderCalc(mat).payNow;
+    placeOrder(mat);
+    assert.equal(S.cash,before-cost);
+    assert.equal(S.trucks.at(-1).mat,mat);
+    G.orders[mat].cadence=1;
+    placeOrder(mat);
+    assert.equal(S.deliveries.at(-1).mat,mat);
+    assert.equal(S.deliveries.at(-1).dueDay,S.day+supplierOf(mat).lead);
+  }
+  assert.ok(S.board.cards.every(x=>x===null));
+  S.cash=1;
+  placeOrder("ferro");
+  assert.equal(S.contracts.length,3);
+`));
+test("Retorno de excesso não gera outro reembolso de entrada",()=>setup()(`
+  S.supplier.ferro="central";
+  const c=addContract("ferro",2,1,1,false);
+  const original=S.deliveries[0];
+  original.status="entregue";
+  const truck={mat:"ferro",deliveryId:original.id};
+  const paid=S.cash;
+  rescheduleExcess(truck,4);
+  cancelDelivery(S.deliveries.at(-1).id);
+  assert.equal(S.cash,paid);
+  rescheduleExcess(truck,2);
+  cancelContract(c.id);
+  assert.equal(S.cash,paid+Math.round(c.upfront/4));
+`));
+test("Chuva reduz produção, carta não elimina o efeito e estoque vazio bloqueia",()=>setup()(`
+  assert.ok(playTactic(0,0));
+  const dry=frontRate("estrutura").rate;
+  S.raining=true;
+  assert.equal(frontRate("estrutura").rate,dry*.65);
+  S.stock.ferro=0;
+  assert.equal(frontRate("estrutura").rate,0);
+`));
+
+test("Baia respeita capacidade, cobra uma vez e remarca somente o excesso",()=>setup()(`
+  S.supplier.ferro="central";
+  S.stock.ferro=MATERIALS.ferro.cap-3;
+  spawnTruck("ferro",10,150,null,0,100);
+  for(let i=0;i<1800&&S.trucks.length;i++)updateTrucks(1/60);
+  assert.equal(S.trucks.length,0);
+  assert.equal(S.deliveries.length,1);
+  assert.equal(S.deliveries[0].qty,7);
+  assert.equal(S.deliveries[0].costDue,0);
+  assert.equal(S.stock.ferro,MATERIALS.ferro.cap);
+  assert.equal(S.cash,42000-150-350);
+  assert.equal(commitments(),100);
 `));
