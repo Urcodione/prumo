@@ -710,6 +710,17 @@ button:disabled{opacity:.54}
 #planNext:disabled{background:#2b4056;color:#d4dfeb;opacity:1;box-shadow:none;border-color:#455870}
 #planBody .eng-card.selected .csal{color:#aaffca}
 #planBody .eng-card .cname{font-size:17px}
+</style><style>
+#crewCards .personnel{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;padding:10px 12px}
+.crew-line,.crew-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.crew-line strong{font-size:17px}
+.crew-line b{font-size:12px;color:#fff;text-align:right}
+.crew-rate{color:#8de4ca;font-size:13px;font-weight:700}
+.crew-actions button,.crew-cancel{border-radius:12px;font-weight:700;color:white;background:#2b4b68;border:1px solid #728ba4;min-height:46px;flex:1;font-size:14px}
+.crew-actions small{display:block;font-size:11px;margin-top:2px}
+.crew-actions [data-hire]{background:#116749;border-color:#63bd91}
+.crew-cancel{background:#503122;color:#ffdbab;border-color:#b07b4f;font-size:13px}
+.crew-cancel[hidden]{display:none}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -804,7 +815,7 @@ button:disabled{opacity:.54}
           </div>
           <button class="btn small" id="btnOvertime">Autorizar</button>
         </div>
-        <p class="hint" style="margin-top:9px">Quem fica sem frente continua recebendo diária — o custo aparece no topo da cena e desconta da nota. Contratar no meio da obra custa mobilização; dispensar é imediato, com meio dia de rescisão.</p>
+        <p class="hint" style="margin-top:9px">Até 12 por função, contando reforços. Cancelar um reforço não devolve a mobilização. Dispensar custa meia diária. Quem está parado recebe diária.</p>
       </section>
       <section id="tab-entregas" hidden>
         <div class="seg" id="entregasSeg">
@@ -835,7 +846,7 @@ button:disabled{opacity:.54}
           <button class="btn ghost" id="sbAdditive">Forçar aditivo</button>
           <button class="btn ghost" id="sbDelay">Forçar atraso</button>
           <button class="btn ghost" id="sbDay">Avançar o dia</button>
-          <button class="btn ghost" id="sbHireAll">Contratar +5 de cada</button>
+          <button class="btn ghost" id="sbHireAll">Contratar até +5 de cada</button>
           <button class="btn ghost" id="sbPlan">Reabrir planejamento</button>
           <button class="btn ghost" id="sbReset">Resetar obra</button>
           <button class="btn ghost" id="sbBankrupt">Testar caixa zerando</button>
@@ -908,6 +919,7 @@ const SUPPLIERS={
     {key:"munck",name:"Munck Express",price:9.65,lead:0,rel:98,up:.15,ond:.35,defr:.50,tag:"pontual e fatura metade"},
   ],
 };
+const CREW_LIMIT=12, MOBILIZATION=120;
 const CREW={
   servente:{name:"Serventes",singular:"servente",daily:180,color:"#3ea6ff",desc:"Carregam material e alimentam todas as frentes"},
   pedreiro:{name:"Pedreiros",singular:"pedreiro",daily:320,color:"#f26b1d",desc:"Levantam a alvenaria dos andares"},
@@ -1197,26 +1209,27 @@ function supportNeeded(frontCount){
 function supportFactor(frontCount){
   const need=supportNeeded(frontCount);
   if(need<=0)return 1;
-  return clamp(effectiveCrewCount("servente")/need,0,1.25);
+  const n=effectiveCrewCount("servente");
+  return n<need?n/need:1+(n-need)*.05;
 }
 function crewFactorFor(role){
   const n=effectiveCrewCount(role);
   if(n<=0)return 0;
-  const eff=n/(1+Math.max(0,n-6)*0.09);
-  return clamp(eff/3,0.25,2.4);
+  return n/3;
 }
 function stagePace(stageId,frontCount){
   /* fração da etapa concluída por dia, com a equipe atual */
   const st=STAGES.find(x=>x.id===stageId);
   if(stageId==="inspecao")return engineer()?1/st.days:0;
-  const cf=crewFactorFor(st.crew),sup=Math.min(1,supportFactor(frontCount===undefined?2:frontCount));
+  const cf=crewFactorFor(st.crew),sup=supportFactor(frontCount);
   if(cf<=0||sup<=0)return 0;
   let pace=(1/st.days)*cf*sup;
   if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1+CHARACTERS.pedro.extra/100;
   return pace;
 }
 function forecast(){
-  const paceStruct=stagePace("estrutura"),paceMason=stagePace("alvenaria"),paceInsp=stagePace("inspecao");
+  const paceStruct=stagePace("estrutura",2),paceMason=stagePace("alvenaria",2),paceInsp=stagePace("inspecao");
+  const soloStruct=stagePace("estrutura",1),soloMason=stagePace("alvenaria",1);
   /* simula a linha do tempo das frentes paralelas (sem falta de material) */
   const fl=Array.from({length:FLOORS},()=>({struct:0,mason:0,insp:0}));
   const structDoneDay=[],inspDoneDay=[];
@@ -1225,9 +1238,9 @@ function forecast(){
     const si=fl.findIndex((f,i)=>f.struct<1&&(i===0||fl[i-1].struct>=1));
     const mi=fl.findIndex(f=>f.struct>=1&&f.mason<1);
     const ii=fl.findIndex(f=>f.mason>=1&&f.insp<1);
-    if(si>=0&&paceStruct>0){fl[si].struct=Math.min(1,fl[si].struct+paceStruct*dt);
+    if(si>=0&&paceStruct>0){fl[si].struct=Math.min(1,fl[si].struct+(mi<0?soloStruct:paceStruct)*dt);
       if(fl[si].struct>=1&&structDoneDay[si]===undefined)structDoneDay[si]=t+dt;}
-    if(mi>=0&&paceMason>0)fl[mi].mason=Math.min(1,fl[mi].mason+paceMason*dt);
+    if(mi>=0&&paceMason>0)fl[mi].mason=Math.min(1,fl[mi].mason+(si<0?soloMason:paceMason)*dt);
     if(ii>=0&&paceInsp>0){fl[ii].insp=Math.min(1,fl[ii].insp+paceInsp*dt);
       if(fl[ii].insp>=1&&inspDoneDay[ii]===undefined)inspDoneDay[ii]=t+dt;}
     t+=dt;
@@ -1708,7 +1721,7 @@ function renderPlan(){
   const available=START_CASH-tot.upfront-Object.keys(CHARACTERS).reduce((v,k)=>v+(S.chars[k].active?CHARACTERS[k].salary:0),0);
   $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Por dia <b>'+fmt(dailyBurn())+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
   $("planMini").classList.toggle("danger",available<=0);
-  document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=12;});
+  document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=CREW_LIMIT;});
   $("planBack").style.display=P.step===0?"none":"";
   const next=$("planNext");
   next.disabled=false;
@@ -1730,7 +1743,7 @@ function renderPlan(){
   document.querySelectorAll("[data-plan-crew]").forEach(el=>el.onclick=()=>{
     const [k,d]=el.dataset.planCrew.split(":");
     const before=S.crew[k];
-    S.crew[k]=clamp(S.crew[k]+Number(d),0,12);
+    S.crew[k]=clamp(S.crew[k]+Number(d),0,CREW_LIMIT);
     if(S.crew[k]>before)P.reaction={who:CREW[k].name,img:null,quote:CREW_QUOTE[k]+" Agora são "+S.crew[k]+" ("+fmt(CREW[k].daily*S.crew[k])+"/dia)."};
     else if(S.crew[k]<before)P.reaction={who:CREW[k].name,img:null,quote:"Um a menos: diária cai "+fmt(CREW[k].daily)+", ritmo também."};
     renderPlan();refreshAll();
@@ -2011,15 +2024,35 @@ function updateTrucks(dt){
 }
 
 /* ---------------- Equipe e personagens (durante a obra) ---------------- */
+function pendingCount(key){
+  return S.pendingCrew.reduce((sum,p)=>sum+(p.role===key?p.qty:0),0);
+}
+function crewRoom(key){
+  return Math.max(0,CREW_LIMIT-S.crew[key]-pendingCount(key));
+}
+function cancelReinforcement(key){
+  if(S.finished||S.decisionOpen)return;
+  // Desfaz primeiro o último pedido desta função. A mobilização já foi paga.
+  for(let i=S.pendingCrew.length-1;i>=0;i--){
+    const p=S.pendingCrew[i];
+    if(p.role!==key)continue;
+    if(--p.qty===0)S.pendingCrew.splice(i,1);
+    log("Reforço cancelado: 1 "+CREW[key].singular+". Mobilização sem reembolso.","warn");
+    refreshAll();
+    return;
+  }
+}
 function hireCrew(key,delta,immediate){
+  if(S.finished||S.decisionOpen)return;
+  if(delta>0&&delta>crewRoom(key))return;
   if(delta>0){
     if(immediate||!S.started){
       S.crew[key]+=delta;
       log("Contratado +"+delta+" "+CREW[key].name.toLowerCase()+" (total "+S.crew[key]+").");
     }else{
-      const mob=120*delta;
+      const mob=MOBILIZATION*delta;
       if(!spendOptional(mob,"mobilização de "+CREW[key].name.toLowerCase()))return;
-      const sameDay=S.hour<14;
+      const sameDay=S.phase==="dia"&&S.hour<14;
       S.pendingCrew.push({role:key,qty:delta,day:sameDay?S.day:S.day+1,hour:sameDay?15:7});
       log("Contratação fechada: +"+delta+" "+CREW[key].name.toLowerCase()+(sameDay?" chegam hoje às 15h":" chegam amanhã de manhã")+". Mobilização de "+fmt(mob)+" paga agora.","money");
     }
@@ -2079,7 +2112,7 @@ function idleInfo(){
   const anyWork=(fr.struct!==null&&!structBlocked)||(fr.mason!==null&&!masonBlocked)||fr.insp!==null;
   idle.armador=(fr.struct===null||structBlocked)?effectiveCrewCount("armador"):0;
   idle.pedreiro=(fr.mason===null||masonBlocked)?effectiveCrewCount("pedreiro"):0;
-  idle.servente=anyWork?Math.max(0,effectiveCrewCount("servente")-supportNeeded()):effectiveCrewCount("servente");
+  idle.servente=(fr.struct!==null&&!structBlocked)||(fr.mason!==null&&!masonBlocked)?0:effectiveCrewCount("servente");
   const rate=Object.keys(CREW).reduce((sum,k)=>sum+idle[k]*CREW[k].daily,0);
   const people=Object.values(idle).reduce((sum,n)=>sum+n,0);
   return{idle,rate,people,blocked:!anyWork&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)};
@@ -2421,14 +2454,16 @@ function tick(ts){
       S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
       const dayFrac=dt/DAY_SECONDS;
       S.idleReason=stageRatePerDay().reason;
+      const beforeArrivals=S.pendingCrew.length;
       S.pendingCrew=S.pendingCrew.filter(p=>{
         if(p.day===S.day&&(p.hour||7)<=S.hour){
           S.crew[p.role]+=p.qty;
           log("Chegou reforço da tarde: +"+p.qty+" "+CREW[p.role].name.toLowerCase()+" (total "+S.crew[p.role]+").","good");
-          refreshAll();return false;
+          return false;
         }
         return true;
       });
+      if(S.pendingCrew.length!==beforeArrivals)refreshAll();
       [["estrutura","struct",completeStruct],["alvenaria","mason",completeMason],["inspecao","insp",completeInsp]].forEach(function(spec){
         const r=frontRate(spec[0]);
         if(r.floor===null||r.rate<=0)return;
@@ -3521,13 +3556,13 @@ function workerSpecs(now){
   if(!S.started||S.phase==="noite")return[];
   const fr=fronts(),specs=[],cs=crewSplit();
   const working=S.phase==="dia"&&!S.paused&&!S.finished;
-  const CAP=9;
+  const CAP=CREW_LIMIT;
   /* armadores sobre a laje do andar em estrutura, em duas fileiras */
   if(fr.struct!==null){
     const n=Math.min(cs.work.armador,CAP),y=fr.struct*FH+(fr.struct?0:.22);
     for(let i=0;i<n;i++){
       const row=i%2,col=Math.floor(i/2);
-      specs.push({x:BLD.x0+.55+col*1.05+row*.5,y,z:BLD.z1-.45-row*.9,
+      specs.push({x:BLD.x0+.38+col*Math.min(1.05,4.15/Math.max(1,Math.ceil(n/2)-1))+row*.25,y,z:BLD.z1-.45-row*.9,
         helmet:"#f5f7fa",vest:"#2f9e63",dir:i%2?1:-1,phase:now*3.2+i*1.9,working});
     }
   }
@@ -3817,14 +3852,18 @@ document.querySelectorAll("#entregasSeg button").forEach(b=>b.onclick=()=>setEnt
 function buildCards(){
   $("crewCards").innerHTML=Object.keys(CREW).map(k=>{
     const c=CREW[k];
-    return '<div class="card"><div class="crew-ico" style="background:'+c.color+'33;border:1.5px solid '+c.color+'">'+crewIcon(k)+"</div>"+
-      '<div class="grow"><div class="name">'+c.name+'</div><div class="desc">'+c.desc+"</div>"+
-      '<div class="desc"><b style="color:#fff">'+fmt(c.daily)+"/dia</b> por pessoa</div>"+
-      '<div class="desc" id="crewstatus-'+k+'"></div></div>'+
-      '<div class="count" id="crew-'+k+'">0</div>'+
-      '<div class="stepper"><button class="plus" data-hire="'+k+'" aria-label="Contratar '+c.name+'">+</button>'+
-      '<button data-fire="'+k+'" aria-label="Dispensar '+c.name+'">−</button></div></div>';
+    return `<div class="card personnel">
+      <div class="crew-line"><strong>${c.name}</strong><b id="crew-${k}"></b></div>
+      <div class="crew-rate" id="rate-${k}"></div>
+      <div class="desc" id="crewstatus-${k}"></div>
+      <div class="crew-actions">
+        <button data-fire="${k}" aria-label="Dispensar ${c.singular}">− Dispensar<small>${fmt(c.daily/2)}</small></button>
+        <button data-hire="${k}" aria-label="Contratar ${c.singular}">+ Contratar<small id="arrival-${k}"></small></button>
+      </div>
+      <button class="crew-cancel" data-cancel-crew="${k}" hidden></button>
+    </div>`;
   }).join("");
+  document.querySelectorAll("[data-cancel-crew]").forEach(b=>b.onclick=()=>cancelReinforcement(b.dataset.cancelCrew));
   document.querySelectorAll("[data-hire]").forEach(b=>b.onclick=()=>hireCrew(b.dataset.hire,1));
   document.querySelectorAll("[data-fire]").forEach(b=>b.onclick=()=>hireCrew(b.dataset.fire,-1));
   /* Um cartão de pedido por material, cada um com seu contador,
@@ -3889,19 +3928,36 @@ function refreshAll(){refreshHUD();renderAgenda();renderDock();}
 function refreshCards(){
   const idle=idleInfo();
   Object.keys(CREW).forEach(k=>{
-    const el=$("crew-"+k);if(el)el.textContent=S.crew[k];
-    const status=$("crewstatus-"+k);if(!status)return;
-    const pending=S.pendingCrew.filter(p=>p.role===k).reduce((s,p)=>s+p.qty,0);
-    let txt="";
-    if(!S.started)txt="monte a equipe no planejamento";
-    else if(S.sentHome[k]===S.day)txt='<span class="pill warn">remanejados hoje</span>';
-    else if(idle.idle[k]>0&&S.phase==="dia")
-      txt='<span class="pill bad">'+idle.idle[k]+" parado(s) · "+fmt(idle.idle[k]*CREW[k].daily)+"/dia</span>";
-    else if(S.phase==="dia"&&((k==="armador"&&fronts().struct!==null)||(k==="pedreiro"&&fronts().mason!==null)))
-      txt='<span class="pill">trabalhando na frente</span>';
-    else if(k==="servente"&&S.phase==="dia")txt='<span class="pill">apoiando a frente</span>';
-    if(pending>0)txt+=" <span class=\"pill warn\">+"+pending+" chegando</span>";
-    status.innerHTML=txt;
+    const el=$("crew-"+k);if(!el)return;
+    const card=el.closest(".personnel"),pending=pendingCount(k),n=S.crew[k];
+    const hire=card.querySelector("[data-hire]"),fire=card.querySelector("[data-fire]");
+    const cancel=card.querySelector("[data-cancel-crew]");
+    const next=S.pendingCrew.slice().reverse().find(p=>p.role===k);
+    const locked=S.finished||S.decisionOpen;
+    const room=crewRoom(k);
+    el.textContent=n+" na obra"+(pending?" · +"+pending+" a caminho":"");
+    hire.disabled=locked||!room||!canAfford(MOBILIZATION);
+    fire.disabled=locked||!n||!canAfford(CREW[k].daily/2);
+    $("arrival-"+k).textContent=!room?"Limite de "+CREW_LIMIT:!canAfford(MOBILIZATION)?"Sem caixa":fmt(MOBILIZATION)+(S.phase==="dia"&&S.hour<14?" · hoje 15h":" · amanhã 7h");
+    cancel.hidden=!pending;
+    cancel.disabled=locked;
+    if(next)cancel.textContent="Cancelar 1 reforço · sem reembolso";
+    let pace;
+    if(k==="servente"){
+      const need=supportNeeded();
+      pace=need&&S.phase==="dia"?"Apoio "+Math.round(supportFactor()*100)+"% · base "+need+" servente(s)":"Aguardando frente";
+    }else{
+      const stage=k==="pedreiro"?"alvenaria":"estrutura",r=frontRate(stage);
+      pace=S.phase!=="dia"?"Fora do expediente":r.floor===null?"Aguardando "+stage:
+        (stage==="estrutura"?"Estrutura":"Alvenaria")+" · "+(100*r.rate/11).toFixed(1).replace(".",",")+"% do andar/h";
+    }
+    $("rate-"+k).textContent=pace;
+    const info=[fmt(CREW[k].daily)+"/pessoa por dia"];
+    if(S.sentHome[k]===S.day)info.push("remanejados hoje");
+    else if(idle.idle[k])info.push(idle.idle[k]+" parado(s)");
+    if(next)info.push("chegada "+(next.day===S.day?"hoje":"amanhã")+" às "+next.hour+"h");
+    if(n&&!canAfford(CREW[k].daily/2))info.push("sem caixa para rescisão");
+    $("crewstatus-"+k).textContent=info.join(" · ");
   });
   const commitHTML=commitStripHTML();
   if($("commitStrip"))$("commitStrip").innerHTML=commitHTML;
@@ -4231,8 +4287,8 @@ $("sbDay").onclick=()=>{
   S.hour=S.overtime?OVERTIME_END:DAY_END;endOfDay();
 };
 $("sbHireAll").onclick=()=>{
-  Object.keys(CREW).forEach(k=>{S.crew[k]+=5;});
-  log("Sandbox: +5 de cada função contratados de uma vez. Veja o canteiro lotar — e a diária também.","warn");
+  Object.keys(CREW).forEach(k=>{S.crew[k]+=Math.min(5,crewRoom(k));});
+  log("Sandbox: até 5 reforços por função, respeitando o limite de "+CREW_LIMIT+".","warn");
   refreshAll();
 };
 $("sbPlan").onclick=()=>{
