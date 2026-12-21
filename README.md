@@ -10,6 +10,20 @@ Sirva a pasta `prototype/` e abra no navegador (por exemplo `cd prototype && pyt
 
 Arraste para deslocar a câmera e use a pinça ou a roda do mouse para o zoom. Em 3D, gire dois dedos ou arraste com o botão direito ou Shift pressionado para mudar o ângulo. Dois toques no canteiro restauram a vista inicial. A tela é pensada para celular, em retrato, tela fixa e sem rolagem. `?3d` no endereço abre a cena 3D e `?2d` a 2D desenhada em código.
 
+## Tabuleiro da obra
+
+**Jogar agora** monta o plano rápido e abre a primeira jogada. **Personalizar o plano** permite ajustar equipe e entregas antes de começar. A previsão inicial ainda usa o ritmo base, sem os bônus do tabuleiro.
+
+Quando uma frente abre, o relógio para. Toque na casa disponível, escolha uma carta e confirme. Se duas frentes abrirem juntas, distribua as cartas antes de retomar. A escolha é definitiva e há três cartas de cada tipo para as nove etapas.
+
+- **Ritmo** acelera a produção em 35%.
+- **Caixa** paga R$ 650 ao concluir a etapa.
+- **Frete** acelera a produção em 10% e permite antecipar uma carga futura para hoje. Verifique o espaço no estoque e o pagamento na entrega.
+
+Cada linha ou coluna concluída com três cartas diferentes rende R$ 550. Cada alvo ★ acertado rende R$ 400. Os alvos mudam a cada partida. Para obter as três estrelas, entregue no prazo com pelo menos quatro combinações, 9.000 pontos e sem empréstimo.
+
+Execute `node --test prototype/crew.test.cjs prototype/board.test.cjs` para verificar a equipe e o tabuleiro.
+
 ## Planejamento e equipe
 
 A cada nova obra, inclusive ao repetir a fase, o jogo sorteia três profissionais entre nove. Há duas opções de engenharia e uma de mestre de obras. A escolha fica estável durante o planejamento. O jogo evita repetir o trio da partida anterior quando o armazenamento local está disponível.
