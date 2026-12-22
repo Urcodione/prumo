@@ -13,7 +13,7 @@ Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2,
 
 ## Continuar uma obra
 
-A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Na 3.10, cada cidade mantém o trio sorteado na primeira visita. A retomada conserva a sequência de sorteios da partida. Uma obra da 3.9 migra automaticamente no mesmo armazenamento local. Se o save for incompatível, um aviso aparece e a substituição exige confirmação. Limpar os dados locais apaga os saves.
+A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Na 3.11, cada cidade conserva a previsão inicial e os alvos do quadro até uma entrega válida. Reiniciar ou trocar os profissionais mantém esses sorteios. O sandbox não libera uma nova sequência. A retomada conserva a sequência de sorteios da partida. Uma obra da 3.9 migra automaticamente no mesmo armazenamento local. Se o save for incompatível, um aviso aparece e a substituição exige confirmação. Limpar os dados locais apaga os saves.
 
 O mapa mostra a melhor classificação e o maior saldo por cidade. No mapa ou em **Configurações**, ative **Campanha em sequência** para liberar a próxima cidade após uma entrega. O padrão mantém as seis cidades disponíveis. O sandbox libera o mapa e não registra recordes.
 
@@ -26,9 +26,19 @@ O mapa mostra a melhor classificação e o maior saldo por cidade. No mapa ou em
 
 ### Montar um plano manual
 
+Compare os três candidatos de cada função nos seletores abaixo dos retratos. A escolha fica salva por cidade. Toque no retrato para incluir o profissional no contrato.
+
 **Dimensionar equipe** sugere quantidades de acordo com os profissionais escolhidos. Pedreiros reservados só entram e passam a receber quando a primeira estrutura fica pronta. Até lá, a reserva pode ser reduzida sem custo em **Equipe**. Use **Gestão** para ver os profissionais disponíveis.
 
-A partir de Nova York, experimente **Comprar em lote** na agenda ou nos fornecedores. As cargas do plano inicial ficam 6% mais baratas em Nova York e 4% nas demais cidades avançadas. Você paga cerca de 50% na largada, 20% por entrega e 30% quatro dias depois de cada descarga. A carta Caixa ainda paga R$ 400. Alvos e trios deixam de render dinheiro, mas as combinações continuam valendo para a terceira estrela. Pedidos durante a execução seguem o preço normal.
+A partir de Nova York, experimente **Comprar em lote** na agenda ou nos fornecedores. As cargas do plano inicial ficam 6% mais baratas em Nova York e 4% nas demais cidades avançadas. O lote exige pelo menos três cargas na agenda inicial, somando os materiais. Plano rápido e Limpar tudo mantêm essa preferência. As condições variam por fornecedor.
+
+| Oferta | Entrada | Por entrega | Quatro dias depois |
+|---|---:|---:|---:|
+| Econômica | 60% | 25% | 15% |
+| Intermediária | 50% | 20% | 30% |
+| Expressa | 40% | 20% | 40% |
+
+A carta Caixa ainda paga R$ 400. Alvos e trios deixam de render dinheiro, mas as combinações continuam valendo para a terceira estrela. Pedidos durante a execução seguem o preço normal.
 
 Compare o preço total, a entrada e o risco de atraso por carga. O valor após quatro dias é cobrado por entrega. A projeção reserva o custo de todos os contratos, incluindo boletos que venceriam depois da obra. Atrasos, remarcações e cartas podem mudar o saldo.
 
@@ -57,7 +67,7 @@ Em **Sapporo**, a neve reduz em 25% a velocidade da estrutura e em 15% a da alve
 
 Na agenda, **Sem cartas** estima o saldo sem efeitos do tabuleiro. **Com boas cartas** considera apenas Caixa no lote. No contrato comum, soma os pagamentos de Caixa, metade dos alvos arredondada para baixo e a meta de trios da fase. Essa simulação não antecipa dinheiro e não inclui ganho de velocidade. A estimativa de descarga considera a fila e o limite do depósito. Atrasos, cartas, clima e decisões durante a obra podem alterar o resultado.
 
-Em **Equipe**, a revisão de segurança custa R$ 180 por turno. No turno normal, reduz de 6% para 1% o risco de um servente ficar afastado até o meio-dia seguinte. Com hora extra, vale um único sorteio de incidente com risco de 12% ou 4% após a revisão. Durante uma decisão, apenas as respostas ficam disponíveis. Você pode silenciar a pergunta sobre hora extra e continuar autorizando manualmente.
+A revisão custa R$ 60 por turno. Faça antes das 12h e antes de autorizar hora extra. O risco de afastamento no turno normal cai de 1,5% para 0,5% em Passo Fundo e Lisboa, e de 6% para 1% nas outras cidades. O afastamento aparece no canteiro e em Equipe até o retorno do servente. Com hora extra, vale um único sorteio de incidente com risco de 12% ou 4% após a revisão. Durante uma decisão, apenas as respostas ficam disponíveis. Você pode silenciar a pergunta sobre hora extra e continuar autorizando manualmente.
 
 ## Como usar as cartas
 

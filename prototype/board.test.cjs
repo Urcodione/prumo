@@ -348,7 +348,7 @@ test("5 FPS e 20 FPS avançam o mesmo tempo sem atravessar uma pausa",()=>setup(
 test("Reserva de segurança custa uma vez e reduz o risco do turno contratado",()=>setup()(`
   const cash=S.cash;
   safetyBriefing();safetyBriefing();
-  assert.equal(S.cash,cash-180);
+  assert.equal(S.cash,cash-60);
   authorizeOvertime();
   assert.equal(S.overtimeRisk,4);
   nextRoll=()=>.05;
@@ -407,7 +407,7 @@ test("Campanha retém melhores resultados e ignora sandbox",()=>setup()(`
   S.cash=1200;rememberResult(3);
   S.cash=2300;rememberResult(1);
   S.practice=true;S.cash=9000;rememberResult(3);
-  const best=readLocal(RECORDS)[project.city];
+  const best=readRecords()[project.city];
   assert.equal(best.stars,3);assert.equal(best.cash,2300);
 `));
 
@@ -418,7 +418,7 @@ test("Cada cidade conserva seu trio e o próximo sorteio sobrevive à retomada",
   drawTeam();const first=ids();
   configureProject(2);drawTeam();assert.notEqual(ids(),first);
   configureProject(0);drawTeam();assert.equal(ids(),first);
-  const team=readLocal("prumo.roster."+project.city);
+  const team=profile().team;
   delete S.rng;delete S.shiftSeed;
   writeLocal(LEGACY_RUN,{team,city:0,state:S,prompts:[],sceneTime:0});
   const run=savedRun();
@@ -434,8 +434,8 @@ test("Cada cidade conserva seu trio e o próximo sorteio sobrevive à retomada",
 
 test("Revisão afeta o turno normal sem sortear de novo nem consumir eventos",()=>setup()(`
   S.shiftSeed=0;
-  while((Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296>=.06||
-        (Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296<.01)S.shiftSeed++;
+  while((Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296>=normalRisk()/100||
+        (Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296<normalRisk(true)/100)S.shiftSeed++;
   const start=JSON.stringify(S);
   startNextDay();assert.equal(S.injuredServentes,1);
   const rng=S.rng;
@@ -477,4 +477,50 @@ test("Decisão aberta bloqueia gestão até uma resposta",()=>setup()(`
   const initial=JSON.stringify(S);
   goTab("equipe");dismissCharacter("jorge");hireCharacter("pedro");hireCrew("servente",-1);
   assert.ok(!sheetOpen);assert.equal(JSON.stringify(S),initial);
+`));
+
+test("A cidade mantém a semente até uma entrega válida, mesmo trocando o trio",()=>setup()(`
+  const store={};
+  globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
+  const original={jorge:"lara",luiz:"luiz",pedro:"rita"};
+  writeLocal("prumo.roster."+project.city,original);
+  writeLocal("prumo.records.39",{Lisboa:{stars:2,cash:700}});
+  Math.random=()=>0.25;
+  const start=profile();
+  assert.equal(start.version,1);assert.equal(start.team.pedro,"rita");
+  assert.equal(readRecords().Lisboa.cash,700);
+  assert.equal(readLocal(RECORDS).version,1);assert.equal(readLocal("prumo.records.39"),null);
+  assert.equal(readLocal("prumo.roster."+project.city),null);
+  function restart(){
+    S=freshState(profile().seed);S.started=true;
+    return [S.forecastDay,JSON.stringify(newBoard().targets),nextRoll()];
+  }
+  const first=restart();
+  Math.random=()=>0.75;
+  drawTeam({...original,luiz:"kenji"});
+  profileCache.clear();assert.equal(profile().team.luiz,"kenji");
+  assert.deepEqual(restart(),first);
+  S.practice=true;rememberResult(2);assert.equal(profile().seed,start.seed);
+  S.practice=false;rememberResult(2);assert.notEqual(profile().seed,start.seed);
+`));
+
+test("Revisão só antes de 12h e antes da hora extra",()=>setup()(`
+  S.hour=12;const cash=S.cash;safetyBriefing();assert.equal(S.cash,cash);
+  S.hour=11.99;safetyBriefing();assert.equal(S.cash,cash-60);
+  assert.equal(normalRisk(),1.5);assert.equal(normalRisk(true),0.5);
+  configureProject(5);assert.equal(normalRisk(),6);assert.equal(normalRisk(true),1);
+  S.safetyDay=0;S.overtime=true;safetyBriefing();assert.equal(S.cash,cash-60);
+`));
+
+test("Lote exige três cargas na agenda, preserva preferência e diferencia o crédito",()=>setup()(`
+  configureProject(2);S=freshState();S.volume=true;basicPlan();
+  assert.ok(S.volume&&lotReady());
+  clearPlan();assert.ok(S.volume&&!lotReady());
+  editDay("blocos",1,2);
+  assert.equal(calcFromDates("blocos",[1,1],"vale").total,quoteLoads("blocos",2,"vale").total);
+  assert.ok(planWarnings().some(w=>w.kind==="bad"&&w.text.includes("3 cargas")));
+  editDay("ferro",2,1);assert.ok(lotReady());
+  const offers=SUPPLIERS.blocos.map(x=>quoteLoads("blocos",3,x.key,true));
+  assert.deepEqual(offers.map(q=>Math.round(q.upfront/q.total*100)),[60,50,40]);
+  for(const q of offers)assert.equal(q.total,q.upfront+3*(q.perDelivery+q.perBoleto));
 `));

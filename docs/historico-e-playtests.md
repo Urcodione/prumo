@@ -1,5 +1,22 @@
 # Histórico e playtests
 
+## Protótipo 3.11 · 22 de dezembro de 2026
+
+O simulador executou 672 partidas com 24 sementes por cenário. As colunas contam entregas no prazo com saldo positivo. Os controles sem efeitos mantêm a escolha de cartas para abrir frentes, com produção normal e sem pagamentos do quadro. A equipe é a sugestão inicial, sem revisão de segurança.
+
+| Cidade | Metas | Por tipo | Sem efeitos | Aleatórias | Lote sem efeitos |
+|---|---:|---:|---:|---:|---:|
+| Passo Fundo | 24 | 24 | 24 | 24 | — |
+| Lisboa | 24 | 24 | 21 | 24 | — |
+| Nova York | 24 | 13 | 0 | 17 | 24 |
+| Manaus | 24 | 21 | 1 | 23 | 20 |
+| Sapporo | 24 | 19 | 0 | 22 | 22 |
+| Dubai | 24 | 2 | 0 | 20 | 22 |
+
+Lisboa subiu de 17 para 21 entregas sem efeitos, mantendo o orçamento de R$ 57.000. Manaus com lote foi de 18 para 20. O lote usa condições de pagamento por fornecedor e exige três cargas no total.
+
+Passaram 41 testes do quadro e da equipe. No Chrome com tela de 360 × 750 verificamos troca de candidato, reinício, recarga, migração, decisão de chuva, afastamento e renovação da semente após a entrega. Falta medir FPS e persistência no Android físico.
+
 ## Protótipo 3.10 · 22 de dezembro de 2026
 
 Vitórias no prazo com saldo positivo em 24 sementes por estratégia. O simulador usa o plano rápido e mantém os incidentes do turno normal sem comprar a revisão. Nos dois controles sem efeitos, as cartas liberam as etapas, mas não alteram a produção nem pagam prêmios. O lote está disponível a partir de Nova York.
