@@ -65,7 +65,7 @@
   .cash-main{min-width:0;flex:1}
   .cash-main .value{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:.95;white-space:nowrap}
   .cash-main .value.low{color:#ff8a8a}
-  .cash-main .sub{font-size:10.5px;color:var(--muted);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cash-main .sub{font-size:11px;color:var(--muted);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .plus-btn{flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#3ecf7e,#1e9e57);
     color:#fff;font-size:20px;font-weight:800;line-height:1;border:1.5px solid #b8f2cf}
   .clock-pill{flex:.58;justify-content:center;text-align:center;padding:6px 6px}
@@ -114,9 +114,9 @@
   .stock-tag .dot{width:9px;height:9px;border-radius:3px;flex:0 0 9px}
   .floor-chip{position:absolute;z-index:12;transform:translate(-100%,-50%);display:flex;align-items:center;gap:4px;
     background:rgba(10,24,42,.78);border:1px solid rgba(140,190,235,.5);color:#fff;border-radius:9px;
-    padding:2px 7px 2px 3px;font-size:10.5px;font-weight:800;box-shadow:0 4px 10px rgba(10,25,45,.35);pointer-events:none;white-space:nowrap}
+    padding:2px 7px 2px 3px;font-size:11px;font-weight:800;box-shadow:0 4px 10px rgba(10,25,45,.35);pointer-events:none;white-space:nowrap}
   .floor-chip .ring{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-size:8.5px;background:conic-gradient(var(--green) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+    font-size:11px;background:conic-gradient(var(--green) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
   .floor-chip .ring i{width:14px;height:14px;border-radius:50%;background:#10263f;display:flex;align-items:center;justify-content:center;font-style:normal}
   .floor-chip.done{border-color:var(--green);background:rgba(18,70,44,.9)}
   .floor-chip.estr .ring{background:conic-gradient(var(--yellow) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
@@ -134,7 +134,7 @@
   .char-card .portrait img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
   .char-card .cname{font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:700;line-height:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .char-card .crole{display:none}
-  .char-card .cbonus{margin-top:2px;color:#7fe6ac;font-size:10.5px;font-weight:800;line-height:1.1;min-width:0;
+  .char-card .cbonus{margin-top:2px;color:#7fe6ac;font-size:11px;font-weight:800;line-height:1.1;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .char-card.off{opacity:.72;filter:saturate(.55)}
   .char-card.off .cbonus{color:var(--muted)}
@@ -148,7 +148,7 @@
   .round-btn{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:linear-gradient(180deg,#173453,#0c2038);
     border:1.5px solid rgba(140,190,235,.55);color:#fff;font-size:18px;font-weight:800;
     box-shadow:0 10px 22px rgba(5,15,30,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-  .round-btn small{font-size:10.5px;margin-top:1px}
+  .round-btn small{font-size:11px;margin-top:1px}
   .round-btn.on{background:linear-gradient(180deg,#ff8a3d,#f26b1d);border-color:#ffc9a3}
   /* área única de alertas: um por vez, acima do dock, sem cobrir botões */
   .alert-slot{margin-top:7px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
@@ -235,8 +235,8 @@
   .agenda-day{background:var(--panel2);border:1.5px solid var(--line);border-radius:11px;padding:4px 3px;min-height:46px;min-width:0}
   .agenda-day.today{border-color:var(--yellow)}
   .agenda-day .d{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:16px;line-height:1.1}
-  .agenda-day .wd{font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase}
-  .chip{display:block;margin-top:3px;font-size:10px;font-weight:800;border-radius:7px;padding:2px 5px;white-space:nowrap;overflow:hidden;line-height:1.25;color:#10233a}
+  .agenda-day .wd{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase}
+  .chip{display:block;margin-top:3px;font-size:11px;font-weight:800;border-radius:7px;padding:2px 5px;white-space:nowrap;overflow:hidden;line-height:1.25;color:#10233a}
   .contract{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1.5px solid var(--line);
     border-radius:14px;padding:9px 11px}
   .contract .grow{flex:1;min-width:0}
@@ -310,16 +310,16 @@
   .mat-chip img{width:100%;height:36px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
   .mat-chip .mname{font-weight:800;font-size:13.5px;line-height:1.15}
   .mat-chip .mval{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;color:var(--yellow);line-height:1.15}
-  .mat-chip .msub{font-size:10px;color:var(--muted);line-height:1.25}
+  .mat-chip .msub{font-size:11px;color:var(--muted);line-height:1.25}
   .char-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .char-pick{background:linear-gradient(180deg,#173453,#0c2038);border:2px solid rgba(140,190,235,.45);border-radius:17px;
     padding:8px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
   .char-pick img{width:100%;height:48px;object-fit:cover;object-position:top;border-radius:11px}
   .char-pick .cname{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;line-height:1.05}
-  .char-pick .crole{font-size:10.5px;color:var(--muted);line-height:1.1}
-  .char-pick .cbonus{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;font-size:10.5px;font-weight:800;
+  .char-pick .crole{font-size:11px;color:var(--muted);line-height:1.1}
+  .char-pick .cbonus{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;font-size:11px;font-weight:800;
     border-radius:8px;padding:3px 5px;line-height:1.2;width:100%}
-  .char-pick .csal{font-size:10.5px;color:var(--muted)}
+  .char-pick .csal{font-size:11px;color:var(--muted)}
   .char-pick .cstate{font-size:11.5px;font-weight:800;color:var(--muted)}
   .char-pick.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(55,201,120,.5),0 12px 26px rgba(0,0,0,.45)}
   .char-pick.selected .cstate{color:#7fe6ac}
@@ -336,7 +336,7 @@
   .supplier .sname{font-weight:700;font-size:11px;line-height:1.15;color:var(--muted);min-height:0}
   .supplier .price{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;line-height:1.05}
   .supplier .price small{font-size:12px;color:var(--muted)}
-  .supplier .meta{color:var(--muted);font-size:10px;line-height:1.3}
+  .supplier .meta{color:var(--muted);font-size:11px;line-height:1.3}
   .relbar{height:6px;background:rgba(255,255,255,.13);border-radius:99px;overflow:hidden;margin:4px 0 2px}
   .relbar i{display:block;height:100%;border-radius:99px}
   .spec-rows{display:flex;flex-direction:column;gap:7px}
@@ -351,7 +351,7 @@
   /* ===== Planejamento v5: decisões de jogo ===== */
   .consequence{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px;flex:0 0 auto}
   .cons-chip{background:rgba(10,24,42,.92);border:1.5px solid rgba(140,190,235,.5);border-radius:13px;padding:5px 9px;min-width:0}
-  .cons-chip .lab{font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .cons-chip .lab{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
   .cons-chip .val{font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:700;line-height:1.05}
   .cons-chip .val.good{color:#7fe6ac}.cons-chip .val.bad{color:#ff8a8a}.cons-chip .val.warn{color:var(--yellow)}
   .cons-chip .val.small{font-size:15px;font-family:"Barlow",sans-serif;font-weight:800;line-height:1.15}
@@ -366,10 +366,10 @@
     border-radius:16px;padding:7px 6px;text-align:center;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px}
   .eng-card img{width:46px;height:46px;object-fit:cover;object-position:center;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
   .eng-card .cname{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:700;line-height:1.02}
-  .eng-card .crole{font-size:10px;color:var(--muted);line-height:1.1}
+  .eng-card .crole{font-size:11px;color:var(--muted);line-height:1.1}
   .eng-card .cbonus{background:linear-gradient(180deg,#2fbf71,#1e9e57);color:#fff;font-size:11px;font-weight:800;
     border-radius:8px;padding:3px 5px;line-height:1.15;width:100%}
-  .eng-card .csal{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.2}
+  .eng-card .csal{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
   .eng-card.selected{border-color:var(--green);box-shadow:0 0 0 2px rgba(55,201,120,.55),0 14px 28px rgba(0,0,0,.45)}
   .pedro-row{display:flex;gap:11px;align-items:center;width:100%;text-align:left;color:#fff;
     background:linear-gradient(180deg,#173453,#0c2038);border:2.5px solid rgba(140,190,235,.45);
@@ -385,7 +385,7 @@
   .crew-card .crew-ico{width:36px;height:36px;flex-basis:36px;border-radius:11px}
   .crew-card .crew-ico svg{width:22px;height:22px}
   .crew-card .name{font-size:15px}
-  .crew-card .desc{font-size:10.5px;line-height:1.25}
+  .crew-card .desc{font-size:11px;line-height:1.25}
   .crew-card .pips{display:flex;gap:2.5px;margin:2px 0;min-height:9px;flex-wrap:nowrap;justify-content:center}
   .crew-card .pip{width:9px;height:9px;border-radius:50% 50% 3px 3px;background:var(--yellow);
     border:1.5px solid rgba(0,0,0,.35);box-shadow:inset 0 -3px 0 rgba(242,107,29,.85)}
@@ -415,7 +415,7 @@
   .mat-tab img{width:100%;height:34px;object-fit:contain;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
   .mat-tab .mname{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:700;line-height:1.05}
   .mat-tab .mcount{font-size:11.5px;font-weight:800;color:var(--yellow);line-height:1.2}
-  .mat-tab .mneed{font-size:10.5px;color:var(--muted);line-height:1.2}
+  .mat-tab .mneed{font-size:11px;color:var(--muted);line-height:1.2}
   .mat-tab.selected{border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,197,49,.5),0 12px 24px rgba(0,0,0,.4)}
   .coverbar{width:100%;height:7px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:3px}
   .coverbar i{display:block;height:100%;border-radius:99px;background:var(--green)}
@@ -424,7 +424,7 @@
   .day-cell{background:linear-gradient(180deg,#1a3757,#122a47);border:2px solid var(--line);border-radius:15px;
     color:#fff;padding:6px 4px 5px;min-height:76px;display:flex;flex-direction:column;align-items:center;gap:1px}
   .day-cell .dnum{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:700;line-height:1}
-  .day-cell .dwd{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+  .day-cell .dwd{font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
   .day-cell .dtrucks{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;min-height:22px;align-items:center}
   .day-cell .dtruck{width:21px;height:21px;border-radius:7px;display:flex;align-items:center;justify-content:center;
     font-size:12px;font-weight:800;color:#10233a;border:1.5px solid rgba(255,255,255,.55)}
@@ -491,7 +491,7 @@
     .objective-chip{font-size:11.5px;padding:5px 9px}
     .char-card{grid-template-columns:30px 1fr;padding:4px 5px;column-gap:5px;min-height:44px}
     .char-card .portrait{width:30px;height:30px}
-    .char-card .cname{font-size:15.5px}.char-card .cbonus{font-size:9.5px}
+    .char-card .cname{font-size:15.5px}.char-card .cbonus{font-size:11px}
     .dock-btn{font-size:12px;min-height:52px}.round-btn{flex-basis:52px;width:52px;height:52px}
     .balloon{font-size:13px;padding:10px 12px}
     .plan-head h2{font-size:31px}
@@ -506,9 +506,9 @@
     .cons-chip{padding:4px 8px}.cons-chip .val{font-size:17px}
     .cons-chip .val.small{font-size:13.5px}.cons-chip.risk .val{font-size:12.5px}
     .eng-card{padding:6px 5px}.eng-card img{width:38px;height:38px}.eng-card .cname{font-size:19px}
-    .eng-card .cbonus{font-size:10px}.eng-card .csal{font-size:10px}
+    .eng-card .cbonus{font-size:11px}.eng-card .csal{font-size:11px}
     .crew-card{padding:6px 5px}.crew-card .crew-ico{width:30px;height:30px;flex-basis:30px}
-    .crew-card .name{font-size:14px}.crew-card .desc{font-size:10px}
+    .crew-card .name{font-size:14px}.crew-card .desc{font-size:11px}
     .big-step button{width:32px;height:32px}.big-step .val{font-size:25px}
     .site-strip{min-height:26px}.site-strip .site-tag{font-size:11px;padding:3px 8px}
     .plan-alt-row .btn{min-height:35px;font-size:14px}
@@ -520,9 +520,9 @@
     .agenda-summary{font-size:11.5px;padding:6px 10px}
     .reaction .quote{font-size:12px}.reaction{padding:4px 9px}
     .eng-card{padding:5px 5px;gap:1px}.eng-card img{width:34px;height:34px}.eng-card .cname{font-size:17px}
-    .eng-card .crole{font-size:9.5px}.eng-card .cbonus{font-size:9.5px;padding:2px 4px}.eng-card .csal{font-size:9.5px}
+    .eng-card .crole{font-size:11px}.eng-card .cbonus{font-size:11px;padding:2px 4px}.eng-card .csal{font-size:11px}
     .crew-card{padding:5px 5px;gap:1px}.crew-card .crew-ico{width:26px;height:26px;flex-basis:26px}
-    .crew-card .name{font-size:13px}.crew-card .desc{font-size:9.5px}
+    .crew-card .name{font-size:13px}.crew-card .desc{font-size:11px}
     .crew-card .pip{width:7px;height:7px}.crew-card .pips{min-height:7px;margin:1px 0}
     .big-step button{width:30px;height:30px}.big-step .val{font-size:22px;min-width:20px}
     .site-strip{min-height:20px}.plan-alt-row .btn{min-height:32px;font-size:13px}
@@ -671,7 +671,7 @@
 #projectList{max-height:42dvh;overflow-y:auto;touch-action:pan-y}
 .cityPin[data-project="3"] span{right:55px;top:10px}
 #sea.fit .cityPin{width:26px;height:26px}
-#sea.fit #earth .cityPin b{width:24px;height:24px;font-size:10px;border-width:1px;box-shadow:none}
+#sea.fit #earth .cityPin b{width:24px;height:24px;font-size:11px;border-width:1px;box-shadow:none}
 .cityPin[data-project="3"] b{background:#62e9bb}
 .cityPin[data-project="4"] b{background:#d4f3ff}
 .cityPin[data-project="5"] b{background:#ffc166}
@@ -700,7 +700,7 @@ button:disabled{opacity:.54}
 #planBody .big-step .val{min-width:21px;font-size:20px}
 .plan-step,.plan-alt-row .btn,.b-decision .btn,.scene-alert .btn{min-height:42px}
 .b-decision{max-height:65dvh;overflow:auto}
-#weather{font-size:10px;color:#ffd087;line-height:1.4;white-space:nowrap;font-weight:700}
+#weather{font-size:11px;color:#ffd087;line-height:1.4;white-space:nowrap;font-weight:700}
 #weather.wet{color:#96dcff}
 #hudClock{font-variant-numeric:tabular-nums}
 #btnSpeed,#btnPause{min-height:43px;min-width:43px}
@@ -807,8 +807,8 @@ button:disabled{opacity:.54}
  .map{gap:4px;font-size:11px;grid-template-columns:18px repeat(3,minmax(0,1fr))}
  #boardPanel h2{font-size:21px}.rules{font-size:11px;gap:3px}
  #boardPanel p{margin:3px 0 6px;font-size:12px;min-height:30px}
- .order{padding:5px}.order small{font-size:10px}.boardAction{padding-top:7px}
- .boardStock{font-size:10px}#commitOrder{min-height:43px;font-size:14px}
+ .order{padding:5px}.order small{font-size:11px}.boardAction{padding-top:7px}
+ .boardStock{font-size:11px}#commitOrder{min-height:43px;font-size:14px}
 }
 
 .floor-chip[hidden]{display:none!important}
@@ -879,6 +879,14 @@ button:disabled{opacity:.54}
 #planBody .supplier .sname,#planBody .supplier .meta,.riskLine,#planBody .mat-tab .mneed,#planBody .crew-card .desc,.cons-chip .lab{font-size:12px}
 .planNote{font-size:13px}
 #earth .cityPin{padding:0;place-items:center}
+/* O ponto marca a coordenada. Deslocar o número evita cobrir o sul do Brasil. */
+#earth .cityPin[data-project="0"]::after{content:"";position:absolute;width:6px;height:6px;background:#ffb32f;border:1px solid white;border-radius:50%;pointer-events:none}
+#earth .cityPin[data-project="0"] b{transform:translate(65%,-27%)}
+#earth .cityPin[data-project="0"] span{top:54px}
+.candidatePicker{display:flex;align-items:center;justify-content:space-between;position:relative;min-width:0;min-height:38px;border-radius:9px;padding:5px;color:#fff;background:#21394e;border:1px solid #7191a6;font-size:13px;font-weight:700}
+.candidatePicker:focus-within{outline:2px solid #ffcf73}
+.candidatePicker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.absent,#mapSaveNotice{padding:5px 9px;margin:6px 0 2px;background:#422731;color:#ffda99;font-size:13px;border-radius:9px;font-weight:700;text-align:center}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -927,6 +935,7 @@ button:disabled{opacity:.54}
       <div class="stagebar" title="Progresso da etapa atual"><i id="stageFill"></i></div>
       <span id="stageText" style="font-weight:800;white-space:nowrap">—</span>
     </div>
+    <div id="absentHud" class="absent" hidden></div>
     <button id="boardOpen" hidden>▦ Tabuleiro</button>
     <div class="toast-pill" id="toastPill" role="status"></div>
     <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
@@ -964,6 +973,7 @@ button:disabled{opacity:.54}
         <button class="navIcon" id="worldZoom" aria-label="Mostrar mundo inteiro">−</button>
       </div>
       <footer class="mapFoot">
+        <div id="mapSaveNotice" role="status" hidden></div>
         <button id="mapCampaign" type="button" aria-pressed="false">Campanha em sequência</button>
         <div id="projectList"></div>
       </footer>
@@ -1006,6 +1016,7 @@ button:disabled{opacity:.54}
     <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
     <div class="sheet-body">
       <section id="tab-equipe">
+        <div id="absentTeam" class="absent" hidden></div>
         <div class="cards" id="crewCards"></div>
         <div class="card" style="margin-top:10px">
           <div class="grow">
@@ -1015,8 +1026,8 @@ button:disabled{opacity:.54}
           <button class="btn small" id="btnOvertime">Autorizar</button>
         </div>
         <div class="desc">No turno normal, um incidente afasta um servente até o meio-dia seguinte. A hora extra substitui esse risco.</div>
-        <button id="btnSafety" class="btn ghost">DDS e revisão do turno · R$ 180</button>
-        <p class="hint">Antes da hora extra, faça uma revisão de segurança para reduzir o risco de incidente ou perda de 12% para 4% neste turno.</p>
+        <button id="btnSafety" class="btn ghost">DDS e revisão do turno · R$ 60</button>
+        <p class="hint">Faça a revisão antes das 12h e antes de autorizar hora extra. Ela vale até o fim do turno.</p>
         <p class="hint" style="margin-top:9px">Até 12 por função, contando reforços. Cancelar um reforço não devolve a mobilização. Dispensar custa meia diária. Quem está parado recebe diária.</p>
       </section>
       <section id="tab-entregas" hidden>
@@ -1150,9 +1161,27 @@ const candidates={
 function validTeam(team){
  return Object.keys(candidates).every(k=>candidates[k].some(c=>c[0]===team?.[k]));
 }
-function drawTeam(saved){
- const key="prumo.roster."+project.city;
- const cached=readLocal(key);
+const profileCache=new Map();
+const profileKey=city=>"prumo.city."+city;
+const newSeed=()=>Math.floor(Math.random()*4294967296);
+function putProfile(city,team,seed){
+ const data={version:1,team,seed};
+ profileCache.set(city,data);
+ writeLocal(profileKey(city),data);
+ return data;
+}
+function profile(city=project.city){
+ const data=profileCache.get(city)||readLocal(profileKey(city));
+ if(data?.version===1&&validTeam(data.team)&&Number.isInteger(data.seed))return data;
+ const key="prumo.roster."+city,team=readLocal(key);
+ if(!validTeam(team))return null;
+ const migrated=putProfile(city,team,newSeed());
+ if(readLocal(profileKey(city))?.version===1)writeLocal(key,null);
+ return migrated;
+}
+function drawTeam(saved,preview=false){
+ const current=preview?null:profile();
+ const cached=current?.team;
  if(!saved&&validTeam(cached))saved=cached;
  let previous="";
  try{previous=localStorage.getItem("prumo.team")||""}catch{}
@@ -1163,8 +1192,8 @@ function drawTeam(saved){
    if(signature!==old&&signature!==previous)teams.push(trio);
  }
  const picked=saved?Object.keys(candidates).map(k=>candidates[k].find(c=>c[0]===saved[k])):teams[Math.floor(Math.random()*teams.length)];
- if(!validTeam(cached)||saved!==cached){
-   writeLocal(key,Object.fromEntries(Object.keys(candidates).map((k,i)=>[k,picked[i][0]])));
+ if(!preview&&(storageAvailable||typeof localStorage!=="undefined")&&(!validTeam(cached)||saved!==cached)){
+   putProfile(project.city,Object.fromEntries(Object.keys(candidates).map((k,i)=>[k,picked[i][0]])),current?.seed??newSeed());
    try{localStorage.setItem("prumo.team",picked.map(x=>x[0]).join("/"))}catch{}
  }
  Object.keys(candidates).forEach((k,i)=>{
@@ -1196,13 +1225,20 @@ const PROJECTS=[
   {city:"Dubai",region:"Emirados Árabes Unidos",name:"Torre Miragem",level:"Extrema",image:"arte/dubai.webp",floors:12,days:24,cash:222000,needs:[38,52,360],tip:"36 etapas. Escalone as cargas para manter a baia livre e reserve caixa para renovar a equipe."}
 ];
 let project=PROJECTS[0],FLOORS=project.floors,BASE_DEADLINE=project.days,START_CASH=project.cash;
-const SAVE_KEY="prumo.run",LEGACY_RUN="prumo.run.39",SAVE_VERSION=1,RECORDS="prumo.records.39";
+const SAVE_KEY="prumo.run",LEGACY_RUN="prumo.run.39",SAVE_VERSION=1,RECORDS="prumo.records";
 let dirty=false,saveWarning="";
 {
   const run=savedRun();
-  if(run)writeLocal("prumo.roster."+PROJECTS[run.city].city,run.team);
+  if(run){
+    const city=PROJECTS[run.city].city;
+    if(!readLocal(profileKey(city))){
+      putProfile(city,run.team,run.state.shiftSeed);
+      if(readLocal(profileKey(city))?.version===1)writeLocal("prumo.roster."+city,null);
+    }
+  }
 }
-drawTeam();
+drawTeam(null,true);
+let selectedCity=false;
 const CRANE_RENT=700,REBOOK_FEE=350;
 function configureProject(index){
   project=PROJECTS[index];
@@ -1210,7 +1246,8 @@ function configureProject(index){
   ["concreto","ferro","blocos"].forEach((key,i)=>MATERIALS[key].perFloor=project.needs[i]);
 }
 function chooseProject(i){
-  if(project!==PROJECTS[i]){
+  if(!selectedCity||project!==PROJECTS[i]){
+    selectedCity=true;
     configureProject(i);
     resetGame();
   }
@@ -1631,16 +1668,18 @@ function agendaDates(mat){
 }
 const agendaTrucks=mat=>agendaDates(mat).length;
 function calcFromDates(mat,dates,key){
-  return quoteLoads(mat,dates.length,key,S.volume);
+  return quoteLoads(mat,dates.length,key,S.volume&&lotReady());
 }
 // O contrato curto de Nova York precisa da margem maior para cobrir a renovação.
+function lotReady(){return FLOORS>=5&&Object.keys(MATERIALS).reduce((n,k)=>n+agendaTrucks(k),0)>=3;}
 function lotDiscount(){return FLOORS===5?6:4;}
 function quoteLoads(mat,trucks,key,volume=false){
   const m=MATERIALS[mat],sup=supplierOf(mat,key);
   const qty=trucks*m.orderQty;
   const total=Math.round(qty*unitPrice(mat,key)*(volume?1-lotDiscount()/100:1));
-  const perDelivery=trucks?Math.round(total*(volume?0.20:sup.ond)/trucks):0;
-  const perBoleto=trucks?Math.round(total*(volume?0.30:sup.defr)/trucks):0;
+  const lot=sup.up>.3?{ond:.25,defr:.15}:sup.up<.2?{ond:.20,defr:.40}:{ond:.20,defr:.30};
+  const perDelivery=trucks?Math.round(total*(volume?lot.ond:sup.ond)/trucks):0;
+  const perBoleto=trucks?Math.round(total*(volume?lot.defr:sup.defr)/trucks):0;
   // O resíduo de arredondamento fica na entrada para fechar o valor cotado.
   const upfront=total-trucks*(perDelivery+perBoleto);
   return {trucks,qty,total,supplier:sup,upfront,perDelivery,perBoleto};
@@ -1699,7 +1738,7 @@ function distributeLoads(key){
   }
 }
 function basicPlan(){
-  S.volume=false;P.load=1;
+  P.load=1;
   // Obras longas favorecem prazo e renovação. Nas curtas, compare apoio e diária.
   const lead=BASE_DEADLINE>10?"jorge":"luiz";
   const master=CHARACTERS.pedro;
@@ -1717,7 +1756,7 @@ function basicPlan(){
   renderPlan();refreshAll();
 }
 function clearPlan(){
-  S.volume=false;P.load=1;
+  P.load=1;
   S.crew={servente:0,pedreiro:0,armador:0};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=false;});
   S.supplier={concreto:null,ferro:null,blocos:null};
@@ -1725,7 +1764,7 @@ function clearPlan(){
   rebuildPlanContracts();
   P.step=0;
   P.reaction={who:"Contrato novo",img:null,
-    quote:"Tudo limpo. Nada pré-escolhido: quem comanda a obra?"};
+    quote:S.volume?"Plano limpo. Lote mantido. Agende ao menos 3 cargas.":"Plano limpo. Quem comanda a obra?"};
   renderPlan();refreshAll();
 }
 function planTotals(){
@@ -1742,6 +1781,7 @@ function planTotals(){
 const CREW_REQUIRED=["servente","armador"]; /* pedreiro entra quando a alvenaria abrir */
 function planWarnings(){
   const w=[],f=forecast(),tot=planTotals();
+  if(S.volume&&(FLOORS<5||tot.trucks<3))w.push({kind:"bad",text:"Lote exige 3 cargas na agenda. Adicione cargas ou desative o lote."});
   if(!engineer())w.push({kind:"bad",text:"<b>Sem engenheiro a obra não começa.</b> Ele é obrigatório e libera as inspeções."});
   /* só quem trabalha desde o 1º dia é obrigatório: pedreiro pode ser contratado quando a alvenaria abrir */
   Object.keys(CREW).forEach(k=>{if(S.crew[k]<=0){
@@ -1974,8 +2014,8 @@ function volumeHTML(){
     const trips=agendaTrucks(k);
     return sum+quoteLoads(k,trips).total-quoteLoads(k,trips,undefined,true).total;
   },0);
-  return '<button id="volumePlan" aria-pressed="'+!!S.volume+'">'+(S.volume?"✓ Lote ativo":"Comprar em lote")+' · −'+lotDiscount()+'%'+(savings?' ('+fmt(savings)+')':'')+'</button>'+
-    '<div class="planNote">Só nas cargas iniciais. Pague 50% agora, 20% na entrega e 30% após 4 dias. No quadro, só a carta Caixa paga. Trios ainda contam para a estrela.</div>';
+  return '<button id="volumePlan" aria-pressed="'+!!S.volume+'">'+(S.volume?"✓ Lote ativo":"Comprar em lote")+' · −'+lotDiscount()+'%'+(savings&&lotReady()?' ('+fmt(savings)+')':'')+'</button>'+
+    '<div class="planNote">'+(S.volume&&!lotReady()?'<b>Desconto pendente.</b> ':'')+'Mínimo de 3 cargas na agenda inicial. Entrada de 40% a 60% conforme o fornecedor. No quadro, só a carta Caixa paga. Trios ainda contam para a estrela.</div>';
 }
 function cardForecastHTML(){
   const p=projectedFinal();
@@ -1988,6 +2028,11 @@ function cardForecastHTML(){
 }
 function planStepHTML(step){
   if(step===0){
+    const picker=k=>'<label class="candidatePicker">'+CHARACTERS[k].name+'<span aria-hidden="true">⌄</span><select data-candidate="'+k+'" aria-label="Comparar '+({jorge:"engenharia de prazo",pedro:"mestres de obras",luiz:"engenharia de concreto"})[k]+'">'+
+      candidates[k].map(([id,name,salary,power,extra])=>{
+        const perk=k==="jorge"?"+"+power+" dias · renovação −"+extra+"%":k==="pedro"?"−"+power+" serv. · alvenaria +"+extra+"%":"concreto −"+power+"%";
+        return '<option value="'+id+'"'+(CHARACTERS[k].id===id?' selected':'')+'>'+name+" · "+fmt(salary)+" · "+perk+'</option>';
+      }).join("")+"</select></label>";
     const charCard=k=>{
       const c=CHARACTERS[k],active=S.chars[k].active;
       const batches=agendaTrucks("concreto")||Math.ceil((MATERIALS.concreto.perFloor*FLOORS-MATERIALS.concreto.start)/MATERIALS.concreto.orderQty);
@@ -2012,6 +2057,8 @@ function planStepHTML(step){
       Object.keys(CHARACTERS).filter(k=>S.chars[k].active).length;
     return '<div class="plan-alt-row"><button class="btn ghost" id="planBasic">Plano rápido</button><button class="btn ghost" id="planClear">Limpar tudo</button></div>'+reactionHTML()+consequenceHTML()+
       '<div class="eng-row">'+charCard("jorge")+charCard("pedro")+charCard("luiz")+"</div>"+
+      '<div class="planNote">Compare candidatos por função. Toque no retrato para contratar.</div>'+
+      '<div class="eng-row">'+["jorge","pedro","luiz"].map(picker).join("")+"</div>"+
       '<button class="planTool" id="sizeCrew">Dimensionar equipe · '+Object.values(suggestedCrew()).reduce((a,b)=>a+b,0)+' trabalhadores</button>'+
       '<div class="crew-grid">'+crewCards+"</div>"+
       '<div class="crew-summary">Equipe: '+totalPeople+' · Equipe + grua: '+fmt(dailyBurn())+'/dia. Pedreiros reservados só recebem ao abrir a alvenaria.</div>';
@@ -2081,7 +2128,7 @@ function planStepHTML(step){
 function planStepValid(step){
   if(step===0)return !!engineer()&&CREW_REQUIRED.every(k=>S.crew[k]>0);
   if(step===1)return Object.keys(MATERIALS).every(k=>supplierChosen(k));
-  return planTotals().trucks>0;
+  return planTotals().trucks>=(S.volume?3:1);
 }
 function renderPlan(){
   $("planTitle").textContent=PLAN_TITLES[P.step];
@@ -2093,6 +2140,17 @@ function renderPlan(){
   if($("planBody").dataset.step!==String(P.step))$("planBody").scrollTop=0;
   $("planBody").dataset.step=P.step;
   $("planBody").innerHTML=(P.step===1?volumeHTML():"")+planStepHTML(P.step);
+  document.querySelectorAll("[data-candidate]").forEach(el=>el.onchange=()=>{
+    const key=el.dataset.candidate;
+    if(S.started||!candidates[key]?.some(c=>c[0]===el.value))return;
+    const team=Object.fromEntries(Object.entries(CHARACTERS).map(([k,c])=>[k,c.id]));
+    team[key]=el.value;
+    drawTeam(team);
+    const c=CHARACTERS[key];
+    if(!portraits[c.id])CHAR_IMG[key]=avatarSprite(key);
+    P.reaction={who:c.name,img:CHAR_IMG[key],quote:c.bonus+(S.chars[key].active?" · Na equipe":" · Disponível")};
+    rebuildPlanContracts();buildCards();renderPlan();refreshAll();
+  });
   if($("volumePlan"))$("volumePlan").onclick=()=>{
     S.volume=!S.volume;rebuildPlanContracts();renderPlan();refreshAll();
   };
@@ -2115,6 +2173,7 @@ function renderPlan(){
   }else{
     if(!planStepValid(0)){next.textContent="Falta equipe/engenheiro";next.disabled=true;next.className="btn";}
     else if(!planStepValid(1)){next.textContent="Falta fornecedor";next.disabled=true;next.className="btn";}
+    else if(S.volume&&tot.trucks<3){next.disabled=true;next.textContent="Lote exige 3 cargas";next.className="btn";}
     else if(available<=0){next.disabled=true;next.textContent="Reduza as entradas";next.className="btn";}
     else if(tot.trucks===0){next.textContent="▶ Começar sem entregas";next.className="btn";}
     else{next.textContent="▶ Começar a obra";next.className="btn green";}
@@ -2694,7 +2753,7 @@ function startNextDay(){
   }
   // Sorteio independente para a segurança. A revisão muda só o limiar.
   const shiftRoll=((Math.imul(S.shiftSeed^(S.day-1),2654435761))>>>0)/4294967296;
-  if(!S.overtimeRisk&&S.crew.servente>0&&shiftRoll<(S.safetyDay===S.day-1 ? 0.01 : 0.06)){
+  if(!S.overtimeRisk&&S.crew.servente>0&&shiftRoll<normalRisk(S.safetyDay===S.day-1)/100){
     S.injuredServentes=1;S.returnAtNoon=true;
     log("Incidente no turno anterior. Um servente fica fora até o meio-dia.","bad");
     toast("Acidente leve","Um servente afastado até o meio-dia.");
@@ -2871,7 +2930,7 @@ function resetGame(savedTeam){
   $("modalBg").classList.remove("show");
   drawTeam(savedTeam); $("speedLabel").textContent="x1"; $("btnSpeed").classList.remove("on");
   clearTimeout(toastTimer);$("toastPill").classList.remove("show");
-  S=freshState();
+  S=freshState(profile()?.seed);
   for(let i=3;i<Math.max(...PROJECTS.map(p=>p.floors));i++){
     let chip=$("floor-"+i);
     if(!chip&&i<FLOORS){
@@ -2904,6 +2963,7 @@ function simulateStep(dtReal){
     const dt=S.phase==="dia"?Math.min(dtReal*S.speed,Math.max(0,(S.overtime?OVERTIME_END:DAY_END)-S.hour)*DAY_SECONDS/11):dtReal*S.speed;
     if(S.phase==="dia"){
       S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
+      if(S.hour>=12&&S.hour-(11/DAY_SECONDS)*dt<12)updateOvertimeBtn();
       if(S.returnAtNoon&&S.hour>=12){
         S.returnAtNoon=false;S.injuredServentes=0;
         log("O servente afastado voltou à equipe.","good");
@@ -3512,7 +3572,7 @@ function drawFloor(i,td,now){
       const h=hWall*fill,za=z0+.2,zb=z1-.2,x=x1+.02;
       brickFace([P3(x,y0,zb),P3(x,y0,za),P3(x,y0+h,za),P3(x,y0+h,zb)],delivered?shade(PLASTER,.82):shade(BRICK,.8),delivered);
       if(fill>=1){
-        const st=delivered?(night>.3?2:1):0;
+        const st=delivered?(night > .3 ? 2:1):0;
         windowRect(za+.55,zb-.55,y0+.75,y0+hWall-.45,0,st,td,x+.005);
       }
       return;
@@ -3521,11 +3581,11 @@ function drawFloor(i,td,now){
     const xa=b[0]+.17,xb=b[1]-.17,h=hWall*fill,z=z1;
     brickFace([P3(xa,y0,z),P3(xb,y0,z),P3(xb,y0+h,z),P3(xa,y0+h,z)],delivered?shade(PLASTER,.96):shade(BRICK,.95),delivered);
     if(fill>=1){
-      const st=delivered?(night>.3?2:1):0;
+      const st=delivered?(night > .3 ? 2:1):0;
       const w=xb-xa;
       if(delivered&&i===0&&bi===1){
         /* entrada do prédio: porta de vidro e toldo */
-        poly([P3(xa+w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+1.75,z+.005),P3(xa+w*.22,y0+1.75,z+.005)],night>.3?"#ffd98a":"#2d4a66","#ffffff");
+        poly([P3(xa+w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+.2,z+.005),P3(xb-w*.22,y0+1.75,z+.005),P3(xa+w*.22,y0+1.75,z+.005)],night > .3 ? "#ffd98a":"#2d4a66","#ffffff");
         box(xa+w*.1,xb-w*.1,y0+1.85,y0+1.97,z,z+.6,"#2f6fb0");
       }else windowRect(xa+w*.18,xb-w*.18,y0+.7,y0+hWall-.4,z+.005,st,td);
       if(delivered&&i>0&&bi===1){
@@ -4504,6 +4564,12 @@ function displayPercent(p){
   return p>=1?100:Math.min(99,Math.floor(p*100+1e-8));
 }
 function refreshHUD(){
+  const absent=S.started&&!S.finished&&S.injuredServentes>0;
+  for(const id of ["absentHud","absentTeam"]){
+    const tag=$(id);
+    tag.hidden=!absent;
+    if(absent)tag.textContent="1 servente afastado · "+(S.returnAtNoon?"retorno às 12h":"retorno amanhã");
+  }
   $("boardOpen").hidden=!S.board||S.finished||S.freePlay;
   if(S.board)$("boardOpen").textContent="▦ Tabuleiro  ·  "+S.board.paid.filter(Boolean).length+"/"+S.board.cards.length+"  ·  +"+fmt(S.board.earned);
   const cashEl=$("hudCash");
@@ -4727,7 +4793,7 @@ function overtimeDecision(){
     "Estende o expediente até as <b>20h</b> por <b>"+fmt(cost)+"</b> agora (+50% das diárias). Amanhã há <b>"+riskPercent()+"% de chance de evento</b> (acidente ou material perdido)."+
     (canAfford(cost)?" Caixa depois: <b>"+fmt(S.cash-cost)+"</b>.":" <b>Sem caixa</b> pra hora extra."),
     [{label:canAfford(cost)?"Autorizar · "+fmt(cost):"Autorizar (sem caixa)",disabled:!canAfford(cost),fn:authorizeOvertime},
-     ...(S.safetyDay===S.day?[]:[{label:"Com revisão · "+fmt(cost+safetyCost)+" · 4%",disabled:!canAfford(cost+safetyCost),fn:()=>{safetyBriefing();authorizeOvertime();}}]),
+     ...(!safetyOpen()?[]:[{label:"Com revisão · "+fmt(cost+safetyCost)+" · 4%",disabled:!canAfford(cost+safetyCost),fn:()=>{safetyBriefing();authorizeOvertime();}}]),
      {label:"Hoje não",cls:"light"},{label:"Não perguntar nesta obra",cls:"ghost",fn:()=>{S.muteOvertime=true;}}],5);
 }
 
@@ -4752,20 +4818,25 @@ $("btnSpeed").onclick=()=>{
   $("btnSpeed").className="round-btn"+(S.speed>1?" on":"");
   log("Velocidade em "+S.speed+"×.");
 };
-const safetyCost=180;
+const safetyCost=60;
+function normalRisk(reviewed=false){
+  return FLOORS<=4?(reviewed?0.5:1.5):(reviewed?1:6);
+}
+function riskLabel(reviewed=false){return normalRisk(reviewed).toLocaleString("pt-BR")+"%";}
+function safetyOpen(){return S.phase==="dia"&&!S.overtime&&S.hour<12&&S.safetyDay!==S.day;}
 function riskPercent(){return S.safetyDay===S.day?4:12;}
 function safetyBriefing(){
-  if(!S.started||S.finished||S.phase!=="dia"||S.overtime||S.safetyDay===S.day)return;
+  if(!S.started||S.finished||!safetyOpen())return;
   if(!spendOptional(safetyCost,"revisão de segurança"))return;
   S.safetyDay=S.day;
-  log("Revisão feita. Risco de afastamento no turno normal cai de 6% para 1%. Com hora extra, risco de incidente cai de 12% para 4%.","good");
+  log("Revisão feita. Risco de afastamento no turno normal cai de "+riskLabel()+" para "+riskLabel(true)+". Com hora extra, risco de incidente cai de 12% para 4%.","good");
   updateOvertimeBtn();refreshAll();
 }
 $("btnSafety").onclick=safetyBriefing;
 function updateOvertimeBtn(){
   const safe=$("btnSafety");
-  safe.disabled=S.overtime||S.phase!=="dia"||S.safetyDay===S.day||!canAfford(safetyCost);
-  safe.textContent=S.safetyDay===S.day?"Revisão feita · normal 1% · extra 4%":"Revisar · "+fmt(safetyCost)+" · turno 6% → 1% · extra 12% → 4%";
+  safe.disabled=!safetyOpen()||!canAfford(safetyCost);
+  safe.textContent=S.safetyDay===S.day?"Revisão feita · normal "+riskLabel(true)+" · extra 4%":!safetyOpen()?"Revisão encerrada · turno "+riskLabel()+" · extra 12%":"Revisar · "+fmt(safetyCost)+" · turno "+riskLabel()+" → "+riskLabel(true)+" · extra 12% → 4%";
   $("riskPct").textContent=riskPercent()+"%";
   const b=$("btnOvertime");if(!b)return;
   if(S.overtime){b.textContent="Autorizada ✓";b.disabled=true;}
@@ -5045,6 +5116,8 @@ function showAtlas(mission=false){
   $("planBg").classList.remove("show");
   $("stage").classList.add("intro");
   $("titleBg").hidden=true;$("atlas").hidden=false;
+  $("mapSaveNotice").hidden=!saveWarning;
+  $("mapSaveNotice").textContent=saveWarning;
   $("mapTitle").textContent=mission?"Missão":"Mapa de obras";
   $("world").hidden=mission;$("contract").hidden=!mission;
   if(mission){
@@ -5065,7 +5138,7 @@ function showAtlas(mission=false){
   }else{
     $("mapCampaign").setAttribute("aria-pressed",String(campaignEnabled));
     $("mapCampaign").textContent="Campanha em sequência · "+(sandboxEnabled?"Sandbox libera todas":campaignEnabled?"Ativada":"Desativada");
-    const records=readLocal(RECORDS)||{};
+    const records=readRecords();
     document.querySelectorAll("[data-project]").forEach(btn=>{
       const i=Number(btn.dataset.project),best=records[PROJECTS[i].city];
       const locked=campaignEnabled&&!sandboxEnabled&&i>0&&!records[PROJECTS[i-1].city]&&!best;
@@ -5140,7 +5213,7 @@ function savedRun(){
   }
   if(legacy){
     r.version=SAVE_VERSION;
-    s.rng=s.shiftSeed=(Math.imul(s.day,1664525)^s.cash)>>>0;
+    s.rng=s.shiftSeed=newSeed();
     s.volume=false;
     if(writeLocal(SAVE_KEY,r))writeLocal(LEGACY_RUN,null);
   }
@@ -5160,11 +5233,21 @@ function saveRun(){
   if(!ok&&!storageWarned){storageWarned=true;toast("Sem salvamento","Armazenamento local indisponível. Mantenha o jogo aberto.");}
   return ok;
 }
+function readRecords(){
+  const current=readLocal(RECORDS);
+  if(current)return current.version===1?current.cities||{}:{};
+  const old=readLocal("prumo.records.39");
+  if(!old||typeof old!=="object")return {};
+  if(writeLocal(RECORDS,{version:1,cities:old}))writeLocal("prumo.records.39",null);
+  return old;
+}
 function rememberResult(stars){
   if(!S.started||S.practice||sandboxEnabled||S.freePlay||S.stats.loan)return;
-  const records=readLocal(RECORDS)||{},old=records[project.city];
+  const records=readRecords(),old=records[project.city];
   records[project.city]={stars:Math.max(stars,old?.stars||0),cash:Math.max(S.cash,old?.cash||0)};
-  writeLocal(RECORDS,records);
+  writeLocal(RECORDS,{version:1,cities:records});
+  const city=profile();
+  if(city)putProfile(project.city,city.team,newSeed());
 }
 function resumePrompt(q){
   if(q.id==="delay"){
@@ -5187,7 +5270,7 @@ function resumePrompt(q){
 function resumeRun(){
   const r=savedRun();
   if(!r)return;
-  configureProject(r.city);resetGame(r.team);
+  selectedCity=true;configureProject(r.city);resetGame(r.team);
   dirty=true;
   S=r.state;sceneTime=r.sceneTime;S.paused=true;S.decisionOpen=false;
   S.pendingCrew.forEach(p=>{if(p.reserved)p.day=Infinity;});

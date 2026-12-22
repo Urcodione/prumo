@@ -1,18 +1,26 @@
 # Prumo — design e regras
 
-## Campanha e tabuleiro na versão 3.10
+## Campanha e tabuleiro na versão 3.11
 
 Cada cidade tem um orçamento, prazo, clima e demanda de materiais. A [tabela de contratos](../README.md#contratos) reúne os valores atuais. A campanha sequencial é opcional. Os recordes guardam separadamente estrelas e saldo de partidas sem sandbox ou empréstimo.
 
 Cada andar tem estrutura, alvenaria e inspeção. Aberturas de frente pausam o relógio para escolha de Ritmo, Caixa ou Frete. Um trio horizontal ou vertical com três cartas distintas e cada alvo cumprido pagam na conclusão. A agenda compara uma base sem bônus a um exemplo explícito. O jogador continua responsável por estoque, equipe e caixa.
 
-O trio é sorteado na primeira visita a cada cidade e salvo no dispositivo. Uma nova partida gera uma semente para os eventos. A retomada mantém o estado do gerador e a semente do turno. As decisões bloqueiam a gestão até a resposta. A revisão de R$ 180 reduz o risco do expediente normal de 6% para 1% e o da hora extra de 12% para 4%. Só um dos riscos se aplica por turno.
+O trio é sorteado na primeira visita a cada cidade e salvo no dispositivo. O jogador pode substituir os candidatos de cada função durante o planejamento. A semente da cidade só muda após uma entrega válida fora do sandbox e sem empréstimo. A retomada mantém o estado do gerador e a semente do turno. As decisões bloqueiam a gestão até a resposta. A revisão custa R$ 60 por turno. Faça antes das 12h e antes de autorizar hora extra. O risco de afastamento no turno normal cai de 1,5% para 0,5% em Passo Fundo e Lisboa, e de 6% para 1% nas outras cidades. O afastamento aparece no canteiro e em Equipe até o retorno do servente. Com hora extra o risco de incidente cai de 12% para 4%. Só um dos riscos se aplica por turno.
 
-A compra em lote nas quatro obras avançadas troca os prêmios de alvos e trios por desconto sobre os materiais iniciais. Em Nova York o desconto é de 6%, nas demais obras elegíveis é de 4%. A entrada é de aproximadamente 50%, com 20% na entrega e 30% em quatro dias. Resíduos de arredondamento ficam na entrada. Os trios contam para a terceira estrela e a carta Caixa continua pagando.
+A compra em lote nas quatro obras avançadas troca os prêmios de alvos e trios por desconto sobre os materiais iniciais. Em Nova York o desconto é de 6%, nas demais obras elegíveis é de 4%. O lote exige pelo menos três cargas na agenda inicial, somando os materiais. Plano rápido e Limpar tudo mantêm essa preferência. As condições variam por fornecedor.
 
-O save usa `prumo.run` com versão interna. A migração só remove `prumo.run.39` depois de gravar a cópia válida. Os recordes mantêm a chave anterior. O jogo agrupa mudanças até o próximo segundo de simulação ou pausa, salva nas transições do quadro e de decisões e verifica alterações ao sair.
+| Oferta | Entrada | Por entrega | Quatro dias depois |
+|---|---:|---:|---:|
+| Econômica | 60% | 25% | 15% |
+| Intermediária | 50% | 20% | 30% |
+| Expressa | 40% | 20% | 40% |
 
- A simulação divide intervalos de até um segundo em passos de no máximo 50 ms, desenha uma vez por quadro e pausa quando a página fica oculta.
+Resíduos de arredondamento ficam na entrada. Os trios contam para a terceira estrela e a carta Caixa continua pagando.
+
+O save usa `prumo.run` com versão interna. A migração só remove `prumo.run.39` depois de gravar a cópia válida. Os recordes migram para `prumo.records` e os trios para `prumo.city.<cidade>`, com versão interna e semente por cidade. O jogo agrupa mudanças até o próximo segundo de simulação ou pausa, salva nas transições do quadro e de decisões e verifica alterações ao sair.
+
+A simulação divide intervalos de até um segundo em passos de no máximo 50 ms, desenha uma vez por quadro e pausa quando a página fica oculta.
 
 ## Conceito
 
