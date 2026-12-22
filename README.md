@@ -12,19 +12,29 @@ Arraste para deslocar a câmera e use a pinça ou a roda do mouse para o zoom. E
 
 ## Tabuleiro da obra
 
-**Entrar no jogo** abre um mapa navegável. Selecione Passo Fundo (RS) para ver o Residencial Araucária, único edifício disponível, e toque em **Planejar obra**. Nada é contratado ou pago ao navegar. O plano rápido é opcional dentro do planejamento. A previsão inicial usa o ritmo base, sem os bônus do tabuleiro.
+**Entrar no jogo** abre um mapa navegável. Escolha uma cidade para ver o edifício e toque em **Planejar obra**. Nada é contratado ou pago ao navegar. O plano rápido é opcional dentro do planejamento. A previsão inicial usa o ritmo base, sem os bônus do tabuleiro.
 
 Em **Configurações**, o modo sandbox começa desligado. Ativá-lo libera ferramentas de teste, resgate após falência e jogo livre após entrega. A preferência fica salva no aparelho quando o armazenamento local está disponível.
 
 A prévia da missão foi renderizada com o modelo 3D do jogo. O mapa usa os contornos de terra do [Natural Earth, 1:110m](https://www.naturalearthdata.com/), de domínio público.
 
-Quando uma frente abre, o relógio para. Toque na casa disponível, escolha uma carta e confirme. Se duas frentes abrirem juntas, distribua as cartas antes de retomar. A escolha é definitiva e há três cartas de cada tipo para as nove etapas.
+Quando uma frente abre, o relógio para. Toque na casa disponível, escolha uma carta e confirme. Se duas frentes abrirem juntas, distribua as cartas antes de retomar. A escolha é definitiva e há uma carta de cada tipo por andar no baralho compartilhado.
 
-- **Ritmo** acelera a produção em 35%.
-- **Caixa** paga R$ 650 ao concluir a etapa.
-- **Frete** acelera a produção em 10% e permite antecipar uma carga futura para hoje. Verifique o espaço no estoque e o pagamento na entrega.
+- **Ritmo** acelera a produção em 22%.
+- **Caixa** paga R$ 400 ao concluir a etapa.
+- **Frete** acelera a produção em 5% e permite antecipar uma carga futura para hoje. Verifique o espaço no estoque e o pagamento na entrega.
 
-Cada linha ou coluna concluída com três cartas diferentes rende R$ 550. Cada alvo ★ acertado rende R$ 400. Os alvos mudam a cada partida. Para obter as três estrelas, entregue no prazo com pelo menos quatro combinações, 9.000 pontos e sem empréstimo.
+Cada trio consecutivo horizontal ou vertical com três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ cumprido rende R$ 250. O mesmo trio paga apenas uma vez. Para as três estrelas, entregue no prazo, sem resgate e com as metas de combinações e pontuação abaixo.
+
+| Obra | Andares | Caixa | Prazo base | Concreto / ferro / blocos | Trios | Pontos |
+|---|---:|---:|---:|---|---:|---:|
+| Passo Fundo · Residencial Araucária | 3 | R$ 38.000 | 8 dias | 90 / 120 / 900 | 4 | 4.500 |
+| Lisboa · Varandas do Tejo | 4 | R$ 50.700 | 9 dias | 128 / 168 / 1.260 | 7 | 5.000 |
+| Nova York · Hudson Lofts | 5 | R$ 69.800 | 10 dias | 170 / 230 / 1.700 | 10 | 5.500 |
+
+As fachadas específicas usam o motor 3D. As quantidades representam o consumo total antes do estoque inicial. Os boletos pendentes são quitados antes da vitória.
+
+Para comparar estratégias, rode `node prototype/balance.cjs 24`. O simulador usa as mesmas sementes para cada estratégia com plano rápido, cobertura de chuva, espera por atrasos e renovação da equipe. Não aceita o aditivo. A estratégia de metas usa a solução perfeita como limite superior e o controle sem efeitos desativa bônus e velocidade. Os resultados não estimam a taxa de vitória de jogadores reais.
 
 Execute `node --test prototype/crew.test.cjs prototype/board.test.cjs` para verificar a equipe e o tabuleiro.
 
