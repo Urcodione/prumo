@@ -1,5 +1,17 @@
 # Histórico e playtests
 
+## Protótipo 3.12 · Horizonte 1
+
+A primeira visita ao mapa sugere Passo Fundo e mantém todas as cidades disponíveis. Missão e planejamento apresentam o quadro antes da largada. O HUD discrimina custo acumulado no dia, ritmo de perda e equipes sem frente. A falência destaca compromissos e custos em reais.
+
+A vitória mostra recorde anterior, metas pendentes e acesso ao próximo planejamento. A repetição ganha destaque com duas estrelas, sem empréstimo, se faltarem no máximo um dia, uma combinação e 10% da meta de pontos. Na última cidade, a repetição também aparece em destaque quando ainda faltam estrelas. Os critérios de pontuação permanecem iguais.
+
+Os três primeiros atrasos pausam a partida. Os demais passam para o dia seguinte sem taxa e ficam agrupados na Agenda, com ações por carga. Em 12 partidas extras de Dubai seguindo as metas do quadro, ocorreram três pausas por atraso em cada partida e de zero a oito atrasos adicionais agrupados.
+
+Passaram 46 testes automatizados. O Chrome em 360 × 640 validou os atalhos de vitória, o diagnóstico de falência com aditivo, o indicador de ociosidade, a sugestão inicial, as prévias do quadro e a retomada durante atraso. Em 360 × 750 também foram verificados reinício, migração, campanha e renderizadores. Sem validação em aparelho físico.
+
+As 672 partidas de `node prototype/balance.cjs 24` reproduziram todas as colunas do simulador da 3.11. A tabela abaixo continua válida. O simulador já optava por aguardar entregas atrasadas.
+
 ## Protótipo 3.11 · 22 de dezembro de 2026
 
 O simulador executou 672 partidas com 24 sementes por cenário. As colunas contam entregas no prazo com saldo positivo. Os controles sem efeitos mantêm a escolha de cartas para abrir frentes, com produção normal e sem pagamentos do quadro. A equipe é a sugestão inicial, sem revisão de segurança.

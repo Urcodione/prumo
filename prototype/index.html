@@ -887,6 +887,32 @@ button:disabled{opacity:.54}
 .candidatePicker:focus-within{outline:2px solid #ffcf73}
 .candidatePicker select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 .absent,#mapSaveNotice{padding:5px 9px;margin:6px 0 2px;background:#422731;color:#ffda99;font-size:13px;border-radius:9px;font-weight:700;text-align:center}
+.modal .row .resultMain{flex:1 0 100%;font-size:16px}
+.modal .resultLine{text-align:center;color:#daeaf9;font-size:14px}
+.resultLine b{color:white;font-size:17px}
+.resultTip,.modal p.resultTip,#starterHint{color:#ffe3a6;background:#362d28;padding:9px 11px;border-radius:10px;font-size:13px;line-height:1.45;margin-bottom:8px}
+.resultTip div{margin-top:4px}
+.nextSite{display:flex;gap:12px;align-items:center;background:#0a1e33;padding:7px;border-radius:14px;color:#d5e9f9;font-size:13px}
+.nextSite b{display:block;font-size:17px;color:white}
+.nextSite small{color:#ffcf73;font-weight:800}
+.nextSite img{width:62px;height:75px;object-fit:cover;border-radius:9px}
+.resultDetails summary{padding:12px 4px;cursor:pointer;font-size:14px;color:#c7deed}
+#idleHud,#idleTeam{background:#0d263fee;color:#f1f8ff;border:1px solid #577696;font-size:12px;border-radius:10px;padding:6px 9px;line-height:1.35;text-align:left;margin-top:6px;font-weight:600}
+#idleHud:not([hidden]){display:block;width:fit-content;max-width:100%}
+#idleHud b,#idleTeam b{color:#ffcf73}
+.boardPreview{padding:8px 10px;background:#102b45;border:1px solid #365b76;border-radius:12px;font-size:12px;line-height:1.35;color:#deedf9}
+.boardPreview div{display:flex;gap:4px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.boardPreview b{margin-right:auto;font-size:13px}
+.boardPreview span{font-weight:800;color:#10263b;background:#ffbd70;border-radius:5px;padding:3px 5px}
+.boardPreview span:nth-child(3){background:#84e8bc}
+.boardPreview span:last-child{background:#96d5ff}
+#missionPreview{margin:7px 0}
+.cityCard.starter{border-color:#ffcf73}
+#lateGroup[hidden]{display:none}
+#lateGroup{padding:6px;border:1px solid #c99845;border-radius:12px;margin-bottom:10px}
+.delivery-row .acts{max-width:41%}
+.delivery-row .acts button{white-space:normal}
+@media(max-height:690px){#projectList{max-height:34dvh}.modal{padding:12px}.boardPreview{padding:5px 8px}}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -936,6 +962,7 @@ button:disabled{opacity:.54}
       <span id="stageText" style="font-weight:800;white-space:nowrap">—</span>
     </div>
     <div id="absentHud" class="absent" hidden></div>
+    <button id="idleHud" hidden></button>
     <button id="boardOpen" hidden>▦ Tabuleiro</button>
     <div class="toast-pill" id="toastPill" role="status"></div>
     <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
@@ -974,6 +1001,7 @@ button:disabled{opacity:.54}
       </div>
       <footer class="mapFoot">
         <div id="mapSaveNotice" role="status" hidden></div>
+        <div id="starterHint" hidden>Campanha sugerida · Comece em Passo Fundo ou escolha outra cidade.</div>
         <button id="mapCampaign" type="button" aria-pressed="false">Campanha em sequência</button>
         <div id="projectList"></div>
       </footer>
@@ -984,6 +1012,7 @@ button:disabled{opacity:.54}
         <small>PASSO FUNDO &nbsp; / &nbsp; RS &nbsp; · &nbsp; BRASIL</small>
         <h2>Residencial Araucária</h2>
         <p>Construa e entregue os três andares com todas as inspeções aprovadas, sem deixar o caixa zerar.</p>
+        <div id="missionPreview"></div>
         <div class="budget"><div>Caixa inicial<b id="missionCash"></b></div><div>Prazo<b id="missionDays"></b></div><div>Dificuldade<b>Inicial</b></div></div>
         <div id="totals"></div><p class="goal"><b>★ Bônus de <span id="missionBonus"></span></b><br>Conclua a estrutura do 1º andar até o fim do dia 2.</p>
         <button class="btn big" id="planContract">Planejar obra</button>
@@ -1016,6 +1045,7 @@ button:disabled{opacity:.54}
     <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
     <div class="sheet-body">
       <section id="tab-equipe">
+        <div id="idleTeam"></div>
         <div id="absentTeam" class="absent" hidden></div>
         <div class="cards" id="crewCards"></div>
         <div class="card" style="margin-top:10px">
@@ -1041,6 +1071,7 @@ button:disabled{opacity:.54}
         </div>
         <div id="sub-agenda" style="margin-top:10px" hidden>
           <div class="commit-strip" id="commitStripAgenda" style="margin-bottom:9px"></div>
+          <div class="cards" id="lateGroup" hidden></div>
           <div id="gameAgenda"></div>
           <div class="cards" id="deliveryList" style="margin-top:10px"></div>
         </div>
@@ -1387,6 +1418,32 @@ function spendMandatory(amount,label){
   }
   return true;
 }
+function detailsHTML(html){
+  return '<details class="resultDetails"><summary>Ver balanço da obra</summary>'+html+'</details>';
+}
+function cashBreakdown(stockValue){
+  const rows=[];
+  const add=S.additive;
+  if(add.accepted&&!add.done){
+    const due=add.parcela2Day>0;
+    rows.push(["Aditivo em andamento",fmt(due?1250:4500)+" comprometidos após o adiantamento"+(due?" · parcela de "+fmt(3250)+" no dia "+add.parcela2Day:"")+" · recebimento no dia "+add.dueDay]);
+  }
+  if(S.stats.promoPaid)rows.push(["Promoção de blocos",fmt(S.stats.promoPaid)+" pagos de uma vez"]);
+  const factors=[
+    [Math.round(S.stats.idleCost),"Ociosidade acumulada"," em diárias sem produção"],
+    [Math.round(stockValue),"Estoque parado"," em materiais no pátio"],
+    [S.stats.billsPaid||0,"Boletos quitados"," em pagamentos anteriores"],
+    [S.stats.rescheduleFees,"Remarcações"," em taxas"],
+    [S.stats.spentMaterials,"Materiais"," em pagamentos registrados"]
+  ];
+  const sorted=factors.slice(0,4).filter(([value])=>value>0).sort((a,b)=>b[0]-a[0]);
+  if(!sorted.length&&S.stats.spentMaterials)sorted.push(factors[4]);
+  for(const [value,label,reason] of sorted)rows.push([label,fmt(value)+reason]);
+  if(add.done)rows.splice(2,0,["Aditivo entregue","+"+fmt(3500)+" líquidos recebidos"]);
+  if(rows.length<2)rows.push(["Custo diário",fmt(dailyBurn())+" por dia de obra"]);
+  return '<div class="resultTip"><b>O que pesou no caixa</b>'+
+    rows.slice(0,3).map(([label,value])=>'<div>'+label+' · '+value+'</div>').join("")+'</div>';
+}
 function bankrupt(label,amount,before){
   if(S.finished)return;
   const resumePhase=(S.phase==="noite"||S.phase==="dia")?S.phase:"dia";
@@ -1399,11 +1456,11 @@ function bankrupt(label,amount,before){
   const fila=S.trucks.length+S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status)).length;
   log("CAIXA ZEROU pagando "+label+" ("+fmt(amount)+"; tinha "+fmt(before)+"). O relógio parou na hora e a fila de entregas congelou — nenhuma entrega nova vai cobrar.","bad");
   syncPauseBtn();refreshAll();
-  const{html}=scoreHTML();
+  const{html,stockValue}=scoreHTML();
   openModal("O caixa zerou",
     "<p>Não deu pra pagar <b>"+label+"</b> ("+fmt(amount)+") com "+fmt(before)+" em caixa. "+
     "O jogo <b>parou agora</b>: relógio congelado"+(fila>0?", fila de "+fila+" entrega(s) congelada":"")+
-    " e nenhuma cobrança nova.</p>"+html,
+    " e nenhuma cobrança nova.</p>"+cashBreakdown(stockValue)+detailsHTML(html),
     endOptions({label:"Empréstimo de teste +R$ 20.000",fn:()=>{
         const info=S.bankruptInfo||{shortfall:0,resumePhase:"dia"};
         S.cash=Math.max(1,20000-info.shortfall);S.stats.loan+=20000;
@@ -1489,6 +1546,7 @@ function openModal(title,bodyHTML,buttons){
     row.appendChild(btn);
   });
   $("modalBg").classList.add("show");
+  $("modalTitle").parentElement.scrollTop=0;
 }
 function closeModal(){
   $("modalBg").classList.remove("show");
@@ -1885,18 +1943,19 @@ function commitStripHTML(){
     (next?" · próxima dia "+next.dueDay+" ("+MATERIALS[next.mat].name.toLowerCase()+", "+fmt(next.costDue||0)+")":"")+
     (boletos>0?" · boletos "+fmt(boletos):"")+".";
 }
-function deliveriesHTML(){
-  const future=S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status))
+function deliveriesHTML(grouped=false){
+  const future=S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status)&&Boolean(d.groupDay)===grouped)
     .sort((a,b)=>a.dueDay-b.dueDay||a.id-b.id);
   if(!future.length)return '<div class="empty">Nenhuma entrega na agenda.<br>Peça por material na aba ao lado — cada caminhão entra aqui como item próprio.</div>';
-  const shown=future.slice(0,4);
+  const shown=grouped?future:future.filter((d,i)=>i<4||d.status==="atrasada");
   return shown.map(d=>{
     const m=MATERIALS[d.mat];
     return '<div class="delivery-row"><img src="'+TRUCK_IMG[d.mat]+'" alt="">'+
       '<div class="grow"><div class="name">'+m.truck+" · "+d.qty+" "+m.unit+" de "+m.name.toLowerCase()+"</div>"+
       '<div class="desc">Dia '+d.dueDay+" ("+weekday(d.dueDay)+")"+(d.status==="atrasada"?" · <b style=\"color:var(--red)\">atrasada</b>":"")+
       " · "+fmt(d.costDue||0)+" na entrega"+(d.boletoDue?" · boleto "+fmt(d.boletoDue)+" (+4d)":"")+"</div></div>"+
-      '<div class="acts"><button class="btn small ghost" data-reschedule-delivery="'+d.id+'">+1 dia</button>'+
+      '<div class="acts">'+(d.groupDay?'<button class="btn small" data-replace-late="'+d.id+'">Emergencial '+fmt(Math.round(d.qty*unitPrice(d.mat)*1.18))+'</button>':'')+
+      '<button class="btn small ghost" data-reschedule-delivery="'+d.id+'">+1 dia</button>'+
       '<button class="btn small danger" data-cancel-delivery="'+d.id+'">Cancelar</button></div></div>';
   }).join("")+(future.length>shown.length?'<p class="hint">+ '+(future.length-shown.length)+' entrega(s) depois dessas.</p>':"");
 }
@@ -1919,7 +1978,7 @@ function cancelDelivery(id){
 function rescheduleDelivery(id){
   const d=S.deliveries.find(x=>x.id===id);
   if(!d||!["agendada","atrasada"].includes(d.status))return;
-  d.dueDay+=1;d.status="agendada";d.rescheduled=true;
+  d.dueDay+=1;d.status="agendada";d.rescheduled=true;delete d.groupDay;
   log("Entrega remarcada: "+MATERIALS[d.mat].name.toLowerCase()+" agora chega no dia "+d.dueDay+". Só ela mudou.","warn");
   refreshAll();
 }
@@ -2025,6 +2084,10 @@ function cardForecastHTML(){
     (p.fees?'<b style="color:#ffcf73">Depósito cheio · ~'+fmt(p.fees)+' em remarcações incluídas.</b><br>':'')+
     'Com boas cartas · <b>'+fmt(scenario.final)+'</b> (+'+fmt(scenario.bonus)+')<br>'+
     (S.volume?FLOORS+' cartas Caixa. Sem prêmios de alvos e trios.</div>':FLOORS+' Caixa, '+Math.floor(FLOORS/2)+' alvos e '+starLines()+' trios. Exemplo sem ganho de velocidade. Bônus entram ao concluir etapas.</div>');
+}
+function boardPreview(lot=false){
+  return '<div class="boardPreview"><div><b>▦ Tabuleiro</b><span>» Ritmo</span><span>$ Caixa</span><span>↗ Frete</span></div>'+
+    (lot?'No lote, só Caixa paga bônus ao concluir a etapa.':'Escolha uma carta por etapa. Caixa paga '+fmt(PAY.cash)+' na conclusão. Três cartas diferentes em linha rendem '+fmt(PAY.line)+'.')+'</div>';
 }
 function planStepHTML(step){
   if(step===0){
@@ -2139,7 +2202,7 @@ function renderPlan(){
   document.querySelectorAll("[data-plan-step]").forEach(el=>el.onclick=()=>{P.step=Number(el.dataset.planStep);renderPlan();});
   if($("planBody").dataset.step!==String(P.step))$("planBody").scrollTop=0;
   $("planBody").dataset.step=P.step;
-  $("planBody").innerHTML=(P.step===1?volumeHTML():"")+planStepHTML(P.step);
+  $("planBody").innerHTML=boardPreview(S.volume)+(P.step===1?volumeHTML():"")+planStepHTML(P.step);
   document.querySelectorAll("[data-candidate]").forEach(el=>el.onchange=()=>{
     const key=el.dataset.candidate;
     if(S.started||!candidates[key]?.some(c=>c[0]===el.value))return;
@@ -2339,7 +2402,24 @@ function processDeliveries(){
         " ("+sup.name+")"+(d.costDue>0?", pagando "+fmt(d.costDue)+" na entrega":"")+(d.boletoDue>0?" e boleto de "+fmt(d.boletoDue)+" a +4 dias":"")+". Caminhão na fila da rua.");
   }
 }
+function replaceLateLoad(d){
+  if(!d||S.finished||d.status!=="atrasada"||!orderEmergency(d.mat,d.qty))return false;
+  d.status="cancelada";dirty=true;
+  log("Entrega atrasada substituída por uma compra emergencial.","warn");
+  refreshAll();return true;
+}
 function supplierDelayEvent(d,sup){
+  // O marcador da carga sobrevive à retomada de um aviso já aberto.
+  if(!d.delayPrompt){
+    if((S.stats.delayPrompts||0)>=3){
+      d.dueDay=S.day+1;d.groupDay=S.day;
+      const count=S.deliveries.filter(x=>x.groupDay===S.day&&x.status==="atrasada").length;
+      log(sup.name+" · "+MATERIALS[d.mat].name+" reagendado para amanhã, sem taxa.","warn");
+      toast("Atrasos de hoje",count+" carga(s) para amanhã. Veja a Agenda para substituir uma carga.");
+      renderAgenda();return;
+    }
+    d.delayPrompt=S.stats.delayPrompts=(S.stats.delayPrompts||0)+1;
+  }
   const m=MATERIALS[d.mat];
   const emergencyCost=Math.round(d.qty*unitPrice(d.mat)*1.18);
   const st=STAGES.find(s=>s.id===m.stage);
@@ -2348,6 +2428,7 @@ function supplierDelayEvent(d,sup){
   log("Atraso de fornecedor: "+sup.name+" não entregou "+m.name.toLowerCase()+" hoje (confiabilidade "+sup.rel+"%).","bad");
   decisionBalloon("delay","⏸ Fornecedor atrasou",
     "<b>"+sup.name+"</b> atrasou a entrega de <b>"+d.qty+" "+m.unit+" de "+m.name.toLowerCase()+"</b> programada pra hoje. "+
+    (d.delayPrompt===3?"Próximos atrasos vão para amanhã sem custo. Você pode intervir na Agenda. ":"")+
     (floor===null?"Nenhuma frente usa esse material agora.":
       st.name+" do "+(floor+1)+"º andar · estoque de "+Math.floor(S.stock[d.mat])+" "+m.unit+". Dispensar a equipe interrompe essa etapa até amanhã, mesmo com estoque."),
     [
@@ -2358,10 +2439,7 @@ function supplierDelayEvent(d,sup){
       }},
       {label:canAfford(emergencyCost)?"Emergencial "+fmt(emergencyCost):"Emergencial "+fmt(emergencyCost)+" (sem caixa)",
        disabled:!canAfford(emergencyCost),fn:()=>{
-        d.status="cancelada";
-        log("Decisão: cancelar a entrega atrasada e comprar emergencial.","warn");
-        orderEmergency(d.mat,d.qty);
-        refreshAll();
+        replaceLateLoad(d);
       }},
       {label:"Dispensar "+CREW[st.crew].name.toLowerCase()+" hoje",disabled:!canRelease,cls:"light",fn:()=>{
         d.dueDay=S.day+1;
@@ -2709,6 +2787,7 @@ function processBoletos(){
   for(const b of S.boletos.filter(x=>x.dueDay<=S.day)){
     S.boletos=S.boletos.filter(x=>x!==b);
     if(!spendMandatory(b.amount,"boleto de "+b.label))return;
+    S.stats.billsPaid=(S.stats.billsPaid||0)+b.amount;
     log("Boleto de material venceu hoje: −"+fmt(b.amount)+" ("+b.label+"). Caixa: "+fmt(S.cash)+".","money");
   }
   if(S.additive.accepted&&!S.additive.done&&S.additive.parcela2Day&&S.additive.parcela2Day<=S.day){
@@ -2823,7 +2902,7 @@ function offerPromo(){
     [{label:canAfford(promo)?"Aceitar "+fmt(promo):"Aceitar (sem caixa)",disabled:!canAfford(promo),fn:()=>{
         S.promoPending=false;
         if(!spendOptional(promo,"promoção de blocos"))return;
-        S.stats.spentMaterials+=promo;S.stats.orders+=3;
+        S.stats.promoPaid=promo;S.stats.spentMaterials+=promo;S.stats.orders+=3;
         for(let i=0;i<3;i++)spawnTruck("blocos",100,0,null,i*1.1);
         log("Promoção aceita: 3 muncks de blocos a caminho por "+fmt(promo)+". Prepare o depósito.","money");
         refreshAll();
@@ -2897,6 +2976,33 @@ function scoreHTML(){
   return{html:'<div class="score-rows">'+rows.map(r=>'<div class="score-row"><span>'+r[0]+"</span><b>"+r[1]+"</b></div>").join("")+"</div>",
          stockValue,scoreValue};
 }
+function finishPlan(index){
+  configureProject(index);selectedCity=true;resetGame();openPlanning();
+}
+function victorySummary(stars,scoreValue,previous,next){
+  const days=Math.max(0,S.day-deadline());
+  const lines=Math.max(0,starLines()-(S.board?.lines||0));
+  const points=Math.max(0,Math.ceil(starScore()-scoreValue));
+  const needs=[];
+  if(days)needs.push("antecipar "+days+(days===1?" dia":" dias"));
+  if(lines)needs.push("fazer mais "+lines+(lines===1?" combinação":" combinações"));
+  if(points)needs.push("ganhar mais "+points.toLocaleString("pt-BR")+(points===1?" ponto":" pontos"));
+  if(S.stats.loan)needs.push("entregar sem empréstimo");
+  const close=stars===2&&!S.stats.loan&&days<=1&&lines<=1&&points<=starScore()*.10;
+  const retry=close||(!next&&stars<3);
+  const record=previous?"★".repeat(previous.stars)+" · "+fmt(previous.cash):"nenhum";
+  const result='<div class="stars">'+"★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+'</span></div>'+
+    '<p class="resultLine"><b>'+project.city+' · Dia '+S.day+' de '+deadline()+' · '+fmt(S.cash)+'</b><br>'+
+    Math.floor(scoreValue).toLocaleString("pt-BR")+' pontos · '+(S.board?.lines||0)+' combinações<br>Recorde anterior · '+record+'</p>'+
+    (needs.length?'<p class="resultTip">Para a 3ª estrela, '+needs.join(" e ")+'.</p>':'<p class="resultTip">Todas as metas cumpridas!</p>')+
+    (next?'<div class="nextSite"><img src="'+next.image+'" alt=""><div><small>PRÓXIMA OBRA · '+next.city+'</small><b>'+next.name+'</b>'+next.floors+' andares · '+next.days+' dias · '+next.level+'</div></div>':'');
+  const here=PROJECTS.indexOf(project);
+  const again={label:retry?"Repetir para a 3ª estrela":"Replanejar obra",fn:()=>finishPlan(here)};
+  const advance=next&&{label:"Próxima obra: "+next.city,fn:()=>finishPlan(here+1)};
+  const map={label:"Mapa de obras",fn:returnToMap};
+  const buttons=retry?[again,advance,map]:advance?[advance,again,map]:[map,again];
+  return {result,buttons:buttons.filter(Boolean).map((b,i)=>({...b,cls:i?"ghost":"resultMain"}))};
+}
 function winGame(){
   /* cancela entregas futuras e devolve metade da entrada proporcional */
   let refund=0;
@@ -2917,12 +3023,17 @@ function winGame(){
   let stars=1;
   if(S.day<=deadline())stars++;
   if(scoreValue>=starScore()&&S.stats.loan===0&&(!S.board||S.board.lines>=starLines()))stars++;
+  const previous=readRecords()[project.city];
   rememberResult(stars);clearRun();
-  const starHTML='<div class="stars">'+"★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+"</span></div>";
+  const next=PROJECTS[PROJECTS.indexOf(project)+1];
+  const available=next&&(!campaignEnabled||sandboxEnabled||readRecords()[project.city]||readRecords()[next.city]);
+  const {result,buttons}=victorySummary(stars,scoreValue,previous,available?next:null);
   log("Prédio entregue: "+FLOORS+" andares inspecionados e aprovados.","good");
-  openModal("Obra entregue!",starHTML+
-    "<p>O prédio de "+FLOORS+" andares está pronto. Estrelas extras por entregar no prazo e por alcançar "+starScore().toLocaleString("pt-BR")+" pontos com "+starLines()+" combinações ou mais, sem empréstimo. Pontuação: "+fmt(scoreValue)+".</p>"+html,
-    endOptions({label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}}));
+  if(sandboxEnabled)buttons.push({label:"Continuar no sandbox",cls:"ghost",fn:()=>{
+    S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();
+    log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");
+  }});
+  openModal("Obra entregue!",result+detailsHTML(html),buttons);
 }
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(savedTeam){
@@ -4472,7 +4583,14 @@ function buildCards(){
 function renderAgenda(){
   const agendaEl=$("gameAgenda");if(!agendaEl)return;
   agendaEl.innerHTML=agendaHTML(S.started?S.day:1,10);
+  const late=$("lateGroup");
+  const count=S.deliveries.filter(d=>d.groupDay&&d.status==="atrasada").length;
+  late.hidden=!count;
+  late.innerHTML=count?'<div class="planNote"><b>Atrasos reagendados · '+count+'</b><br>Aguarde sem taxa ou substitua uma carga por vez. Emergencial custa 18% a mais e cancela a carga original.</div>'+deliveriesHTML(true):"";
   $("deliveryList").innerHTML=deliveriesHTML();
+  document.querySelectorAll("[data-replace-late]").forEach(el=>{
+    el.onclick=()=>replaceLateLoad(S.deliveries.find(d=>d.id===Number(el.dataset.replaceLate)));
+  });
   document.querySelectorAll("[data-cancel-delivery]").forEach(el=>{
     el.onclick=()=>{cancelDelivery(Number(el.dataset.cancelDelivery));renderAgenda();};
   });
@@ -4563,7 +4681,22 @@ function refreshCards(){
 function displayPercent(p){
   return p>=1?100:Math.min(99,Math.floor(p*100+1e-8));
 }
+function idleSummary(){
+  const {idle,rate}=idleInfo();
+  const names=Object.entries(idle).filter(([,n])=>n).map(([k,n])=>n+" "+(n===1?CREW[k].singular:CREW[k].name.toLowerCase()));
+  return "<b>Parados hoje: "+fmt(S.idleToday)+"</b> · "+(rate?fmt(rate)+"/dia<br>"+names.join(" · "):"sem equipe parada");
+}
+$("idleHud").onclick=()=>goTab("equipe");
 function refreshHUD(){
+  const idleTag=$("idleHud");
+  idleTag.hidden=!S.started||S.finished||S.freePlay;
+  if(!idleTag.hidden){
+    const summary=idleSummary();
+    if(idleTag.dataset.summary!==summary){
+      idleTag.dataset.summary=summary;idleTag.innerHTML=summary;
+      $("idleTeam").innerHTML=summary;
+    }
+  }
   const absent=S.started&&!S.finished&&S.injuredServentes>0;
   for(const id of ["absentHud","absentTeam"]){
     const tag=$(id);
@@ -5131,6 +5264,7 @@ function showAtlas(mission=false){
     article.querySelector(".budget div:last-child b").textContent=project.level;
     const [c,f,b]=project.needs;
     $("totals").textContent=c*FLOORS+" m³ de concreto · "+f*FLOORS+" de ferro · "+b*FLOORS+" blocos";
+    $("missionPreview").innerHTML=boardPreview();
     $("missionCash").textContent=fmt(START_CASH);
     $("missionDays").textContent=BASE_DEADLINE+" dias";
     $("missionBonus").textContent=fmt(OBJECTIVE_BONUS);
@@ -5139,12 +5273,15 @@ function showAtlas(mission=false){
     $("mapCampaign").setAttribute("aria-pressed",String(campaignEnabled));
     $("mapCampaign").textContent="Campanha em sequência · "+(sandboxEnabled?"Sandbox libera todas":campaignEnabled?"Ativada":"Desativada");
     const records=readRecords();
+    const starter=!Object.keys(records).length&&!campaignEnabled&&!sandboxEnabled&&!savedRun();
+    $("starterHint").hidden=!starter;
     document.querySelectorAll("[data-project]").forEach(btn=>{
       const i=Number(btn.dataset.project),best=records[PROJECTS[i].city];
       const locked=campaignEnabled&&!sandboxEnabled&&i>0&&!records[PROJECTS[i-1].city]&&!best;
       btn.disabled=locked;
+      btn.classList.toggle("starter",starter&&i===0);
       const label=btn.querySelector(".best");
-      if(label)label.textContent=locked?"Entregue "+PROJECTS[i-1].city:best?"★".repeat(best.stars)+" · "+fmt(best.cash):"";
+      if(label)label.textContent=starter&&i===0?"★ Primeira obra sugerida":locked?"Entregue "+PROJECTS[i-1].city:best?"★".repeat(best.stars)+" · "+fmt(best.cash):"";
     });
     frameMap();
   }

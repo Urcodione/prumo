@@ -24,6 +24,14 @@ O mapa mostra a melhor classificação e o maior saldo por cidade. No mapa ou em
 3. Quando uma frente abrir, o relógio para. Escolha uma carta para cada casa disponível e confirme. Uma equipe pode começar o próximo piso enquanto outra fecha o anterior.
 4. Acompanhe estoque, contratações a caminho e previsão do tempo. O jogo quita os boletos pendentes antes de conferir o saldo final.
 
+### Durante e depois da obra
+
+**Parados hoje** mostra quanto das diárias já foi perdido e o custo diário da equipe que está sem frente agora. Toque no indicador para abrir Equipe. Dispensar alguém reduz o ritmo de perda sem devolver o custo acumulado. Pedreiros reservados só contam quando entram na obra.
+
+Os três primeiros atrasos de fornecedor abrem decisões individuais. Depois, as cargas atrasadas passam para o dia seguinte sem taxa. Em **Agenda**, cada carga pode ser adiada, cancelada ou substituída por uma compra emergencial com adicional de 18%. A troca só ocorre se houver caixa.
+
+Na entrega, compare o resultado com o recorde anterior. **Próxima obra** abre o planejamento em branco da cidade seguinte. Se faltou pouco para a terceira estrela, veja o que melhorar e toque para repetir. Na falência, confira os valores que pesaram no caixa. Estoque e ociosidade ajudam a explicar gastos já registrados e não são cobranças adicionais.
+
 ### Montar um plano manual
 
 Compare os três candidatos de cada função nos seletores abaixo dos retratos. A escolha fica salva por cidade. Toque no retrato para incluir o profissional no contrato.
