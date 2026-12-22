@@ -1,5 +1,22 @@
 # Histórico e playtests
 
+## Protótipo 3.10 · 22 de dezembro de 2026
+
+Vitórias no prazo com saldo positivo em 24 sementes por estratégia. O simulador usa o plano rápido e mantém os incidentes do turno normal sem comprar a revisão. Nos dois controles sem efeitos, as cartas liberam as etapas, mas não alteram a produção nem pagam prêmios. O lote está disponível a partir de Nova York.
+
+| Cidade | Metas | Por tipo | Sem efeitos | Aleatórias | Lote sem efeitos |
+|---|---:|---:|---:|---:|---:|
+| Passo Fundo | 24 | 24 | 24 | 24 | — |
+| Lisboa | 24 | 24 | 17 | 24 | — |
+| Nova York | 24 | 13 | 0 | 17 | 24 |
+| Manaus | 24 | 21 | 1 | 23 | 18 |
+| Sapporo | 24 | 19 | 0 | 22 | 22 |
+| Dubai | 24 | 2 | 0 | 20 | 22 |
+
+Com incidentes normais, Lisboa caiu para 11 entregas sem efeitos no orçamento antigo. Com R$ 57.000, chegou a 17, abaixo das 22 na 3.9. Em Nova York, o lote sem efeitos terminou com saldo médio de R$ 465. Em Dubai, rendeu em média R$ 971 contra R$ 13.119 no contrato comum com a solução do quadro. Os resultados descrevem o simulador e dependem das sementes escolhidas.
+
+Os 38 testes de quadro e equipe passaram. No Chrome em 360 × 750, conferimos a inicialização dos três renderizadores, a migração de uma partida no formato anterior, a retomada de uma decisão de chuva, o bloqueio da gestão e a campanha. Falta validar desempenho e persistência em Android físico.
+
 ## Android 3.9 · 22 de dezembro de 2026
 
 A versão 3.8 introduziu a edição direta da agenda e a reserva dos pedreiros. A 3.9 ajusta os orçamentos, dimensiona equipes por prazo e clima, estima remarcações e permite continuar uma obra. O histórico abaixo também registra a numeração anterior dos protótipos web.

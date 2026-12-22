@@ -872,6 +872,13 @@ button:disabled{opacity:.54}
 #sea.fit #earth .cityPin b{width:clamp(24px,7vw,32px);height:clamp(24px,7vw,32px);font-size:12px}
 #sea.fit #earth .cityPin{width:32px;height:32px}
 #planBody .mat-tab .mneed,#planBody .crew-card .desc,.cons-chip .lab{font-size:11px}
+#mapCampaign,#volumePlan{width:100%;padding:10px 6px;border:1px solid #637589;border-radius:10px;background:#142536;color:#fff;font-size:14px;font-weight:700}
+#mapCampaign[aria-pressed=true],#volumePlan[aria-pressed=true]{color:#102231;background:#ffcf73}
+#siteDock[inert]{opacity:.55;pointer-events:none}
+#saveNotice{color:#ffcf73;font-size:14px}
+#planBody .supplier .sname,#planBody .supplier .meta,.riskLine,#planBody .mat-tab .mneed,#planBody .crew-card .desc,.cons-chip .lab{font-size:12px}
+.planNote{font-size:13px}
+#earth .cityPin{padding:0;place-items:center}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -933,6 +940,7 @@ button:disabled{opacity:.54}
     </div>
     <button class="navIcon homeSettings" data-settings aria-label="Configurações">⚙︎</button>
     <p class="title-tag">Escolha uma obra, monte a equipe e entregue no prazo.</p>
+    <small id="saveNotice" role="status" hidden></small>
     <button class="btn" id="resumeRun" hidden></button>
     <button class="btn big" id="btnTitleStart">Entrar no jogo</button>
   </div>
@@ -956,7 +964,7 @@ button:disabled{opacity:.54}
         <button class="navIcon" id="worldZoom" aria-label="Mostrar mundo inteiro">−</button>
       </div>
       <footer class="mapFoot">
-        <small>6 CONTRATOS · DESLIZE A LISTA</small>
+        <button id="mapCampaign" type="button" aria-pressed="false">Campanha em sequência</button>
         <div id="projectList"></div>
       </footer>
     </div>
@@ -974,7 +982,7 @@ button:disabled{opacity:.54}
   </section>
   <div class="night-tag" id="nightTag">🌙 Fim de expediente — a obra dorme</div>
 
-  <div class="dock">
+  <div class="dock" id="siteDock">
     <div class="dock-chars" id="dockChars"></div>
     <div class="dock-controls">
       <button class="dock-btn" data-dock="equipe"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20c.8-3.6 3.4-5.4 6.5-5.4s5.7 1.8 6.5 5.4Z"/><circle cx="17.5" cy="9" r="2.7"/><path d="M16.8 14.8c2.6.2 4.2 1.9 4.7 5.2h-4.4c-.3-2.2-1-3.9-2.1-5 .6-.2 1.2-.2 1.8-.2Z"/></svg>Equipe</button>
@@ -1006,6 +1014,7 @@ button:disabled{opacity:.54}
           </div>
           <button class="btn small" id="btnOvertime">Autorizar</button>
         </div>
+        <div class="desc">No turno normal, um incidente afasta um servente até o meio-dia seguinte. A hora extra substitui esse risco.</div>
         <button id="btnSafety" class="btn ghost">DDS e revisão do turno · R$ 180</button>
         <p class="hint">Antes da hora extra, faça uma revisão de segurança para reduzir o risco de incidente ou perda de 12% para 4% neste turno.</p>
         <p class="hint" style="margin-top:9px">Até 12 por função, contando reforços. Cancelar um reforço não devolve a mobilização. Dispensar custa meia diária. Quem está parado recebe diária.</p>
@@ -1138,7 +1147,13 @@ const candidates={
  luiz:[["luiz","Luiz",3200,3],["kenji","Kenji",3400,5],["celia","Célia",3000,2]],
  pedro:[["pedro","Pedro",2500,2,12],["rita","Rita",2300,1,18],["davi","Davi",2700,2,16]]
 };
+function validTeam(team){
+ return Object.keys(candidates).every(k=>candidates[k].some(c=>c[0]===team?.[k]));
+}
 function drawTeam(saved){
+ const key="prumo.roster."+project.city;
+ const cached=readLocal(key);
+ if(!saved&&validTeam(cached))saved=cached;
  let previous="";
  try{previous=localStorage.getItem("prumo.team")||""}catch{}
  const old=Object.values(CHARACTERS).map(c=>c.id).join("/");
@@ -1148,7 +1163,10 @@ function drawTeam(saved){
    if(signature!==old&&signature!==previous)teams.push(trio);
  }
  const picked=saved?Object.keys(candidates).map(k=>candidates[k].find(c=>c[0]===saved[k])):teams[Math.floor(Math.random()*teams.length)];
- try{localStorage.setItem("prumo.team",picked.map(x=>x[0]).join("/"))}catch{}
+ if(!validTeam(cached)||saved!==cached){
+   writeLocal(key,Object.fromEntries(Object.keys(candidates).map((k,i)=>[k,picked[i][0]])));
+   try{localStorage.setItem("prumo.team",picked.map(x=>x[0]).join("/"))}catch{}
+ }
  Object.keys(candidates).forEach((k,i)=>{
    const [id,name,salary,power,extra]=picked[i],master=k==="pedro",female=["lara","celia","rita"].includes(id);
    const role=master?(female?"Mestra":"Mestre")+" de obras":female?"Engenheira":"Engenheiro";
@@ -1159,7 +1177,6 @@ function drawTeam(saved){
    if(portraits[id])CHAR_IMG[k]=portraits[id];
  });
 }
-drawTeam();
 const renewal=k=>CHARACTERS[k].salary/7*(k==="jorge"?1-CHARACTERS[k].extra/100:1);
 const STAGES=[
   {id:"estrutura",name:"Estrutura",days:1.5,crew:"armador"},
@@ -1172,13 +1189,20 @@ const storageAvailable=typeof document.createElement==="function";
 const DAY_START=7,DAY_END=18,OVERTIME_END=20,DAY_SECONDS=60;
 const PROJECTS=[
   {city:"Passo Fundo",region:"RS · Brasil",name:"Residencial Araucária",level:"Inicial",image:"arte/passo-fundo.webp",floors:3,days:8,cash:39700,needs:[30,40,300],tip:"Coordene as primeiras entregas e evite estoques lotados."},
-  {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:53800,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
+  {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:57000,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
   {city:"Nova York",region:"Estados Unidos",name:"Hudson Lofts",level:"Difícil",image:"arte/hudson.webp",floors:5,days:10,cash:74600,needs:[34,46,340],tip:"O consumo de aço é alto. Distribua as carretas para não lotar a baia."},
   {city:"Manaus",region:"AM · Brasil",name:"Jardins do Rio",level:"Chuva contínua",image:"arte/manaus.webp",floors:6,days:17,cash:111000,needs:[32,45,330],climate:"rain",tip:"Chuva diária reduz estrutura e alvenaria em 35%. Decida no primeiro dia se vale cobrir o estoque até a entrega."},
   {city:"Sapporo",region:"Japão",name:"Casa das Neves",level:"Neve",image:"arte/sapporo.webp",floors:7,days:16,cash:118000,needs:[36,48,320],climate:"snow",tip:"Neve constante. Estrutura −25%, alvenaria −15%. Reforce os armadores e escalone as cargas de aço."},
   {city:"Dubai",region:"Emirados Árabes Unidos",name:"Torre Miragem",level:"Extrema",image:"arte/dubai.webp",floors:12,days:24,cash:222000,needs:[38,52,360],tip:"36 etapas. Escalone as cargas para manter a baia livre e reserve caixa para renovar a equipe."}
 ];
 let project=PROJECTS[0],FLOORS=project.floors,BASE_DEADLINE=project.days,START_CASH=project.cash;
+const SAVE_KEY="prumo.run",LEGACY_RUN="prumo.run.39",SAVE_VERSION=1,RECORDS="prumo.records.39";
+let dirty=false,saveWarning="";
+{
+  const run=savedRun();
+  if(run)writeLocal("prumo.roster."+PROJECTS[run.city].city,run.team);
+}
+drawTeam();
 const CRANE_RENT=700,REBOOK_FEE=350;
 function configureProject(index){
   project=PROJECTS[index];
@@ -1197,8 +1221,13 @@ const weekday=day=>WEEKDAYS[(day-1)%7];
 
 /* ---------------- Estado ---------------- */
 let S;
-function freshState(){
+function nextRoll(){
+  S.rng=(Math.imul(S.rng,1664525)+1013904223)>>>0;
+  return S.rng/4294967296;
+}
+function freshState(seed=Math.floor(Math.random()*4294967296)){
   return {
+    rng:seed,shiftSeed:seed,volume:false,
     started:false,phase:"planejamento",cash:START_CASH,day:1,hour:DAY_START,speed:1,paused:true,
     nightT:0,overtime:false,overtimeRisk:false,deadlineBonus:0,
     stock:{concreto:MATERIALS.concreto.start,ferro:MATERIALS.ferro.start,blocos:MATERIALS.blocos.start},
@@ -1212,7 +1241,7 @@ function freshState(){
     stats:{overtimeDays:0,loan:0,spentMaterials:0,orders:0,lateDays:0,idleCost:0,rescheduleFees:0,events:0},
     idleToday:0,idleReason:"",idleBalloonDay:0,warnedCash:false,finished:false,freePlay:false,
     injuredServentes:0,sentHome:{},pendingCrew:[],crewNotified:{},
-    snowing:project.climate==="snow",forecastDay:project.climate==="snow"?0:project.climate==="rain"?1:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:project.climate==="rain",rainCovered:false,
+    snowing:project.climate==="snow",forecastDay:project.climate==="snow"?0:project.climate==="rain"?1:3+Math.floor(seed*3/4294967296),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:project.climate==="rain",rainCovered:false,
     additive:{offered:false,accepted:false,done:false,dueDay:0,parcela2Day:0},
     renewalDoneFor:0,decisionOpen:false,bankruptInfo:null,
   };
@@ -1326,7 +1355,7 @@ function bankrupt(label,amount,before){
   const resumePhase=(S.phase==="noite"||S.phase==="dia")?S.phase:"dia";
   S.bankruptInfo={label,amount,before,shortfall:Math.max(0,amount-before),resumePhase};
   S.finished=true;S.phase="fim";S.paused=true;
-  writeLocal(SAVE_KEY,null);activePrompt=null;
+  clearRun();activePrompt=null;
   decisionQueue.length=0;S.decisionOpen=false;
   Object.keys(balloons).forEach(hideBalloon);
   if(typeof closeSheet==="function")closeSheet();
@@ -1602,14 +1631,16 @@ function agendaDates(mat){
 }
 const agendaTrucks=mat=>agendaDates(mat).length;
 function calcFromDates(mat,dates,key){
-  return quoteLoads(mat,dates.length,key);
+  return quoteLoads(mat,dates.length,key,S.volume);
 }
-function quoteLoads(mat,trucks,key){
+// O contrato curto de Nova York precisa da margem maior para cobrir a renovação.
+function lotDiscount(){return FLOORS===5?6:4;}
+function quoteLoads(mat,trucks,key,volume=false){
   const m=MATERIALS[mat],sup=supplierOf(mat,key);
   const qty=trucks*m.orderQty;
-  const total=Math.round(qty*unitPrice(mat,key));
-  const perDelivery=trucks?Math.round(total*sup.ond/trucks):0;
-  const perBoleto=trucks?Math.round(total*sup.defr/trucks):0;
+  const total=Math.round(qty*unitPrice(mat,key)*(volume?1-lotDiscount()/100:1));
+  const perDelivery=trucks?Math.round(total*(volume?0.20:sup.ond)/trucks):0;
+  const perBoleto=trucks?Math.round(total*(volume?0.30:sup.defr)/trucks):0;
   // O resíduo de arredondamento fica na entrada para fechar o valor cotado.
   const upfront=total-trucks*(perDelivery+perBoleto);
   return {trucks,qty,total,supplier:sup,upfront,perDelivery,perBoleto};
@@ -1668,7 +1699,7 @@ function distributeLoads(key){
   }
 }
 function basicPlan(){
-  P.load=1;
+  S.volume=false;P.load=1;
   // Obras longas favorecem prazo e renovação. Nas curtas, compare apoio e diária.
   const lead=BASE_DEADLINE>10?"jorge":"luiz";
   const master=CHARACTERS.pedro;
@@ -1686,7 +1717,7 @@ function basicPlan(){
   renderPlan();refreshAll();
 }
 function clearPlan(){
-  P.load=1;
+  S.volume=false;P.load=1;
   S.crew={servente:0,pedreiro:0,armador:0};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=false;});
   S.supplier={concreto:null,ferro:null,blocos:null};
@@ -1731,7 +1762,7 @@ function planWarnings(){
 }
 function boardScenario(base){
   // Todas as cartas de Caixa, metade dos alvos e a meta de trios da missão.
-  const bonus=FLOORS*PAY.cash+Math.floor(FLOORS/2)*PAY.target+starLines()*PAY.line;
+  const bonus=FLOORS*PAY.cash+(S.volume?0:Math.floor(FLOORS/2)*PAY.target+starLines()*PAY.line);
   return {bonus,final:base+bonus};
 }
 function projectedFinal(){
@@ -1937,6 +1968,15 @@ function editDay(mat,day,count){
   else delete P.agenda[mat][day];
   rebuildPlanContracts();
 }
+function volumeHTML(){
+  if(FLOORS<5)return "";
+  const savings=Object.keys(MATERIALS).reduce((sum,k)=>{
+    const trips=agendaTrucks(k);
+    return sum+quoteLoads(k,trips).total-quoteLoads(k,trips,undefined,true).total;
+  },0);
+  return '<button id="volumePlan" aria-pressed="'+!!S.volume+'">'+(S.volume?"✓ Lote ativo":"Comprar em lote")+' · −'+lotDiscount()+'%'+(savings?' ('+fmt(savings)+')':'')+'</button>'+
+    '<div class="planNote">Só nas cargas iniciais. Pague 50% agora, 20% na entrega e 30% após 4 dias. No quadro, só a carta Caixa paga. Trios ainda contam para a estrela.</div>';
+}
 function cardForecastHTML(){
   const p=projectedFinal();
   if(p.final===null||Object.keys(MATERIALS).some(k=>S.stock[k]+scheduledQty(k)<remainingNeed(k)))return "";
@@ -1944,7 +1984,7 @@ function cardForecastHTML(){
   return '<div class="planNote outlook">'+(p.final<=0?'<b style="color:#ffae8c">Sem bônus falta caixa. Reveja a agenda.</b><br>':'')+
     (p.fees?'<b style="color:#ffcf73">Depósito cheio · ~'+fmt(p.fees)+' em remarcações incluídas.</b><br>':'')+
     'Com boas cartas · <b>'+fmt(scenario.final)+'</b> (+'+fmt(scenario.bonus)+')<br>'+
-    FLOORS+' Caixa, '+Math.floor(FLOORS/2)+' alvos e '+starLines()+' trios. Exemplo sem ganho de velocidade. Bônus entram ao concluir etapas.</div>';
+    (S.volume?FLOORS+' cartas Caixa. Sem prêmios de alvos e trios.</div>':FLOORS+' Caixa, '+Math.floor(FLOORS/2)+' alvos e '+starLines()+' trios. Exemplo sem ganho de velocidade. Bônus entram ao concluir etapas.</div>');
 }
 function planStepHTML(step){
   if(step===0){
@@ -1988,7 +2028,7 @@ function planStepHTML(step){
           (supplierChosen(mat)?"":" · <b style=\"color:var(--yellow)\">escolha um</b>")+"</div></div></div>"+
           '<div class="supplier-grid">'+SUPPLIERS[mat].map((sup,i)=>{
             const sel=S.supplier[mat]===sup.key;
-            const q=quoteLoads(mat,trips,sup.key);
+            const q=quoteLoads(mat,trips,sup.key,S.volume);
             const relColor=sup.rel>=93?"var(--green)":sup.rel>=85?"var(--yellow)":"var(--red)";
             return '<button class="supplier'+(sel?" selected":"")+'" aria-pressed="'+sel+'" data-plan-supplier="'+mat+":"+sup.key+'">'+
               '<div class="persona">'+PERSONAS[i]+(sel?" ✓":"")+"</div>"+
@@ -2024,7 +2064,7 @@ function planStepHTML(step){
   const tot=planTotals();
   const salaries=Object.keys(CHARACTERS).filter(k=>S.chars[k].active).reduce((s,k)=>s+CHARACTERS[k].salary,0);
   const missing=Object.keys(MATERIALS).filter(k=>!agendaTrucks(k));
-  return consequenceHTML()+cardForecastHTML()+
+  return consequenceHTML()+volumeHTML()+cardForecastHTML()+
     '<div class="planNote">'+Object.keys(CHARACTERS).filter(k=>S.chars[k].active).map(k=>CHARACTERS[k].name).join(" + ")+(S.crew.pedreiro?" · "+S.crew.pedreiro+" pedreiros na abertura da alvenaria":" · Sem pedreiros")+'</div>'+
     (missing.length?'<button class="planTool" id="fillMissing">Distribuir cargas · '+missing.length+(missing.length===1?' material sem agenda':' materiais sem agenda')+'</button>':'')+
     '<div class="mat-tabs">'+tabs+"</div>"+
@@ -2052,7 +2092,10 @@ function renderPlan(){
   document.querySelectorAll("[data-plan-step]").forEach(el=>el.onclick=()=>{P.step=Number(el.dataset.planStep);renderPlan();});
   if($("planBody").dataset.step!==String(P.step))$("planBody").scrollTop=0;
   $("planBody").dataset.step=P.step;
-  $("planBody").innerHTML=planStepHTML(P.step);
+  $("planBody").innerHTML=(P.step===1?volumeHTML():"")+planStepHTML(P.step);
+  if($("volumePlan"))$("volumePlan").onclick=()=>{
+    S.volume=!S.volume;rebuildPlanContracts();renderPlan();refreshAll();
+  };
   const tot=planTotals();
   const available=START_CASH-tot.upfront-Object.keys(CHARACTERS).reduce((v,k)=>v+(S.chars[k].active?CHARACTERS[k].salary:0),0);
   $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Até alvenaria <b>'+fmt(dailyBurn()-S.crew.pedreiro*CREW.pedreiro.daily)+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
@@ -2139,8 +2182,8 @@ $("planNext").onclick=()=>{
   startObra();
 };
 function startObra(replaceSave=false){
-  if(!S.started&&replaceSave!==true&&savedRun()){
-    openModal("Substituir obra salva?","<p>Começar esta obra apaga a partida anterior. Seu histórico de entregas permanece.</p>",[{label:"Voltar"},{label:"Substituir",fn:()=>startObra(true)}]);return;
+  if(!S.started&&replaceSave!==true&&(savedRun()||saveWarning)){
+    openModal("Substituir obra salva?","<p>"+(saveWarning?saveWarning+" ":"")+"Começar esta obra apaga a partida anterior. Seu histórico de entregas permanece.</p>",[{label:"Voltar"},{label:"Substituir",fn:()=>startObra(true)}]);return;
   }
   if(S.started){$("planBg").classList.remove("show");S.paused=false;syncPauseBtn();return;}
   const warns=planWarnings().filter(w=>w.kind==="bad");
@@ -2172,7 +2215,7 @@ function startObra(replaceSave=false){
                    :"Sem nenhuma entrega programada: o estoque inicial dura pouco e o emergencial custa 18% a mais. Boa sorte.","warn");
   syncPauseBtn();updateOvertimeBtn();refreshAll();
   boardCheck();
-  if(storageAvailable)saveRun();
+  dirty=true;if(storageAvailable)saveRun();
   const currentRun=S;setTimeout(()=>{if(S===currentRun&&!S.board?.open&&S.started&&!S.finished&&!S.decisionOpen)
     toast("Dica","toque nas pilhas do depósito pra pedir material · arraste e pince pra ver a obra de perto · ❚❚ pausa o relógio");},900);
 }
@@ -2224,7 +2267,7 @@ function processDeliveries(){
   for(const d of due){
     if(S.decisionOpen||S.finished)break;
     const sup=supplierOf(d.mat,d.supplier);
-    if(!d.delayedOnce&&Math.random()*100>=sup.rel){
+    if(!d.delayedOnce&&nextRoll()*100>=sup.rel){
       d.delayedOnce=true;d.status="atrasada";
       supplierDelayEvent(d,sup);
       break;
@@ -2440,6 +2483,7 @@ function hireCrew(key,delta,immediate){
   refreshAll();
 }
 function hireCharacter(key){
+  if(S.decisionOpen)return;
   const c=CHARACTERS[key];
   if(S.chars[key].active)return;
   const current=c.slot==="engenheiro"?engineer():(S.chars.pedro.active?"pedro":null);
@@ -2465,6 +2509,7 @@ function hireCharacter(key){
   doHire(null);
 }
 function dismissCharacter(key){
+  if(S.decisionOpen)return;
   const c=CHARACTERS[key];
   S.chars[key].active=false;
   log(c.name+" dispensado. Bônus encerrado: "+c.bonus+".","warn");
@@ -2614,7 +2659,7 @@ function processBoletos(){
   }
 }
 function startNextDay(){
-  S.day++;S.hour=DAY_START;S.phase="dia";S.overtime=false;S.injuredServentes=0;
+  S.day++;S.hour=DAY_START;S.phase="dia";S.overtime=false;S.injuredServentes=0;S.returnAtNoon=false;
   S.sentHome={};S.idleToday=0;S.idleBalloonDay=0;
   $("nightTag").style.display="none";
   /* contratações que chegam */
@@ -2647,17 +2692,24 @@ function startNextDay(){
     log("Área gourmet do aditivo entregue na área reservada. Cliente pagou os "+fmt(8000)+" finais (líquido do aditivo: +"+fmt(3500)+").","good");
     toast("Aditivo entregue","Área gourmet pronta: +"+fmt(8000)+" no caixa.");
   }
+  // Sorteio independente para a segurança. A revisão muda só o limiar.
+  const shiftRoll=((Math.imul(S.shiftSeed^(S.day-1),2654435761))>>>0)/4294967296;
+  if(!S.overtimeRisk&&S.crew.servente>0&&shiftRoll<(S.safetyDay===S.day-1 ? 0.01 : 0.06)){
+    S.injuredServentes=1;S.returnAtNoon=true;
+    log("Incidente no turno anterior. Um servente fica fora até o meio-dia.","bad");
+    toast("Acidente leve","Um servente afastado até o meio-dia.");
+  }
   /* dado da hora extra */
   if(S.overtimeRisk){
     const risk=S.overtimeRisk/100;
     S.overtimeRisk=false;
-    const roll=Math.random();
+    const roll=nextRoll();
     if(roll<risk/2&&S.crew.servente>0){
       S.injuredServentes=1;
       log("Evento da hora extra: um servente se machucou de leve e fica fora hoje.","bad");
       toast("Acidente leve","Um servente fora hoje por cansaço da hora extra. Amanhã ele volta.");
     }else if(roll<risk){
-      const k=["ferro","blocos","concreto"][Math.floor(Math.random()*3)];
+      const k=["ferro","blocos","concreto"][Math.floor(nextRoll()*3)];
       const lost=Math.min(S.stock[k],Math.ceil(MATERIALS[k].orderQty*0.3));
       S.stock[k]-=lost;
       log("Evento da hora extra: material perdido por desatenção — "+lost+" "+MATERIALS[k].unit+" de "+MATERIALS[k].name.toLowerCase()+".","bad");
@@ -2806,7 +2858,7 @@ function winGame(){
   let stars=1;
   if(S.day<=deadline())stars++;
   if(scoreValue>=starScore()&&S.stats.loan===0&&(!S.board||S.board.lines>=starLines()))stars++;
-  rememberResult(stars);writeLocal(SAVE_KEY,null);
+  rememberResult(stars);clearRun();
   const starHTML='<div class="stars">'+"★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+"</span></div>";
   log("Prédio entregue: "+FLOORS+" andares inspecionados e aprovados.","good");
   openModal("Obra entregue!",starHTML+
@@ -2848,9 +2900,14 @@ function simulateStep(dtReal){
   else if(!S.paused&&!S.finished)sceneTime+=dtReal*S.speed;
   if(S.board&&!S.paused)boardCheck();
   if(S.started&&!S.paused&&!S.finished&&!S.board?.open){
+    dirty=true;
     const dt=S.phase==="dia"?Math.min(dtReal*S.speed,Math.max(0,(S.overtime?OVERTIME_END:DAY_END)-S.hour)*DAY_SECONDS/11):dtReal*S.speed;
     if(S.phase==="dia"){
       S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
+      if(S.returnAtNoon&&S.hour>=12){
+        S.returnAtNoon=false;S.injuredServentes=0;
+        log("O servente afastado voltou à equipe.","good");
+      }
       const dayFrac=dt/DAY_SECONDS;
       const beforeArrivals=S.pendingCrew.length;
       S.pendingCrew=S.pendingCrew.filter(p=>{
@@ -2919,7 +2976,7 @@ function tick(ts){
     }
   }
   if(S.started&&storageAvailable&&!S.finished&&!S.freePlay&&
-     ((!S.paused&&ts-lastSaved>=1000)||S.decisionOpen!==promptSaved||S.board?.open!==boardSaved)){
+     ((dirty&&ts-lastSaved>=1000)||S.decisionOpen!==promptSaved||S.board?.open!==boardSaved)){
     saveRun();
   }
   requestAnimationFrame(tick);
@@ -4258,6 +4315,7 @@ function renderDock(){
 let sheetOpen=null;
 const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Configurações"};
 function goTab(name,sub){
+  if(S.decisionOpen)return;
   sheetOpen=name;
   $("sheetBg").classList.toggle("settingsOpen",name==="sandbox");
   $("sheetTitle").textContent=SHEET_TITLES[name]||name;
@@ -4675,6 +4733,7 @@ function overtimeDecision(){
 
 /* ---------------- Controles ---------------- */
 function syncPauseBtn(){
+  $("siteDock").inert=!!S.decisionOpen;
   $("btnPause").setAttribute("aria-label",S.paused?"Retomar obra":"Pausar obra");
   $("btnPause").textContent=S.paused?"▶":"❚❚";
   $("btnPause").className="round-btn"+(S.paused?" on":"");
@@ -4699,14 +4758,14 @@ function safetyBriefing(){
   if(!S.started||S.finished||S.phase!=="dia"||S.overtime||S.safetyDay===S.day)return;
   if(!spendOptional(safetyCost,"revisão de segurança"))return;
   S.safetyDay=S.day;
-  log("Revisão do turno concluída. Risco de hora extra reduzido de 12% para 4% hoje.","good");
+  log("Revisão feita. Risco de afastamento no turno normal cai de 6% para 1%. Com hora extra, risco de incidente cai de 12% para 4%.","good");
   updateOvertimeBtn();refreshAll();
 }
 $("btnSafety").onclick=safetyBriefing;
 function updateOvertimeBtn(){
   const safe=$("btnSafety");
   safe.disabled=S.overtime||S.phase!=="dia"||S.safetyDay===S.day||!canAfford(safetyCost);
-  safe.textContent=S.safetyDay===S.day?"Revisão feita · risco de 4%":"Revisar segurança · "+fmt(safetyCost);
+  safe.textContent=S.safetyDay===S.day?"Revisão feita · normal 1% · extra 4%":"Revisar · "+fmt(safetyCost)+" · turno 6% → 1% · extra 12% → 4%";
   $("riskPct").textContent=riskPercent()+"%";
   const b=$("btnOvertime");if(!b)return;
   if(S.overtime){b.textContent="Autorizada ✓";b.disabled=true;}
@@ -4788,7 +4847,7 @@ $("sbPlan").onclick=()=>{
 };
 $("sbReset").onclick=()=>{
   openModal("Resetar a obra?","<p>Volta tudo pro planejamento: caixa, estoque, equipe, contratos e prédio do zero.</p>",
-    [{label:"Resetar",fn:()=>{writeLocal(SAVE_KEY,null);closeSheet();resetGame();}},{label:"Cancelar",cls:"ghost"}]);
+    [{label:"Resetar",fn:()=>{clearRun();closeSheet();resetGame();}},{label:"Cancelar",cls:"ghost"}]);
 };
 
 document.addEventListener("visibilitychange",()=>{
@@ -4820,9 +4879,9 @@ const starLines=()=>Math.ceil((4*FLOORS-6)*.65);
 const PAY={cash:400,target:250,line:300};
 function newBoard(){
   // As pistas pertencem a uma solução válida de linhas e colunas.
-  const offset=Math.floor(Math.random()*3),dir=Math.random()<.5?1:2,targets={};
+  const offset=Math.floor(nextRoll()*3),dir=nextRoll()<.5?1:2,targets={};
   for(let row=0;row<FLOORS;row++){
-    const col=Math.floor(Math.random()*3);
+    const col=Math.floor(nextRoll()*3);
     targets[row*3+col]=(offset+row*dir+col)%3;
   }
   return {targets,trios:boardLines(),cards:Array(3*FLOORS).fill(null),paid:Array(3*FLOORS).fill(false),lines:0,hits:0,earned:0,open:false};
@@ -4842,7 +4901,7 @@ function settleCell(id){
   b.paid[id]=true;
   const hit=b.targets[id]===b.cards[id];
   const combos=b.trios.filter(line=>line.includes(id)&&line.every(k=>b.paid[k])&&new Set(line.map(k=>b.cards[k])).size===3).length;
-  const reward=(b.cards[id]===1?PAY.cash:0)+(hit?PAY.target:0)+combos*PAY.line;
+  const reward=(b.cards[id]===1?PAY.cash:0)+(S.volume?0:(hit?PAY.target:0)+combos*PAY.line);
   b.lines+=combos;b.hits+=Number(hit);b.earned+=reward;S.cash+=reward;
   if(reward)log("Tabuleiro · "+(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3]+" +"+fmt(reward)+(combos?" · "+combos+" combinação(ões)":"")+(hit?" · alvo cumprido":""),"good");
 }
@@ -4908,7 +4967,7 @@ function drawBoard(){
   }).join("");
   const potential=id<0||selected===null?0:b.trios.filter(line=>line.includes(id)&&
     line.every(k=>k===id||b.cards[k]!==null)&&new Set(line.map(k=>k===id?selected:b.cards[k])).size===3).length;
-  const extra=potential*PAY.line+(b.targets[id]===selected?PAY.target:0)+(selected===1?PAY.cash:0);
+  const extra=(S.volume?0:potential*PAY.line+(b.targets[id]===selected?PAY.target:0))+(selected===1?PAY.cash:0);
   const shipment=selected===2?freights():[];
   const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega'+(d.boletoDue?' + boleto '+fmt(d.boletoDue):'')+'</option>').join("");
   const stock=Object.keys(MATERIALS).map(k=>MATERIALS[k].name+' '+Math.floor(S.stock[k])+'/'+MATERIALS[k].cap).join("  ·  ");
@@ -4924,7 +4983,7 @@ function drawBoard(){
   $("boardPanel").innerHTML=`
     <header><div><small>PRUMO &nbsp; / &nbsp; DIA ${S.day} DE ${deadline()}</small><h2>Plano de obra</h2></div><div class="bank">${fmt(S.cash)}<small>+ ${fmt(b.earned)} em bônus</small></div></header>
     <div class="map"><span></span>${BOARD_NAMES.map(n=>'<b>'+n+'</b>').join("")}${squares}</div>
-    <div class="rules"><div><b>${b.lines}/${b.trios.length}</b> 3 diferentes em sequência na horizontal ou vertical <strong>${fmt(PAY.line)}</strong></div><div><b>★ ${b.hits}/${FLOORS}</b> Use a carta indicada <strong>${fmt(PAY.target)}</strong></div></div>
+    <div class="rules"><div><b>${b.lines}/${b.trios.length}</b> 3 diferentes em sequência na horizontal ou vertical <strong>${S.volume?"Lote · sem prêmio":fmt(PAY.line)}</strong></div><div><b>★ ${b.hits}/${FLOORS}</b> Use a carta indicada <strong>${S.volume?"Sem prêmio":fmt(PAY.target)}</strong></div></div>
     <section class="boardAction">
     <div class="boardTitle"><strong>${title}</strong><span>${done}/${b.cards.length} concluídas</span></div>
     <p aria-live="polite">${detail}</p>
@@ -4945,6 +5004,10 @@ function drawBoard(){
 }
 $("boardOpen").onclick=showBoard;
 let campaignEnabled=readLocal("prumo.progression")===true;
+$("mapCampaign").onclick=()=>{
+  $("campaignFlag").checked=!campaignEnabled;
+  $("campaignFlag").onchange({target:$("campaignFlag")});
+};
 $("campaignFlag").checked=campaignEnabled;
 $("campaignFlag").onchange=e=>{
   campaignEnabled=e.target.checked;writeLocal("prumo.progression",campaignEnabled);
@@ -4960,7 +5023,7 @@ function syncSettings(){
 }
 $("sandboxFlag").onchange=e=>{
   sandboxEnabled=e.target.checked;
-  if(S.started&&sandboxEnabled)S.practice=true;
+  if(S.started&&sandboxEnabled){S.practice=true;dirty=true;}
   fpsStart=performance.now();fpsFrames=0;
   if(!$("atlas").hidden)showAtlas();
   try{localStorage.setItem("prumo.sandbox",sandboxEnabled?"1":"0");}catch{}
@@ -4991,7 +5054,7 @@ function showAtlas(mission=false){
     article.querySelector(".projectShot span").textContent="OBRA 0"+(PROJECTS.indexOf(project)+1)+" · PROJETO FINAL";
     article.querySelector("small").textContent=(project.city+" · "+project.region).toUpperCase();
     article.querySelector("h2").textContent=project.name;
-    article.querySelector(".brief p").textContent="Entregue os "+FLOORS+" andares inspecionados com saldo positivo. "+project.tip;
+    article.querySelector(".brief p").textContent="Entregue os "+FLOORS+" andares inspecionados com saldo positivo. "+project.tip+(FLOORS>=5?" Sem bônus, o caixa pode faltar. Compare o lote com os prêmios do quadro na agenda.":"");
     article.querySelector(".budget div:last-child b").textContent=project.level;
     const [c,f,b]=project.needs;
     $("totals").textContent=c*FLOORS+" m³ de concreto · "+f*FLOORS+" de ferro · "+b*FLOORS+" blocos";
@@ -5000,6 +5063,8 @@ function showAtlas(mission=false){
     $("missionBonus").textContent=fmt(OBJECTIVE_BONUS);
     $("contract").scrollTop=0;
   }else{
+    $("mapCampaign").setAttribute("aria-pressed",String(campaignEnabled));
+    $("mapCampaign").textContent="Campanha em sequência · "+(sandboxEnabled?"Sandbox libera todas":campaignEnabled?"Ativada":"Desativada");
     const records=readLocal(RECORDS)||{};
     document.querySelectorAll("[data-project]").forEach(btn=>{
       const i=Number(btn.dataset.project),best=records[PROJECTS[i].city];
@@ -5014,7 +5079,7 @@ function showAtlas(mission=false){
 $("quitProject").onclick=()=>{
   closeSheet();
   openModal("Sair da obra?","<p>Salve para retomar pela tela inicial ou descarte esta partida.</p>",
-    [{label:"Continuar obra"},{label:"Salvar e sair",fn:()=>{if(saveRun()){resetGame();showAtlas();$("atlas").hidden=true;$("titleBg").hidden=false;updateResume();}}},{label:"Descartar",cls:"ghost",fn:()=>{writeLocal(SAVE_KEY,null);returnToMap();}}]);
+    [{label:"Continuar obra"},{label:"Salvar e sair",fn:()=>{if(saveRun()){resetGame();showAtlas();$("atlas").hidden=true;$("titleBg").hidden=false;updateResume();}}},{label:"Descartar",cls:"ghost",fn:()=>{clearRun();returnToMap();}}]);
 };
 function returnToMap(){
   resetGame();
@@ -5036,7 +5101,7 @@ $("worldZoom").onclick=()=>{$("sea").classList.toggle("fit");frameMap();};
 window.addEventListener("resize",()=>{if(!$("atlas").hidden&&!$("world").hidden)frameMap();});
 
 // O arquivo local registra dados do jogo. Os callbacks das decisões são recriados na retomada.
-const SAVE_KEY="prumo.run.39",RECORDS="prumo.records.39";
+
 function readLocal(key){
   try{return JSON.parse(localStorage.getItem(key))}catch{return null}
 }
@@ -5047,18 +5112,51 @@ function writeLocal(key,value){
     return true;
   }catch{return false}
 }
+function clearRun(){
+  writeLocal(LEGACY_RUN,null);
+  writeLocal(SAVE_KEY,null);
+  saveWarning="";
+}
 function savedRun(){
-  const r=readLocal(SAVE_KEY),p=PROJECTS[r?.city];
-  if(!p||r.state?.floors?.length!==p.floors||!r.state.started||r.state.finished||
-     r.state.board?.cards?.length!==p.floors*3||!Object.keys(candidates).every(k=>candidates[k].some(c=>c[0]===r.team?.[k])))return null;
+  saveWarning="";
+  let raw,legacy=false;
+  try{
+    raw=localStorage.getItem(SAVE_KEY);
+    if(raw==null){legacy=true;raw=localStorage.getItem(LEGACY_RUN);}
+  }catch{return null}
+  if(raw==null)return null;
+  let r;
+  try{r=JSON.parse(raw)}catch{}
+  const p=PROJECTS[r?.city],s=r?.state;
+  if((legacy&&r?.version!==undefined)||!Number.isInteger(r?.city)||!p||!validTeam(r.team)||!s?.started||s.finished||
+     !Array.isArray(s.floors)||s.floors.length!==p.floors||!Array.isArray(s.board?.cards)||
+     s.board.cards.length!==p.floors*3||!Array.isArray(s.board.paid)||!Array.isArray(s.board.trios)||
+     !s.board.targets||!s.stats||!s.chars||!s.crew||!s.stock||!Number.isFinite(s.cash)||
+     !["pendingCrew","deliveries","contracts","trucks","boletos"].every(k=>Array.isArray(s[k]))||
+     !Array.isArray(r.prompts)||!r.prompts.every(q=>typeof q?.id==="string")||
+     (!legacy&&(r.version!==SAVE_VERSION||!Number.isInteger(s.rng)||!Number.isInteger(s.shiftSeed)))){
+    saveWarning="Obra salva incompatível ou danificada. Só será substituída com sua confirmação.";
+    return null;
+  }
+  if(legacy){
+    r.version=SAVE_VERSION;
+    s.rng=s.shiftSeed=(Math.imul(s.day,1664525)^s.cash)>>>0;
+    s.volume=false;
+    if(writeLocal(SAVE_KEY,r))writeLocal(LEGACY_RUN,null);
+  }
   return r;
 }
 function saveRun(){
   if(!S.started||S.finished||S.freePlay||!storageAvailable)return;
+  if(!dirty&&S.decisionOpen===promptSaved&&S.board?.open===boardSaved)return true;
   lastSaved=lastTs;promptSaved=S.decisionOpen;boardSaved=S.board?.open;
   const team=Object.fromEntries(Object.keys(CHARACTERS).map(k=>[k,CHARACTERS[k].id]));
   const prompts=[activePrompt,...decisionQueue].filter(Boolean).map(q=>({id:q.id,delivery:q.delivery}));
-  const ok=writeLocal(SAVE_KEY,{city:PROJECTS.indexOf(project),team,state:S,prompts,sceneTime});
+  const ok=writeLocal(SAVE_KEY,{version:SAVE_VERSION,city:PROJECTS.indexOf(project),team,state:S,prompts,sceneTime});
+  if(ok){
+    dirty=false;
+    if(saveWarning){writeLocal(LEGACY_RUN,null);saveWarning="";}
+  }
   if(!ok&&!storageWarned){storageWarned=true;toast("Sem salvamento","Armazenamento local indisponível. Mantenha o jogo aberto.");}
   return ok;
 }
@@ -5090,6 +5188,7 @@ function resumeRun(){
   const r=savedRun();
   if(!r)return;
   configureProject(r.city);resetGame(r.team);
+  dirty=true;
   S=r.state;sceneTime=r.sceneTime;S.paused=true;S.decisionOpen=false;
   S.pendingCrew.forEach(p=>{if(p.reserved)p.day=Infinity;});
   $("stage").classList.remove("intro");
@@ -5111,12 +5210,20 @@ function resumeRun(){
 }
 function updateResume(){
   const r=savedRun(),b=$("resumeRun");
+  $("saveNotice").hidden=!saveWarning;$("saveNotice").textContent=saveWarning;
   b.hidden=!r;
   if(r)b.textContent="Continuar · "+PROJECTS[r.city].city+" · Dia "+r.state.day;
 }
 $("resumeRun").onclick=resumeRun;
 window.addEventListener("pagehide",saveRun);
-document.addEventListener("click",()=>{if(S.started)queueMicrotask(saveRun);});
+// Navegar pelas abas não altera a partida. Agrupe edições até o próximo checkpoint.
+document.addEventListener("click",e=>{
+  if(!S.started||S.finished)return;
+  if(S.decisionOpen&&!e.target.closest("[data-dec]")){
+    e.preventDefault();e.stopImmediatePropagation();return;
+  }
+  if(e.target.closest('[data-dec],[data-hire],[data-fire],[data-cancel-crew],[data-order-place],[data-cancel-delivery],[data-reschedule-delivery],[id^="charbtn-"],#btnSpeed,#btnSafety,#btnOvertime,#commitOrder,[data-cell],[data-tactic],#sandboxTools button,#sandboxFlag,#alertAction,#modalBtns button'))dirty=true;
+},true);
 
 /* ---------------- Início ---------------- */
 buildSprites();updateResume();

@@ -6,10 +6,11 @@ const vm=require("node:vm");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
 const code=html.split("<script>")[1].split("</script>")[0];
-function setup(){
+function setup(storage=false){
   const noop=()=>{};
   const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false,remove:noop}};
   const document={getElementById:()=>element,querySelectorAll:()=>[],addEventListener:noop};
+  if(storage)document.createElement=noop;
   const context=vm.createContext({assert,document,window:{addEventListener:noop},performance,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop});
   vm.runInContext(code.split("\nbuildSprites();")[0],context);
   return body=>vm.runInContext(`
@@ -350,7 +351,7 @@ test("Reserva de segurança custa uma vez e reduz o risco do turno contratado",(
   assert.equal(S.cash,cash-180);
   authorizeOvertime();
   assert.equal(S.overtimeRisk,4);
-  Math.random=()=>.05;
+  nextRoll=()=>.05;
   startNextDay();
   assert.equal(S.injuredServentes,0);
   assert.equal(riskPercent(),12);
@@ -408,4 +409,72 @@ test("Campanha retém melhores resultados e ignora sandbox",()=>setup()(`
   S.practice=true;S.cash=9000;rememberResult(3);
   const best=readLocal(RECORDS)[project.city];
   assert.equal(best.stars,3);assert.equal(best.cash,2300);
+`));
+
+test("Cada cidade conserva seu trio e o próximo sorteio sobrevive à retomada",()=>setup()(`
+  const store={};
+  globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
+  const ids=()=>Object.values(CHARACTERS).map(c=>c.id).join("/");
+  drawTeam();const first=ids();
+  configureProject(2);drawTeam();assert.notEqual(ids(),first);
+  configureProject(0);drawTeam();assert.equal(ids(),first);
+  const team=readLocal("prumo.roster."+project.city);
+  delete S.rng;delete S.shiftSeed;
+  writeLocal(LEGACY_RUN,{team,city:0,state:S,prompts:[],sceneTime:0});
+  const run=savedRun();
+  assert.equal(readLocal(LEGACY_RUN),null);
+  assert.equal(run.version,SAVE_VERSION);
+  S=run.state;const rolls=[nextRoll(),nextRoll(),nextRoll()];
+  S=savedRun().state;
+  assert.deepEqual([nextRoll(),nextRoll(),nextRoll()],rolls);
+  writeLocal(SAVE_KEY,{...run,version:999});
+  assert.equal(savedRun(),null);assert.ok(saveWarning);
+  assert.equal(readLocal(SAVE_KEY).version,999);
+`));
+
+test("Revisão afeta o turno normal sem sortear de novo nem consumir eventos",()=>setup()(`
+  S.shiftSeed=0;
+  while((Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296>=.06||
+        (Math.imul(S.shiftSeed^1,2654435761)>>>0)/4294967296<.01)S.shiftSeed++;
+  const start=JSON.stringify(S);
+  startNextDay();assert.equal(S.injuredServentes,1);
+  const rng=S.rng;
+  S=JSON.parse(start);safetyBriefing();startNextDay();
+  assert.equal(S.injuredServentes,0);assert.equal(S.rng,rng);
+`));
+
+test("Lote fecha os centavos, mantém a carta Caixa e exclui o prêmio de alvo e trio",()=>setup()(`
+  configureProject(5);S=freshState();basicPlan();
+  const before=planTotals(),estimate=projectedFinal().final;
+  S.volume=true;rebuildPlanContracts();
+  const after=planTotals();
+  assert.ok(after.total<before.total&&after.upfront>before.upfront);
+  assert.equal(after.upfront+after.onDelivery+after.boletos,after.total);
+  assert.equal(projectedFinal().final-estimate,before.total-after.total);
+  assert.equal(boardScenario(0).bonus,FLOORS*PAY.cash);
+  S.board=newBoard();S.board.cards.splice(0,3,0,1,2);
+  S.board.targets[0]=0;
+  [0,1,2].forEach(settleCell);
+  assert.ok(S.board.lines&&S.board.hits);
+  assert.equal(S.board.earned,PAY.cash);
+`));
+
+test("Checkpoint não regrava uma obra pausada sem mudanças",()=>setup(true)(`
+  let writes=0;
+  globalThis.localStorage={setItem:()=>writes++};
+  S.paused=true;dirty=true;
+  saveRun();saveRun();
+  assert.equal(writes,1);
+  S.board.open=false;
+  saveRun();saveRun();
+  assert.equal(writes,2);
+  S.board.cards[0]=0;S.paused=false;simulateStep(.01);saveRun();
+  assert.equal(writes,3);
+`));
+
+test("Decisão aberta bloqueia gestão até uma resposta",()=>setup()(`
+  S.decisionOpen=true;S.chars.jorge.active=true;
+  const initial=JSON.stringify(S);
+  goTab("equipe");dismissCharacter("jorge");hireCharacter("pedro");hireCrew("servente",-1);
+  assert.ok(!sheetOpen);assert.equal(JSON.stringify(S),initial);
 `));
