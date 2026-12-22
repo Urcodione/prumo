@@ -112,6 +112,7 @@ function fit(dt,pivotY,gestureDt){
   const cTop=Math.min(pivotY-20,330),cBot=2330;
   /* cobre sempre a largura; se não couber na altura, a rua fica rente ao dock e o topo passa por trás do HUD */
   let sc=Math.max(V.w/2160,Math.min(V.w/1950,band/(cBot-cTop)));
+  if(FLOORS>5)sc=Math.min(sc,band/(cBot-cTop+60));
   let cy=Math.max((cTop+cBot)/2,cBot-band/(2*sc)+15);const cx=1080;
   if((cBot-cTop)*sc>band)cy=cBot-(bot-(top+bot)/2)/sc;
   if(!CAM.ready){CAM.sc=sc;CAM.cy=cy;CAM.ready=true;}
@@ -589,7 +590,7 @@ function frame(now,realNow){
   ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(layer,0,0);
   /* luz quente do fim de tarde sobre o cenário */
   if(td.warm>0&&night<.5){ctx.fillStyle=`rgba(255,${td.morning?150:110},70,${.1*td.warm})`;ctx.fillRect(0,0,cv.width,cv.height);}
-  if(S.raining)rain(now);
+  if(S.snowing)drawSnow(ctx,now);else if(S.raining)rain(now);
   if(S.floors.every(f=>f.insp>=1))confetti(realNow);
   /* parados */
   const info=idleInfo();

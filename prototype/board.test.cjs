@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
 const code=html.split("<script>")[1].split("</script>")[0];
 function setup(){
   const noop=()=>{};
-  const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false}};
+  const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false,remove:noop}};
   const document={getElementById:()=>element,querySelectorAll:()=>[],addEventListener:noop};
   const context=vm.createContext({assert,document,window:{addEventListener:noop},performance,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop});
   vm.runInContext(code.split("\nbuildSprites();")[0],context);
@@ -23,7 +23,7 @@ test("Etapas sem carta ficam paradas e frentes simultâneas são independentes",
   assert.equal(playTactic(3,0),false);
   assert.equal(playTactic(0,0),true);
   assert.equal(playTactic(0,1),false);
-  assert.equal(boardMultiplier(0,"estrutura"),1.35);
+  assert.equal(boardMultiplier(0,"estrutura"),1.22);
   assert.ok(frontRate("estrutura").rate>0);
   S.floors[0].struct=1;
   assert.equal(availableCells().sort().join(), "1,3");
@@ -44,7 +44,7 @@ test("Seis combinações e três alvos pagam uma vez, inclusive ao fechar duas l
   for(let id=0;id<9;id++){settleCell(id);settleCell(id)}
   assert.equal(b.lines,6);
   assert.equal(b.hits,3);
-  assert.equal(b.earned,3*650+6*550+3*400);
+  assert.equal(b.earned,3*400+6*300+3*250);
   assert.equal(S.cash,42000+b.earned);
 `));
 test("Frete antecipa só a carga escolhida e preserva a cobrança",()=>setup()(`
@@ -147,4 +147,106 @@ test("Atraso de blocos afeta pedreiros e preserva a estrutura paralela",()=>setu
   assert.equal(frontRate("alvenaria").reason,"remanejada");
   S.day++;
   assert.ok(frontRate("alvenaria").rate>0);
+`));
+
+test("Sandbox começa desligado e só oferece resgate quando ativado",()=>setup()(`
+  const rescue={label:"Resgate"};
+  assert.equal(sandboxEnabled,false);
+  assert.equal(endOptions(rescue).some(x=>x===rescue),false);
+  sandboxEnabled=true;
+  assert.ok(endOptions(rescue).includes(rescue));
+  sandboxEnabled=false;
+  assert.equal(endOptions(rescue).length,2);
+`));
+test("Nova missão começa sem contratações ou compras",()=>setup()(`
+  S=freshState();
+  assert.equal(S.started,false);
+  assert.equal(S.cash,START_CASH);
+  assert.equal(S.contracts.length+S.deliveries.length,0);
+  assert.ok(Object.values(S.crew).every(n=>n===0));
+  assert.ok(Object.values(S.chars).every(c=>!c.active));
+`));
+
+test("Contratos dimensionam compras, trios e bônus para 3, 4 e 5 andares",()=>setup()(`
+  for(let level=0;level<3;level++){
+    configureProject(level);
+    S=freshState();
+    basicPlan();
+    for(const [key,m] of Object.entries(MATERIALS)){
+      const qty=S.stock[key]+scheduledQty(key);
+      assert.ok(qty>=m.perFloor*FLOORS && qty<m.perFloor*FLOORS+m.orderQty);
+      assert.ok(Object.values(P.agenda[key]).every(n=>n<=2));
+    }
+    S.board=newBoard();
+    const b=S.board;
+    const solution=Array.from({length:6},(_,i)=>b.cards.map((_,k)=>
+      (i%3+Math.floor(k/3)*(i<3?1:2)+k%3)%3)).find(a=>Object.keys(b.targets).every(k=>a[k]===b.targets[k]));
+    assert.ok(solution);
+    assert.equal(solution.length,(3+level)*3);
+    b.cards=solution;
+    for(const k of [0,1,2])assert.equal(remainingCards(k),0);
+    for(let i=solution.length-1;i>=0;i--){settleCell(i);settleCell(i)}
+    assert.equal(b.lines,[6,10,14][level]);
+    assert.equal(b.hits,FLOORS);
+    assert.equal(b.earned,[3750,5600,7450][level]);
+  }
+`));
+test("Dívida no fechamento impede vitória sem saldo",()=>setup()(`
+  let title;
+  openModal=t=>title=t;
+  S.cash=500;
+  S.boletos=[{amount:500}];
+  S.floors.forEach(f=>f.done=true);
+  winGame();
+  assert.equal(title,"O caixa zerou");
+  assert.equal(S.cash,0);
+`));
+
+test("Quadro anterior à retomada não reverte hora, descarga nem progresso",()=>setup()(`
+  S.board.cards[0]=0;
+  S.board.open=false;
+  S.floors[0].struct=.5;
+  S.hour=9;
+  spawnTruck("concreto",10,0,null,0,0);
+  S.trucks[0].state="baia";
+  const before=[S.hour,S.stock.concreto,S.floors[0].struct,S.trucks[0].unloadLeft];
+  lastTs=5000;
+  tick(3000);
+  assert.deepEqual([S.hour,S.stock.concreto,S.floors[0].struct,S.trucks[0].unloadLeft],before);
+  assert.equal(lastTs,5000);
+  tick(5050);
+  assert.ok(S.hour>9&&S.floors[0].struct>.5&&S.trucks[0].unloadLeft<10);
+`));
+
+test("Previsão e produção aplicam uma única penalidade climática",()=>setup()(`
+  const normal=["estrutura","alvenaria"].map(key=>stagePace(key,1));
+  for(const [city,structure,masonry] of [[3,.65,.65],[4,.75,.85],[5,1,1]]){
+    configureProject(city);
+    Object.assign(S,{snowing:freshState().snowing,raining:freshState().raining});
+    S.board=newBoard();S.board.cards[0]=1;
+    assert.equal(frontRate("estrutura").rate,normal[0]*structure);
+    assert.equal(stagePace("alvenaria",1),normal[1]*masonry);
+    assert.equal(forecast().paceStruct,stagePace("estrutura",2));
+  }
+`));
+test("Manaus preserva a cobertura e Sapporo não dispara chuva",()=>setup()(`
+  for(const city of [3,4]){
+    configureProject(city);S=freshState();S.started=true;
+    S.stock.blocos=300;S.rainCovered=true;
+    startNextDay();startNextDay();
+    assert.equal(S.stock.blocos,300);
+    assert.equal(S.raining,city===3);
+    assert.equal(S.snowing,city===4);
+    S.rainCovered=false;startNextDay();
+    assert.equal(S.stock.blocos,city===3?264:300);
+  }
+`));
+test("Torre de Dubai tem 36 etapas e cargas dentro do prazo",()=>setup()(`
+  configureProject(5);S=freshState();basicPlan();
+  assert.equal(S.floors.length,12);
+  assert.equal(newBoard().cards.length,36);
+  for(const [key,m] of Object.entries(MATERIALS)){
+    assert.ok(agendaTrucks(key)*m.orderQty+m.start>=m.perFloor*FLOORS);
+    assert.ok(agendaDates(key).every(day=>day<=deadline()));
+  }
 `));

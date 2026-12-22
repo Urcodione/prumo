@@ -668,6 +668,15 @@
   .gear-btn img.art-ico{width:24px;height:24px}
   .crew-ico img.art-ico{width:30px;height:30px}
   .char-card .portrait img,.char-img,.char-pick img,.eng-card img{object-fit:cover;object-position:center 20%}
+#projectList{max-height:42dvh;overflow-y:auto;touch-action:pan-y}
+.cityPin[data-project="3"] span{right:55px;top:10px}
+#sea.fit .cityPin{width:26px;height:26px}
+#sea.fit #earth .cityPin b{width:24px;height:24px;font-size:10px;border-width:1px;box-shadow:none}
+.cityPin[data-project="3"] b{background:#62e9bb}
+.cityPin[data-project="4"] b{background:#d4f3ff}
+.cityPin[data-project="5"] b{background:#ffc166}
+#boardPanel .map{max-height:34dvh;overflow-y:auto;touch-action:pan-y;padding:3px}
+.map>b:not(.storey){position:sticky;top:0;background:#142d48;z-index:1;padding:3px}
 </style>
 <style>
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
@@ -754,8 +763,44 @@ button:disabled{opacity:.54}
 #commitOrder{width:100%;min-height:47px;font-size:16px}
 #commitOrder:disabled{opacity:1;background:#243d56;color:#a5bfd5;box-shadow:none;border-color:#466079}
 #boardOpen{color:#fff;border:1px solid #6085a7;background:#122f4a;border-radius:10px;padding:6px 12px;margin-top:7px;font-size:12px;font-weight:800;min-height:34px;box-shadow:0 2px 4px #06162c44}
-#btnQuick{margin-bottom:9px}
-#btnTitleStart{background:#18324bed;color:#fff;box-shadow:none;border:1px solid #ffffff75;min-height:45px;font-size:16px}
+#sheetBg.settingsOpen{z-index:82}
+#quitProject[hidden],#log[hidden],#sandboxTools[hidden],.atlas[hidden],.atlas [hidden]{display:none!important}
+.navIcon{width:46px;height:46px;border-radius:15px;color:#fff;background:#163854;border:1px solid #ffffff38;font-size:25px;line-height:1;display:grid;place-items:center}
+.homeSettings{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:#09243ae0}
+.atlas{position:absolute;inset:0;z-index:62;display:flex;flex-direction:column;background:linear-gradient(#133555,#081e33);color:white}
+.atlasHead{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 13px;text-align:center}
+.atlas small,.mapFoot small{font-size:11px;font-weight:900;color:#ffcb69;letter-spacing:1.65px}
+.atlas h2{font-size:24px;line-height:1.14;margin:1px 0}
+#world{display:flex;flex-direction:column;min-height:0;flex:1}
+.chart{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse,#173f59,#071c31);border-block:1px solid #7bd1e84d}
+#sea{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+#sea::-webkit-scrollbar{display:none}
+#earth{position:relative;height:100%;aspect-ratio:2/1;width:auto;max-width:none;user-select:none}
+#earth>img{height:100%;width:100%;display:block;pointer-events:none}
+#sea.fit{display:grid;place-items:center}
+#sea.fit #earth{width:100%;height:auto}
+.cityPin{position:absolute;top:65.7%;left:35.45%;transform:translate(-50%,-50%);border:none;background:none;width:54px;height:54px;display:grid;place-items:center;overflow:visible}
+.cityPin b{display:grid;place-items:center;width:42px;height:42px;background:#ffb32f;color:#122537;border-radius:50%;border:3px solid #fff4cf;box-shadow:0 0 0 8px #ffb32f40,0 4px 10px #061c32;font-size:18px;font-weight:900}
+.cityPin span{position:absolute;top:61px;background:#092035;color:white;border:1px solid #ffd38b;border-radius:10px;padding:6px 11px;white-space:nowrap;font-size:14px;font-weight:900}
+#worldZoom{position:absolute;right:12px;bottom:12px}
+.mapFoot,.brief{padding:17px 18px calc(21px + env(safe-area-inset-bottom))}
+.cityCard{margin-top:10px;display:flex;align-items:center;gap:13px;border:1px solid #54768f;border-radius:18px;padding:9px;width:100%;background:linear-gradient(110deg,#234a65,#13314a);color:#c5dfed;text-align:left;font-size:14px;line-height:1.55}
+.cityCard img{width:23%;aspect-ratio:1;object-fit:cover;border-radius:11px}
+.cityCard strong{font-size:clamp(16px,4.6vw,21px);color:white}
+.cityCard b{margin-left:auto;padding-right:8px;font-size:32px;color:#ffca63}
+#contract{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.projectShot{position:relative;margin:0 14px;flex:1;min-height:180px;border-radius:21px;overflow:hidden;background:#142c43}
+.projectShot img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.projectShot span{position:absolute;top:12px;left:12px;background:#092039e8;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px}
+.brief h2{font-size:clamp(23px,6.6vw,30px);margin:5px 0}
+.brief p{font-size:15px;line-height:1.38;color:#d2e2ef;margin:10px 0 15px}
+.budget{display:flex;justify-content:space-between;border-block:1px solid #85a8bd55;padding:12px 0;font-size:13px;color:#b2cede}
+.budget b{display:block;font-size:17px;color:#fff;margin-top:3px}
+.goal b{color:#ffcb69}
+.sboxLabel{display:flex;align-items:center;gap:12px;padding:12px;background:#08223a;border:1px solid #467290;border-radius:14px;margin-bottom:14px;line-height:1.35}
+.sboxLabel input{width:25px;height:25px;flex:none;accent-color:#ffab32}
+.sboxLabel small{display:block;color:#bdd3e7;margin-top:4px}
+@media(max-height:720px){.brief{padding-top:9px}.brief p{font-size:13px;margin:6px 0 10px}.budget{padding:8px 0}.atlasHead{padding-block:8px}.brief .btn{min-height:46px}}
 @media(max-height:720px),(max-width:370px){
  #boardPanel{gap:8px;padding:11px}
  #boardPanel .square{min-height:47px;font-size:11px}
@@ -764,6 +809,31 @@ button:disabled{opacity:.54}
  #boardPanel p{margin:3px 0 6px;font-size:12px;min-height:30px}
  .order{padding:5px}.order small{font-size:10px}.boardAction{padding-top:7px}
  .boardStock{font-size:10px}#commitOrder{min-height:43px;font-size:14px}
+}
+
+.floor-chip[hidden]{display:none!important}
+.mapFoot{padding:10px 15px calc(12px + env(safe-area-inset-bottom))}
+.cityCard{padding:6px 12px 6px 7px;margin-top:6px;line-height:1.32;font-size:13px}
+.cityCard img{width:clamp(44px,6.5dvh,66px);border-radius:10px}
+.cityCard strong{font-size:17px}
+.cityPin[data-project="1"] b{background:#75e1dc;border-color:#cbfff0}
+.cityPin[data-project="2"] b{background:#ff8057;border-color:#ffd7ca}
+#sea.fit .cityPin span{display:none}
+#sea.fit .cityPin b{width:34px;height:34px;font-size:14px}
+#totals{font-size:13px;color:#b9e7e3;margin-top:9px}
+#boardBg{align-items:safe center}
+#boardPanel .square{min-height:clamp(40px,6.25dvh,60px);line-height:1.05;gap:2px}
+#boardPanel{min-width:0}
+#boardPanel .map{gap:4px}
+#boardPanel .square.ready,#boardPanel .square.focus{min-height:44px}
+@media(max-height:730px){
+  #boardPanel{gap:6px;padding:9px}
+  #boardPanel .square{min-height:34px;font-size:11px}
+  #boardPanel p{margin:4px 0 6px;font-size:12px;min-height:28px}
+  #boardPanel .rules{line-height:1.1}
+  .brief p{margin:5px 0 8px}
+  #totals{font-size:12px;margin-top:6px}
+  .projectShot{min-height:155px}
 }
 </style></head>
 <body>
@@ -774,6 +844,8 @@ button:disabled{opacity:.54}
   <button class="stock-tag" id="tag-concreto" data-stock-tag="concreto" aria-label="Estoque de concreto: abrir pedidos"><span class="dot" style="background:#9aa7b4"></span><span>15/50 m³</span></button>
   <button class="stock-tag" id="tag-blocos" data-stock-tag="blocos" aria-label="Estoque de blocos: abrir pedidos"><span class="dot" style="background:#d98a4b"></span><span>220/500</span></button>
   <button class="stock-tag" id="tag-ferro" data-stock-tag="ferro" aria-label="Estoque de ferro: abrir pedidos"><span class="dot" style="background:#b5563c"></span><span>30/80</span></button>
+  <div class="floor-chip" hidden id="floor-4"><span class="ring" style="--p:0"><i>5º</i></span><span>—</span></div>
+  <div class="floor-chip" hidden id="floor-3"><span class="ring" style="--p:0"><i>4º</i></span><span>—</span></div>
   <div class="floor-chip" id="floor-2"><span class="ring" style="--p:0"><i>3º</i></span><span>—</span></div>
   <div class="floor-chip" id="floor-1"><span class="ring" style="--p:0"><i>2º</i></span><span>—</span></div>
   <div class="floor-chip" id="floor-0"><span class="ring" style="--p:0"><i>1º</i></span><span>—</span></div>
@@ -783,7 +855,7 @@ button:disabled{opacity:.54}
       <div class="pill-hud cash-pill">
         <span class="coin">R$</span>
         <div class="cash-main">
-          <div class="value" id="hudCash">R$ 42.500</div>
+          <div class="value" id="hudCash">R$ 38.000</div>
           <div class="sub" id="hudBurn">planeje antes de começar</div>
         </div>
       </div>
@@ -800,7 +872,7 @@ button:disabled{opacity:.54}
           <div class="dbar"><i id="dayFill" style="width:0%"></i></div>
         </div>
       </div>
-      <button class="gear-btn" id="btnGear" title="Sandbox e validação" aria-label="Abrir gráficos e testes">
+      <button class="gear-btn" id="btnGear" title="Configurações" aria-label="Configurações">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg>
       </button>
     </div>
@@ -821,12 +893,46 @@ button:disabled{opacity:.54}
       <svg viewBox="0 0 46 58" aria-hidden="true"><path d="M23 2v12" stroke="#e8eef5" stroke-width="2.5"/><path d="M12 16h22l-4 10 -7 28-7-28z" fill="#ffc531" stroke="#8a5a12" stroke-width="2" stroke-linejoin="round"/><path d="M16 22h14" stroke="#f26b1d" stroke-width="3"/></svg>
       <h1>PRUMO</h1>
     </div>
-    <p class="title-tag">Toque a obra do jeito certo: monte a equipe, programe as entregas e erga o prédio sem deixar o caixa zerar.</p>
-    <div class="title-chips"><span>🏢 <b>3</b> andares</span><span>💰 <b>R$ 42,5 mil</b></span><span>📅 <b>8</b> dias</span></div>
-    <button class="btn big" id="btnQuick">Jogar agora</button>
-    <button class="btn big" id="btnTitleStart">Personalizar o plano</button>
-    <p class="title-hint">Jogar agora usa equipe e entregas do plano rápido.</p>
+    <button class="navIcon homeSettings" data-settings aria-label="Configurações">⚙︎</button>
+    <p class="title-tag">Escolha uma obra, monte a equipe e entregue no prazo.</p>
+    <button class="btn big" id="btnTitleStart">Entrar no jogo</button>
   </div>
+  <section class="atlas" id="atlas" hidden>
+    <header class="atlasHead">
+      <button class="navIcon" id="mapBack" aria-label="Voltar">←</button>
+      <div><small>PRUMO</small><h2 id="mapTitle">Mapa de obras</h2></div>
+      <button class="navIcon" data-settings aria-label="Configurações">⚙︎</button>
+    </header>
+    <div id="world">
+      <div class="chart">
+        <div id="sea"><div id="earth">
+          <img alt="Mapa mundial" src="arte/mundo.svg" draggable="false">
+          <button class="cityPin" data-project="0" aria-label="Passo Fundo"><b>01</b><span>Passo Fundo</span></button>
+          <button class="cityPin" data-project="1" style="top:28.5%;left:47.46%" aria-label="Lisboa"><b>02</b><span>Lisboa</span></button>
+          <button class="cityPin" data-project="2" style="top:27.38%;left:29.44%" aria-label="Nova York"><b>03</b><span>Nova York</span></button>
+          <button class="cityPin" data-project="3" style="top:51.7%;left:33.3%" aria-label="Manaus"><b>04</b><span>Manaus</span></button>
+          <button class="cityPin" data-project="4" style="top:26.1%;left:89.3%" aria-label="Sapporo"><b>05</b><span>Sapporo</span></button>
+          <button class="cityPin" data-project="5" style="top:36%;left:65.35%" aria-label="Dubai"><b>06</b><span>Dubai</span></button>
+        </div></div>
+        <button class="navIcon" id="worldZoom" aria-label="Mostrar mundo inteiro">−</button>
+      </div>
+      <footer class="mapFoot">
+        <small>6 CONTRATOS · DESLIZE A LISTA</small>
+        <div id="projectList"></div>
+      </footer>
+    </div>
+    <article id="contract" hidden>
+      <div class="projectShot"><img alt="Vista do residencial de três andares concluído no jogo" src="arte/passo-fundo.webp"><span>OBRA 01</span></div>
+      <div class="brief">
+        <small>PASSO FUNDO &nbsp; / &nbsp; RS &nbsp; · &nbsp; BRASIL</small>
+        <h2>Residencial Araucária</h2>
+        <p>Construa e entregue os três andares com todas as inspeções aprovadas, sem deixar o caixa zerar.</p>
+        <div class="budget"><div>Caixa inicial<b id="missionCash"></b></div><div>Prazo<b id="missionDays"></b></div><div>Dificuldade<b>Inicial</b></div></div>
+        <div id="totals"></div><p class="goal"><b>★ Bônus de <span id="missionBonus"></span></b><br>Conclua a estrutura do 1º andar até o fim do dia 2.</p>
+        <button class="btn big" id="planContract">Planejar obra</button>
+      </div>
+    </article>
+  </section>
   <div class="night-tag" id="nightTag">🌙 Fim de expediente — a obra dorme</div>
 
   <div class="dock">
@@ -892,7 +998,8 @@ button:disabled{opacity:.54}
           </select>
           <span class="hint" id="graphicsInfo" aria-live="polite"></span>
         </div>
-        <div class="sandbox-grid">
+        <label class="sboxLabel"><input id="sandboxFlag" type="checkbox"><span><b>Modo sandbox</b><small>Libera dinheiro de teste, eventos manuais e resgate quando o caixa zerar.</small></span></label>
+        <div class="sandbox-grid" id="sandboxTools" hidden>
           <button class="btn ghost" id="sbCash">+ R$ 10.000</button>
           <button class="btn ghost" id="sbDeliver">Forçar 3 entregas</button>
           <button class="btn ghost" id="sbPromo">Forçar promoção</button>
@@ -906,7 +1013,8 @@ button:disabled{opacity:.54}
           <button class="btn ghost" id="sbReset">Resetar obra</button>
           <button class="btn ghost" id="sbBankrupt">Testar caixa zerando</button>
         </div>
-        <h3 style="font-size:21px;margin:13px 0 4px">Log da obra</h3>
+        <button id="quitProject" class="btn ghost" style="margin:10px 0" hidden>Sair para o mapa</button>
+        <h3 id="historyHead" style="font-size:21px;margin:13px 0 4px">Log da obra</h3>
         <div class="log" id="log"></div>
       </section>
     </div>
@@ -918,7 +1026,7 @@ button:disabled{opacity:.54}
 <div class="plan-bg" id="planBg" role="dialog" aria-modal="true" aria-label="Planejamento da obra">
   <div class="plan-sheet">
     <header class="plan-head">
-      <div class="kicker" id="planKicker">Prédio de 3 andares · caixa de R$ 42.500 · prazo de 8 dias</div>
+      <div class="kicker" id="planKicker">Prédio de 3 andares · caixa de R$ 38.000 · prazo de 8 dias</div>
       <h2 id="planTitle">Quem toca a obra?</h2>
       <nav class="plan-steps" id="planSteps" aria-label="Passos do planejamento"></nav>
     </header>
@@ -1018,7 +1126,28 @@ const STAGES=[
 ];
 const MED_STRUCT=1800,MED_INSP=4200,OBJECTIVE_BONUS=2000,RAIN_COVER=700;
 const DAY_START=7,DAY_END=18,OVERTIME_END=20,DAY_SECONDS=60;
-const BASE_DEADLINE=8,FLOORS=3,CRANE_RENT=700,START_CASH=42500;
+const PROJECTS=[
+  {city:"Passo Fundo",region:"RS · Brasil",name:"Residencial Araucária",level:"Inicial",image:"arte/passo-fundo.webp",floors:3,days:8,cash:38000,needs:[30,40,300],tip:"Coordene as primeiras entregas e evite estoques lotados."},
+  {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:50700,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
+  {city:"Nova York",region:"Estados Unidos",name:"Hudson Lofts",level:"Difícil",image:"arte/hudson.webp",floors:5,days:10,cash:69800,needs:[34,46,340],tip:"O consumo de aço é alto. Distribua as carretas para não lotar a baia."},
+  {city:"Manaus",region:"AM · Brasil",name:"Jardins do Rio",level:"Chuva contínua",image:"arte/manaus.webp",floors:6,days:17,cash:104000,needs:[32,45,330],climate:"rain",tip:"Chuva diária reduz estrutura e alvenaria em 35%. Decida no primeiro dia se vale cobrir o estoque até a entrega."},
+  {city:"Sapporo",region:"Japão",name:"Casa das Neves",level:"Neve",image:"arte/sapporo.webp",floors:7,days:16,cash:112000,needs:[36,48,320],climate:"snow",tip:"Neve constante. Estrutura −25%, alvenaria −15%. Reforce os armadores e escalone as cargas de aço."},
+  {city:"Dubai",region:"Emirados Árabes Unidos",name:"Torre Miragem",level:"Extrema",image:"arte/dubai.webp",floors:12,days:24,cash:214000,needs:[38,52,360],tip:"36 etapas. Escalone as cargas para manter a baia livre e reserve caixa para renovar a equipe."}
+];
+let project=PROJECTS[0],FLOORS=project.floors,BASE_DEADLINE=project.days,START_CASH=project.cash;
+const CRANE_RENT=700;
+function configureProject(index){
+  project=PROJECTS[index];
+  FLOORS=project.floors;BASE_DEADLINE=project.days;START_CASH=project.cash;
+  ["concreto","ferro","blocos"].forEach((key,i)=>MATERIALS[key].perFloor=project.needs[i]);
+}
+function chooseProject(i){
+  if(project!==PROJECTS[i]){
+    configureProject(i);
+    resetGame();
+  }
+  showAtlas(true);
+}
 const WEEKDAYS=["seg","ter","qua","qui","sex","sáb","dom"];
 const weekday=day=>WEEKDAYS[(day-1)%7];
 
@@ -1039,7 +1168,7 @@ function freshState(){
     stats:{overtimeDays:0,loan:0,spentMaterials:0,orders:0,lateDays:0,idleCost:0,rescheduleFees:0,events:0},
     idleToday:0,idleReason:"",idleBalloonDay:0,warnedCash:false,finished:false,freePlay:false,
     injuredServentes:0,sentHome:{},pendingCrew:[],crewNotified:{},
-    forecastDay:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:false,rainCovered:false,
+    snowing:project.climate==="snow",forecastDay:project.climate==="snow"?0:project.climate==="rain"?1:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:project.climate==="rain",rainCovered:false,
     additive:{offered:false,accepted:false,done:false,dueDay:0,parcela2Day:0},
     renewalDoneFor:0,decisionOpen:false,bankruptInfo:null,
   };
@@ -1163,17 +1292,17 @@ function bankrupt(label,amount,before){
   openModal("O caixa zerou",
     "<p>Não deu pra pagar <b>"+label+"</b> ("+fmt(amount)+") com "+fmt(before)+" em caixa. "+
     "O jogo <b>parou agora</b>: relógio congelado"+(fila>0?", fila de "+fila+" entrega(s) congelada":"")+
-    " e nenhuma cobrança nova. No protótipo, o resgate é grátis e fica na nota.</p>"+html,
-    [{label:"Empréstimo de teste +R$ 20.000",fn:()=>{
+    " e nenhuma cobrança nova.</p>"+html,
+    endOptions({label:"Empréstimo de teste +R$ 20.000",fn:()=>{
         const info=S.bankruptInfo||{shortfall:0,resumePhase:"dia"};
         S.cash=Math.max(1,20000-info.shortfall);S.stats.loan+=20000;
         S.finished=false;S.phase=info.resumePhase;S.bankruptInfo=null;
         if(S.phase==="noite")S.nightT=Math.min(S.nightT,2.4);
         S.paused=false;syncPauseBtn();
         log("Empréstimo de resgate de "+fmt(20000)+" entrou"+(info.shortfall>0?" (quitou os "+fmt(info.shortfall)+" que faltavam)":"")+". Caixa: "+fmt(S.cash)+". A fila de entregas volta a andar.","money");
+        if(S.floors.every(f=>f.done)){winGame();return;}
         refreshAll();
-      }},
-     {label:"Voltar ao planejamento",cls:"ghost",fn:resetGame}]);
+      }}));
 }
 
 /* ---------------- Log, balões, modal ---------------- */
@@ -1281,6 +1410,8 @@ function stagePace(stageId,frontCount){
   if(cf<=0||sup<=0)return 0;
   let pace=(1/st.days)*cf*sup;
   if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1+CHARACTERS.pedro.extra/100;
+  if(S.snowing)pace*=stageId==="estrutura"?.75:.85;
+  if(project.climate==="rain")pace*=.65;
   return pace;
 }
 function forecast(){
@@ -1443,8 +1574,15 @@ function basicPlan(){
   S.crew={servente:4-CHARACTERS.pedro.power,pedreiro:3,armador:3};
   Object.keys(CHARACTERS).forEach(k=>{S.chars[k].active=(k==="luiz"||k==="pedro");});
   S.supplier={concreto:"express",ferro:"central",blocos:"vale"};
-  P.agenda={concreto:{1:2,2:2,3:2,4:2},ferro:{1:1,2:1,3:1,4:1,5:1},
-            blocos:{2:1,3:2,4:2,5:1,6:1}};
+  P.agenda={concreto:{},ferro:{},blocos:{}};
+  for(const [key,m] of Object.entries(MATERIALS)){
+    const count=Math.ceil((m.perFloor*FLOORS-m.start)/m.orderQty);
+    const days=Math.max(Math.ceil(count/2),FLOORS>5?Math.min(deadline()-3,18):key==="blocos"?FLOORS+2:FLOORS+1);
+    for(let n=0;n<count;n++){
+      const d=(key==="blocos"?2:1)+Math.floor(n*days/count);
+      P.agenda[key][d]=(P.agenda[key][d]||0)+1;
+    }
+  }
   P.order={};
   rebuildPlanContracts();
   P.step=2;
@@ -1503,7 +1641,7 @@ function projectedFinal(){
   const f=forecast(),tot=planTotals();
   const salaries=Object.keys(CHARACTERS).filter(k=>S.chars[k].active).reduce((s,k)=>s+CHARACTERS[k].salary,0);
   const finishDay=isFinite(f.totalDays)?Math.ceil(f.totalDays):8;
-  if(!f.structDoneDay||f.structDoneDay.length<FLOORS){f.structDoneDay=[2,4,6];f.inspDoneDay=[4,6,8];}
+  if(!f.structDoneDay||f.structDoneDay.length<FLOORS){f.structDoneDay=S.floors.map((_,i)=>2*i+2);f.inspDoneDay=S.floors.map((_,i)=>2*i+4);}
   const horizon=Math.max(finishDay,deadline())+1;
   const events={};
   const add=(day,v)=>{events[day]=(events[day]||0)+v;};
@@ -1514,7 +1652,7 @@ function projectedFinal(){
   (f.structDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_STRUCT));
   (f.inspDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_INSP));
   if(f.structDoneDay&&f.structDoneDay[0]!==undefined&&f.structDoneDay[0]<=2)add(2,OBJECTIVE_BONUS);
-  add(S.forecastDay,-RAIN_COVER); /* reserva pra cobrir a chuva prevista */
+  if(S.forecastDay)add(S.forecastDay,-coverPrice()); /* reserva pra cobrir a chuva prevista */
   const renewalDaily=Object.keys(CHARACTERS).filter(k=>S.chars[k].active)
     .reduce((s,k)=>s+renewal(k),0);
   let cash=START_CASH-tot.upfront-salaries;
@@ -1738,7 +1876,7 @@ function planStepHTML(step){
       '<span class="mneed">estoque+agenda '+Math.floor(have)+"/"+need+" "+mm.unit+"</span>"+
       '<span class="coverbar"><i class="'+(pct<70?"low":pct<100?"mid":"")+'" style="width:'+pct+'%"></i></span></button>';
   }).join("");
-  const cells=Array.from({length:10},(_,i)=>{
+  const cells=Array.from({length:Math.max(10,deadline())},(_,i)=>{
     const day=i+1,count=P.agenda[mat][day]||0;
     const ord=dayOrder(day);
     const others=ord.length>1||ord.some(k=>k!==mat)?ord.map(k=>'<span class="dother'+(k===mat?" me":"")+'" style="background:'+MATERIALS[k].color+'" title="'+MATERIALS[k].name+'"></span>').join(""):"";
@@ -1766,7 +1904,7 @@ function planStepValid(step){
 }
 function renderPlan(){
   $("planTitle").textContent=PLAN_TITLES[P.step];
-  $("planKicker").textContent="Decisão "+(P.step+1)+"/3 · 3 andares · prazo "+deadline()+"d";
+  $("planKicker").textContent="Decisão "+(P.step+1)+"/3 · "+FLOORS+" andares · prazo "+deadline()+"d";
   $("planSteps").innerHTML=PLAN_STEPS.map((label,i)=>
     '<button class="plan-step'+(i===P.step?" on":planStepValid(i)?" done":"")+'" data-plan-step="'+i+'">'+
     '<span class="n">'+(planStepValid(i)&&i!==P.step?"✓":i+1)+"</span>"+label+"</button>").join("");
@@ -1779,7 +1917,7 @@ function renderPlan(){
   $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Por dia <b>'+fmt(dailyBurn())+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
   $("planMini").classList.toggle("danger",available<=0);
   document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=CREW_LIMIT;});
-  $("planBack").style.display=P.step===0?"none":"";
+  $("planBack").textContent=P.step===0?"Missão":"Voltar";
   const next=$("planNext");
   next.disabled=false;
   if(P.step===0){
@@ -1855,7 +1993,7 @@ function renderPlan(){
   const basic=$("planBasic");if(basic)basic.onclick=basicPlan;
   const clear=$("planClear");if(clear)clear.onclick=clearPlan;
 }
-$("planBack").onclick=()=>{if(P.step>0){P.step--;renderPlan();}};
+$("planBack").onclick=()=>{if(P.step>0){P.step--;renderPlan();}else showAtlas(true);};
 $("planNext").onclick=()=>{
   if(P.step<PLAN_STEPS.length-1){P.step++;renderPlan();return;}
   startObra();
@@ -2218,7 +2356,7 @@ function frontRate(stageId){
   for(const k of mats)if(S.stock[k]<=1e-8)return{rate:0,reason:"sem-"+k,floor:idx};
   if(supportFactor()<=0)return{rate:0,reason:"sem-servente",floor:idx};
   let rate=stagePace(stageId)*boost;
-  if(S.raining)rate*=0.65;
+  if(S.raining&&!project.climate)rate*=0.65;
   return{rate,reason:supportFactor()<1?"pouco-servente":"",floor:idx};
 }
 function stageRatePerDay(){
@@ -2334,7 +2472,7 @@ function startNextDay(){
   processBoletos();
   if(S.finished)return; /* caixa zerou no boleto: jogo parado, resto congelado */
   /* chuva prevista */
-  if(S.rainTomorrow){
+  if(S.rainTomorrow||project.climate==="rain"){
     S.rainTomorrow=false;S.raining=true;
     if(S.rainCovered){
       log("Choveu como previsto, mas o estoque estava coberto. Ritmo da obra cai 35% hoje.","warn");
@@ -2344,7 +2482,7 @@ function startNextDay(){
       log("Choveu sem cobertura: "+lost+" blocos estragaram e o ritmo cai 35% hoje.","bad");
       toast("Chuva na obra",lost+" blocos perdidos por falta de cobertura. Ritmo −35% hoje.");
     }
-    S.rainCovered=false;
+    if(project.climate!=="rain")S.rainCovered=false;
   }
   /* aditivo concluído */
   if(S.additive.accepted&&!S.additive.done&&S.day>=S.additive.dueDay){
@@ -2424,16 +2562,18 @@ function offerPromo(){
      {label:"Recusar",cls:"light",fn:()=>{S.promoPending=false;log("Promoção recusada. O fornecedor seguiu viagem.");}}],3);
   if(!ok)S.promoPending=false;
 }
+const coverPrice=()=>project.climate==="rain"?2100:RAIN_COVER;
 function rainForecast(){
+  const cost=coverPrice();
   if(S.finished||!S.started)return;
   log("Previsão: chuva forte amanhã.","warn");
-  decisionBalloon("rain","⏸ Chuva prevista amanhã",
-    "A previsão marca <b>chuva forte amanhã</b>. O ritmo da estrutura e da alvenaria cai 35% mesmo com proteção. Sem cobertura você perde 12% dos blocos (mínimo de 30, limitado ao estoque). Proteger os blocos custa <b>"+fmt(RAIN_COVER)+"</b> agora."+
-    (canAfford(RAIN_COVER)?"":" <b>Sem caixa pra cobrir</b> ("+fmt(S.cash)+" em caixa)."),
-    [{label:canAfford(RAIN_COVER)?"Cobrir estoque "+fmt(RAIN_COVER):"Cobrir (sem caixa)",disabled:!canAfford(RAIN_COVER),fn:()=>{
-        if(!spendOptional(RAIN_COVER,"cobertura da chuva")){S.rainTomorrow=true;S.rainCovered=false;return;}
+  decisionBalloon("rain",project.climate==="rain"?"⏸ Chuva contínua":"⏸ Chuva prevista amanhã",
+    project.climate==="rain"?"Chove todos os dias. A cobertura vale até a entrega. Sem ela, a cada manhã você perde 12% dos blocos (mínimo de 30, limitado ao estoque). O ritmo continua 35% menor.": "A previsão marca <b>chuva forte amanhã</b>. O ritmo da estrutura e da alvenaria cai 35% mesmo com proteção. Sem cobertura você perde 12% dos blocos (mínimo de 30, limitado ao estoque). Proteger os blocos custa <b>"+fmt(cost)+"</b> agora."+
+    (canAfford(cost)?"":" <b>Sem caixa pra cobrir</b> ("+fmt(S.cash)+" em caixa)."),
+    [{label:canAfford(cost)?"Cobrir estoque "+fmt(cost):"Cobrir (sem caixa)",disabled:!canAfford(cost),fn:()=>{
+        if(!spendOptional(cost,"cobertura da chuva")){S.rainTomorrow=true;S.rainCovered=false;return;}
         S.rainTomorrow=true;S.rainCovered=true;
-        log("Estoque coberto por "+fmt(RAIN_COVER)+". Amanhã chove, mas nada estraga.","money");
+        log("Estoque coberto por "+fmt(cost)+". Amanhã chove, mas nada estraga.","money");
         refreshAll();
       }},
      {label:"Aceitar o risco",cls:"light",fn:()=>{
@@ -2480,7 +2620,7 @@ function scoreHTML(){
     ["Taxas de remarcação",fmt(S.stats.rescheduleFees)],
     ["Mini-objetivo",S.objective.done?"cumprido (+"+fmt(OBJECTIVE_BONUS)+")":"não cumprido"],
   ];
-  if(S.board)rows.push(["Tabuleiro · "+S.board.lines+"/6 combinações · "+S.board.hits+"/3 alvos",fmt(S.board.earned)+" recebidos"]);
+  if(S.board)rows.push(["Tabuleiro · "+S.board.lines+"/"+S.board.trios.length+" combinações · "+S.board.hits+"/"+FLOORS+" alvos",fmt(S.board.earned)+" recebidos"]);
   if(S.additive.done)rows.push(["Aditivo do cliente","área gourmet entregue (+"+fmt(3500)+" líquidos)"]);
   if(S.stats.loan>0)rows.push(["Empréstimo de resgate",fmt(S.stats.loan)+" (desconta da nota)"]);
   if(S.stats.lateDays>0)rows.push(["Dias de atraso (multa)",S.stats.lateDays+" dia(s)"]);
@@ -2489,7 +2629,6 @@ function scoreHTML(){
          stockValue,scoreValue};
 }
 function winGame(){
-  S.finished=true;S.phase="fim";
   /* cancela entregas futuras e devolve metade da entrada proporcional */
   let refund=0;
   S.contracts.forEach(c=>{
@@ -2500,18 +2639,20 @@ function winGame(){
   });
   if(refund>0){S.cash+=refund;log("Entregas futuras canceladas na entrega da obra: reembolso de "+fmt(refund)+".","money");}
   const boletosPendentes=S.boletos.reduce((sum,b)=>sum+b.amount,0);
-  if(boletosPendentes>0){S.cash=Math.max(0,S.cash-boletosPendentes);S.boletos=[];
+  if(boletosPendentes>0){
+    S.boletos=[];
+    if(!spendMandatory(boletosPendentes,"boletos finais da obra"))return;
     log("Boletos de material já entregue quitados no fechamento: −"+fmt(boletosPendentes)+". Caixa final: "+fmt(S.cash)+".","money");}
+  S.finished=true;S.phase="fim";
   const{html,scoreValue}=scoreHTML();
   let stars=1;
   if(S.day<=deadline())stars++;
-  if(scoreValue>=9000&&S.stats.loan===0&&(!S.board||S.board.lines>=4))stars++;
+  if(scoreValue>=starScore()&&S.stats.loan===0&&(!S.board||S.board.lines>=starLines()))stars++;
   const starHTML='<div class="stars">'+"★".repeat(stars)+'<span class="off">'+"★".repeat(3-stars)+"</span></div>";
-  log("Prédio entregue: 3 andares inspecionados e aprovados.","good");
+  log("Prédio entregue: "+FLOORS+" andares inspecionados e aprovados.","good");
   openModal("Obra entregue!",starHTML+
-    "<p>O prédio de 3 andares está pronto. Estrelas extras por entregar no prazo e por alcançar 9.000 pontos com 4 combinações ou mais, sem empréstimo. Pontuação: "+fmt(scoreValue)+".</p>"+html,
-    [{label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}},
-     {label:"Planejar de novo",cls:"ghost",fn:resetGame}]);
+    "<p>O prédio de "+FLOORS+" andares está pronto. Estrelas extras por entregar no prazo e por alcançar "+starScore().toLocaleString("pt-BR")+" pontos com "+starLines()+" combinações ou mais, sem empréstimo. Pontuação: "+fmt(scoreValue)+".</p>"+html,
+    endOptions({label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}}));
 }
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(){
@@ -2520,6 +2661,14 @@ function resetGame(){
   drawTeam(); $("speedLabel").textContent="x1"; $("btnSpeed").classList.remove("on");
   clearTimeout(toastTimer);$("toastPill").classList.remove("show");
   S=freshState();
+  for(let i=3;i<Math.max(...PROJECTS.map(p=>p.floors));i++){
+    let chip=$("floor-"+i);
+    if(!chip&&i<FLOORS){
+      chip=$("floor-0").cloneNode(true);chip.id="floor-"+i;
+      chip.querySelector("i").textContent=(i+1)+"º";$("floor-0").before(chip);
+    }
+    if(chip)chip.hidden=i>=FLOORS;
+  }
   P.step=0;P.agendaMat="concreto";P.agenda={concreto:{},ferro:{},blocos:{}};P.order={};
   P.reaction={who:"Contrato novo",quote:"Escolha um responsável pela engenharia. Mestre de obras é opcional. Contrate ao menos um servente e um armador.",img:null};
   Object.keys(G.orders).forEach(k=>{G.orders[k]={trucks:1,cadence:0};});
@@ -2529,13 +2678,14 @@ function resetGame(){
   closeSheet();
   buildCards();syncPauseBtn();updateOvertimeBtn();refreshAll();renderPlan();
   $("planBg").classList.add("show");
-  log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de 3 andares, prazo de "+BASE_DEADLINE+" dias. Nada pré-configurado: equipe, fornecedores e agenda são suas decisões.");
+  log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de "+FLOORS+" andares, prazo de "+BASE_DEADLINE+" dias. Nada pré-configurado: equipe, fornecedores e agenda são suas decisões.");
 }
 
 /* ---------------- Loop principal ---------------- */
 let lastTs=performance.now(),uiTick=0,sceneTime=0;
 function tick(ts){
-  const dtReal=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  // Um quadro já agendado pode ser anterior ao relógio redefinido na retomada.
+  const dtReal=Math.max(0,Math.min(0.05,(ts-lastTs)/1000));lastTs=Math.max(ts,lastTs);
   /* cena anda com o jogo: decisão aberta ou pausa congela guindaste/equipe */
   if(!S.started)sceneTime+=dtReal*0.35;
   else if(!S.paused&&!S.finished)sceneTime+=dtReal*S.speed;
@@ -2590,7 +2740,7 @@ function tick(ts){
     }
   }
   if(S.board&&!S.board.open&&!S.paused)boardCheck();
-  if(!S.board?.open&&!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
+  if((!$("atlas")||$("atlas").hidden)&&!S.board?.open&&!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
   uiTick+=dtReal;
   if(uiTick>0.18){uiTick=0;if(S.started&&!S.paused&&!S.finished)refreshHUD();}
   requestAnimationFrame(tick);
@@ -2767,7 +2917,8 @@ function skyColors(td){
   let top=SKY.day[0],bot=SKY.day[1];
   if(td.warm>0){const w=td.morning?SKY.dawn:SKY.dusk;top=mix(top,w[0],td.warm*.75);bot=mix(bot,w[1],td.warm*.9);}
   if(td.night>0){top=mix(top,SKY.night[0],td.night);bot=mix(bot,SKY.night[1],td.night);}
-  if(S.raining){top=mix(top,"#5d6f84",.7);bot=mix(bot,"#93a3b3",.7);}
+  if(S.snowing){top=mix(top,"#829ab6",.62);bot=mix(bot,"#edf6ff",.75);}
+  else if(S.raining){top=mix(top,"#5d6f84",.7);bot=mix(bot,"#93a3b3",.7);}
   return[top,bot];
 }
 
@@ -2788,7 +2939,7 @@ function drawSky(td,realNow){
   /* sol ou lua num arco */
   const arcT=S.phase==="noite"?clamp((S.nightT||0)/3.2,0,1):td.t;
   const sx=CW*(.12+arcT*.76),sy=hy*.95-Math.sin(arcT*Math.PI)*hy*.62;
-  if(!S.raining){
+  if(!S.raining&&!S.snowing){
     if(td.night>.5){
       ctx.fillStyle="rgba(240,240,225,.95)";ctx.beginPath();ctx.arc(sx,sy,9,0,Math.PI*2);ctx.fill();
       ctx.fillStyle=skyColors(td)[0];ctx.beginPath();ctx.arc(sx+4,sy-3,8,0,Math.PI*2);ctx.fill();
@@ -3728,6 +3879,15 @@ function placeTags(){
 }
 
 /* ---------- chuva e noite ---------- */
+function drawSnow(c,t){
+  c.save();c.fillStyle="rgba(240,249,255,.92)";
+  for(let i=0;i<180;i++){
+    const x=((i*.618+.012*Math.sin(t+i)+1)%1)*c.canvas.width;
+    const y=((i*.271+t*(.055+.009*(i%5)))%1)*c.canvas.height;
+    c.beginPath();c.arc(x,y,(.8+i%3*.4)*DPR,0,Math.PI*2);c.fill();
+  }
+  c.restore();
+}
 function drawRain(realNow){
   ctx.save();
   ctx.fillStyle="rgba(52,72,98,.18)";ctx.fillRect(0,0,CW,CH);
@@ -3822,7 +3982,7 @@ function drawScene(now,realNow){
   if(td.warm>0&&td.night<.5){ctx.fillStyle="rgba(255,"+(td.morning?150:110)+",70,"+(.14*td.warm)+")";ctx.fillRect(0,0,CW,CH);}
   if(td.night>0){ctx.fillStyle="rgba(8,16,44,"+(.5*td.night)+")";ctx.fillRect(0,0,CW,CH);redrawLitWindows(td);}
   drawNightLights(td);
-  if(S.raining)drawRain(realNow);
+  if(S.snowing)drawSnow(ctx,realNow);else if(S.raining)drawRain(realNow);
   if(S.floors.every(f=>f.insp>=1))drawConfetti(realNow);
   placeTags();
 }
@@ -3915,9 +4075,10 @@ function renderDock(){
   el.querySelectorAll("[data-dock-char]").forEach(b=>b.onclick=()=>{goTab("personagens");$("charbtn-"+b.dataset.dockChar)?.closest(".card")?.scrollIntoView({block:"nearest"});});
 }
 let sheetOpen=null;
-const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Gráficos e testes"};
+const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Configurações"};
 function goTab(name,sub){
   sheetOpen=name;
+  $("sheetBg").classList.toggle("settingsOpen",name==="sandbox");
   $("sheetTitle").textContent=SHEET_TITLES[name]||name;
   ["equipe","entregas","personagens","sandbox"].forEach(id=>{$("tab-"+id).hidden=id!==name;});
   if(name==="entregas")setEntregasSub(sub||"materiais");
@@ -3925,6 +4086,7 @@ function goTab(name,sub){
   document.querySelectorAll("[data-dock]").forEach(x=>
     x.classList.toggle("on",x.dataset.dock===(name==="entregas"&&sub==="agenda"?"contratos":name)));
   if(name==="sandbox"){
+    syncSettings();
     const logEl=$("log");
     Array.from(logEl.children).forEach((el,i)=>{el.style.display=i<3?"":"none";});
   }
@@ -4104,7 +4266,7 @@ function displayPercent(p){
 }
 function refreshHUD(){
   $("boardOpen").hidden=!S.board||S.finished||S.freePlay;
-  if(S.board)$("boardOpen").textContent="▦ Tabuleiro  ·  "+S.board.paid.filter(Boolean).length+"/9  ·  +"+fmt(S.board.earned);
+  if(S.board)$("boardOpen").textContent="▦ Tabuleiro  ·  "+S.board.paid.filter(Boolean).length+"/"+S.board.cards.length+"  ·  +"+fmt(S.board.earned);
   const cashEl=$("hudCash");
   cashEl.textContent=fmt(S.cash);
   cashEl.className="value"+(S.started&&S.cash<dailyBurn()*2?" low":"");
@@ -4122,12 +4284,12 @@ function refreshHUD(){
     $("hudClock").parentElement.classList.toggle("paused",!!S.paused&&S.phase!=="noite");
     $("hudDeadline").textContent=S.day>deadline()?"ATRASADO":weekday(Math.max(1,S.day));
   }
-  const weather=S.phase==="noite"?(S.rainTomorrow?"Chuva amanhã":"Noite"):S.raining?"Chuva −35%":S.rainTomorrow?(S.rainCovered?"☂ Protegido":"Chuva amanhã"):S.hour<8.5?"Amanhecer":S.hour>=17?"Entardecer":"Sol";
+  const weather=S.snowing?"Neve −25/15%":S.phase==="noite"?(S.rainTomorrow?"Chuva amanhã":"Noite"):S.raining?"Chuva −35%":S.rainTomorrow?(S.rainCovered?"☂ Protegido":"Chuva amanhã"):S.hour<8.5?"Amanhecer":S.hour>=17?"Entardecer":"Sol";
   $("weather").textContent=weather;
-  $("weather").classList.toggle("wet",S.raining||S.rainTomorrow);
+  $("weather").classList.toggle("wet",S.snowing||S.raining||S.rainTomorrow);
   $("hudDeadline").style.color=S.started&&S.day>deadline()?"var(--red)":"";
   $("dayFill").style.width=clamp(S.started?(S.day-1+(S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1)))/deadline()*100:0,0,100)+"%";
-  $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
+  $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.snowing?"❄️":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
   const t=!S.started?0.06:S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1);
   const dot=$("sunDot");
   dot.style.left=(6+t*88)+"%";
@@ -4157,6 +4319,7 @@ function refreshHUD(){
   });
   S.floors.forEach((f,i)=>{
     const chip=$("floor-"+i);if(!chip)return;
+    if(FLOORS>5)chip.hidden=i<S.currentFloor-1||i>Math.max(S.currentFloor+1,builtFloors()-1);
     let label,p;
     if(f.insp>=1){label="✓ entregue";p=100;}
     else if(f.mason>=1){label="insp. "+displayPercent(f.insp)+"%";p=f.insp*100;}
@@ -4408,7 +4571,7 @@ $("sbHireAll").onclick=()=>{
 $("sbPlan").onclick=()=>{
   if(S.started){
     openModal("Planejamento já executado",
-      "<p>A obra já começou: equipe, cotações e contratos estão valendo. Pra ajustar entregas, use o botão <b>Materiais</b>; pra replanejar do zero, resete a obra no Sandbox.</p>",
+      "<p>A obra já começou: equipe, cotações e contratos estão valendo. Pra ajustar entregas, use o botão <b>Materiais</b>; para replanejar, use as configurações do sandbox.</p>",
       [{label:"Entendi"}]);
     return;
   }
@@ -4422,25 +4585,38 @@ $("sbReset").onclick=()=>{
 document.addEventListener("visibilitychange",()=>{
   lastTs=performance.now();
   if(document.hidden&&S.started&&!S.finished){
-    S.paused=true;decisionWasPaused=true;modalWasPaused=true;syncPauseBtn();refreshHUD();
+    S.paused=true;decisionWasPaused=true;modalWasPaused=true;
+    if(S.board?.open)S.board.resume=false;
+    syncPauseBtn();refreshHUD();
   }
 });
 /* Tabuleiro do contrato. Cada casa só recebe uma carta, paga na conclusão. */
 const TACTICS=[
-  {name:"Ritmo",icon:"»",effect:"+35% de ritmo",factor:1.35,color:"#ffb54b"},
-  {name:"Caixa",icon:"$",effect:"+R$ 650 no fim",factor:1,color:"#62e6ae"},
-  {name:"Frete",icon:"⇥",effect:"+10% e 1 carga",factor:1.10,color:"#7bc9ff"}
+  {name:"Ritmo",icon:"»",effect:"+22% de ritmo",factor:1.22,color:"#ffb54b"},
+  {name:"Caixa",icon:"$",effect:"+R$ 400 no fim",factor:1,color:"#62e6ae"},
+  {name:"Frete",icon:"⇥",effect:"+5% e 1 carga",factor:1.05,color:"#7bc9ff"}
 ];
 const BOARD_KEYS=["struct","mason","insp"], BOARD_NAMES=["Estrutura","Alvenaria","Inspeção"];
-const BOARD_LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8]];
+// Cada trio vertical consecutivo conta uma vez, mesmo em prédios altos.
+function boardLines(){
+  const lines=[];
+  for(let k=0;k<3*FLOORS;k+=3){
+    lines.push([k,k+1,k+2]);
+    if(k>=6)for(let i=k;i<k+3;i++)lines.push([i-6,i-3,i]);
+  }
+  return lines;
+}
+const starScore=()=>3000+500*FLOORS;
+const starLines=()=>Math.ceil((4*FLOORS-6)*.65);
+const PAY={cash:400,target:250,line:300};
 function newBoard(){
-  // As três pistas pertencem a uma solução válida de linhas e colunas.
+  // As pistas pertencem a uma solução válida de linhas e colunas.
   const offset=Math.floor(Math.random()*3),dir=Math.random()<.5?1:2,targets={};
-  for(let row=0;row<3;row++){
+  for(let row=0;row<FLOORS;row++){
     const col=Math.floor(Math.random()*3);
     targets[row*3+col]=(offset+row*dir+col)%3;
   }
-  return {targets,cards:Array(9).fill(null),paid:Array(9).fill(false),lines:0,hits:0,earned:0,open:false};
+  return {targets,trios:boardLines(),cards:Array(3*FLOORS).fill(null),paid:Array(3*FLOORS).fill(false),lines:0,hits:0,earned:0,open:false};
 }
 function availableCells(){
   const b=S.board,f=fronts();
@@ -4456,8 +4632,8 @@ function settleCell(id){
   if(!b||b.paid[id]||b.cards[id]===null)return;
   b.paid[id]=true;
   const hit=b.targets[id]===b.cards[id];
-  const combos=BOARD_LINES.filter(line=>line.includes(id)&&line.every(k=>b.paid[k])&&new Set(line.map(k=>b.cards[k])).size===3).length;
-  const reward=(b.cards[id]===1?650:0)+(hit?400:0)+combos*550;
+  const combos=b.trios.filter(line=>line.includes(id)&&line.every(k=>b.paid[k])&&new Set(line.map(k=>b.cards[k])).size===3).length;
+  const reward=(b.cards[id]===1?PAY.cash:0)+(hit?PAY.target:0)+combos*PAY.line;
   b.lines+=combos;b.hits+=Number(hit);b.earned+=reward;S.cash+=reward;
   if(reward)log("Tabuleiro · "+(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3]+" +"+fmt(reward)+(combos?" · "+combos+" combinação(ões)":"")+(hit?" · alvo cumprido":""),"good");
 }
@@ -4466,7 +4642,7 @@ function freights(){
     .sort(SEQ_SORT).filter((d,i,all)=>all.findIndex(x=>x.mat===d.mat)===i);
 }
 function remainingCards(type){
-  return 3-S.board.cards.filter(x=>x===type).length;
+  return FLOORS-S.board.cards.filter(x=>x===type).length;
 }
 function playTactic(id,type,deliveryId){
   const b=S.board;
@@ -4485,7 +4661,9 @@ function showBoard(){
   if(!S.board||S.freePlay||S.finished||S.decisionOpen||$("modalBg").classList.contains("show"))return;
   const b=S.board;
   if(!b.open){b.resume=!S.paused;b.open=true;S.paused=true;syncPauseBtn();closeSheet();}
-  b.focus=availableCells()[0]??-1;b.pick=null;b.delivery=0;
+  b.focus=availableCells()[0]??-1;
+  const options=TACTICS.map((_,k)=>k).filter(k=>remainingCards(k)>0);
+  b.pick=b.focus>=0&&options.length===1?options[0]:null;b.delivery=0;
   $("boardBg").hidden=false;$("toastPill").classList.remove("show");
   drawBoard();
 }
@@ -4505,12 +4683,12 @@ function drawBoard(){
   const b=S.board,ready=availableCells(),id=b.focus,selected=b.pick;
   const done=b.paid.filter(Boolean).length;
   const clue=k=>b.targets[k]===undefined?"":'<em style="color:'+TACTICS[b.targets[k]].color+'">★ '+TACTICS[b.targets[k]].name+'</em>';
-  const squares=[2,1,0].map(floor=>{
+  const squares=S.floors.map((_,i)=>FLOORS-i-1).map(floor=>{
     const row=BOARD_NAMES.map((name,col)=>{
       const k=floor*3+col,type=b.cards[k],active=ready.includes(k),t=TACTICS[type];
       const progress=displayPercent(S.floors[floor][BOARD_KEYS[col]]);
       return '<button data-cell="'+k+'" aria-label="'+(floor+1)+'º '+name+'" class="square '+(k===id?'focus':active?'ready':t?'used':'locked')+'" '+(active?'':'disabled')+' style="--ink:'+(t?.color||'#fff')+'">'+
-        (t?'<strong>'+t.icon+' '+t.name+'</strong><small>'+(b.paid[k]?'✓ Concluída':progress+'%')+'</small>':
+        (t?'<strong>'+t.icon+' '+t.name+(b.targets[k]===type?' ★':'')+'</strong><small>'+(b.paid[k]?'✓ Concluída':progress+'%')+'</small>':
           '<strong>'+(active?(k===id?'Selecionada':'Disponível'):'• • •')+'</strong>'+clue(k))+'</button>';
     }).join("");
     return '<b class="storey">'+(floor+1)+'º</b>'+row;
@@ -4519,6 +4697,9 @@ function drawBoard(){
     const n=remainingCards(k);
     return '<button class="order" style="--ink:'+t.color+'" data-tactic="'+k+'" aria-pressed="'+(selected===k)+'" '+(!n?'disabled':'')+'><span><b>'+t.icon+'</b> ×'+n+'</span><strong>'+t.name+'</strong><small>'+t.effect+'</small></button>';
   }).join("");
+  const potential=id<0||selected===null?0:b.trios.filter(line=>line.includes(id)&&
+    line.every(k=>k===id||b.cards[k]!==null)&&new Set(line.map(k=>k===id?selected:b.cards[k])).size===3).length;
+  const extra=potential*PAY.line+(b.targets[id]===selected?PAY.target:0)+(selected===1?PAY.cash:0);
   const shipment=selected===2?freights():[];
   const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega'+(d.boletoDue?' + boleto '+fmt(d.boletoDue):'')+'</option>').join("");
   const stock=Object.keys(MATERIALS).map(k=>MATERIALS[k].name+' '+Math.floor(S.stock[k])+'/'+MATERIALS[k].cap).join("  ·  ");
@@ -4527,22 +4708,24 @@ function drawBoard(){
   const reach=masonry.floor===null?1:S.floors[masonry.floor].mason+S.stock.blocos/MATERIALS.blocos.perFloor;
   const detail=id<0?(reach<1&&masonry.rate>0?
     "Sem nova entrega, a alvenaria do "+(masonry.floor+1)+"º vai até "+displayPercent(reach)+"% com os blocos atuais.":
-    "3ª estrela exige 4 combinações, 9.000 pontos e nenhum empréstimo."):
+    "3ª estrela exige "+starLines()+" combinações, "+starScore().toLocaleString("pt-BR")+" pontos e nenhum empréstimo."):
     selected===null?'Cada carta vale para uma etapa. A escolha é definitiva.':
-    selected===2?(opts?'Antecipe uma carga ou mantenha a agenda.':'Sem carga futura. Você mantém o ganho de 10%.'):
-    selected===0?'Produção 35% mais rápida. O material também acaba antes.':'Receba R$ 650 ao concluir esta etapa.';
+    selected===2?(opts?'Antecipe uma carga ou mantenha a agenda.':'Sem carga futura. Você mantém o ganho de 5%.'):
+    selected===0?'Produção 22% mais rápida. O material também acaba antes.':'Receba R$ 400 ao concluir esta etapa.';
   $("boardPanel").innerHTML=`
     <header><div><small>PRUMO &nbsp; / &nbsp; DIA ${S.day} DE ${deadline()}</small><h2>Plano de obra</h2></div><div class="bank">${fmt(S.cash)}<small>+ ${fmt(b.earned)} em bônus</small></div></header>
     <div class="map"><span></span>${BOARD_NAMES.map(n=>'<b>'+n+'</b>').join("")}${squares}</div>
-    <div class="rules"><div><b>${b.lines}/6</b> 3 cartas diferentes por linha ou coluna <strong>R$ 550</strong></div><div><b>★ ${b.hits}/3</b> Use a carta indicada <strong>R$ 400</strong></div></div>
+    <div class="rules"><div><b>${b.lines}/${b.trios.length}</b> 3 diferentes em sequência na horizontal ou vertical <strong>${fmt(PAY.line)}</strong></div><div><b>★ ${b.hits}/${FLOORS}</b> Use a carta indicada <strong>${fmt(PAY.target)}</strong></div></div>
     <section class="boardAction">
-    <div class="boardTitle"><strong>${title}</strong><span>${done}/9 concluídas</span></div>
+    <div class="boardTitle"><strong>${title}</strong><span>${done}/${b.cards.length} concluídas</span></div>
     <p aria-live="polite">${detail}</p>
     ${id<0?'': '<div class="hand">'+cards+'</div>'}
     ${opts?'<select aria-label="Antecipar entrega" id="freightPick"><option value="0">Manter entregas programadas</option>'+opts+'</select>':''}
     <div class="boardStock">${stock}</div>
     </section>
-    <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar ao canteiro":selected===null?"Escolha uma carta":'Usar '+TACTICS[selected].name+(ready.length>1?' · próxima casa':' e liberar etapa')}</button>`;
+    <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar ao canteiro":selected===null?"Escolha uma carta":'Usar '+TACTICS[selected].name+(extra?' · até +'+fmt(extra):ready.length>1?' · próxima casa':' e liberar etapa')}</button>`;
+  const grid=$("boardPanel").querySelector(".map"),focus=grid.querySelector(".focus");
+  grid.scrollTop=focus?focus.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2+focus.offsetHeight/2:grid.scrollHeight;
   $("boardPanel").querySelectorAll("[data-cell]").forEach(el=>el.onclick=()=>{b.focus=+el.dataset.cell;b.pick=null;b.delivery=0;drawBoard()});
   $("boardPanel").querySelectorAll("[data-tactic]").forEach(el=>el.onclick=()=>{b.pick=+el.dataset.tactic;b.delivery=0;drawBoard()});
   if($("freightPick"))$("freightPick").onchange=e=>b.delivery=+e.target.value;
@@ -4552,7 +4735,77 @@ function drawBoard(){
   };
 }
 $("boardOpen").onclick=showBoard;
-$("btnQuick").onclick=()=>{openPlanning();basicPlan();startObra();};
+let sandboxEnabled=false;
+try{sandboxEnabled=localStorage.getItem("prumo.sandbox")==="1";}catch{}
+function syncSettings(){
+  $("sandboxFlag").checked=sandboxEnabled;
+  $("quitProject").hidden=!S.started;
+  $("sandboxTools").hidden=!sandboxEnabled||!S.started;
+  $("historyHead").hidden=$("log").hidden=!S.started;
+}
+$("sandboxFlag").onchange=e=>{
+  sandboxEnabled=e.target.checked;
+  try{localStorage.setItem("prumo.sandbox",sandboxEnabled?"1":"0");}catch{}
+  syncSettings();
+};
+document.querySelectorAll("[data-settings]").forEach(b=>b.onclick=()=>goTab("sandbox"));
+function frameMap(){
+  const sea=$("sea"),fit=sea.classList.contains("fit");
+  const earth=$("earth");
+  earth.style.width=fit?"100%":Math.max(880,sea.clientWidth,sea.clientHeight*2)+"px";
+  earth.style.height=fit?"auto":Math.max(440,sea.clientWidth/2,sea.clientHeight)+"px";
+  sea.scrollLeft=earth.offsetWidth*.3845-sea.clientWidth/2;
+  sea.scrollTop=earth.offsetHeight*.51-sea.clientHeight/2;
+  $("worldZoom").textContent=fit?"+":"−";
+  $("worldZoom").setAttribute("aria-label",fit?"Centrar nas obras":"Mostrar mundo inteiro");
+}
+function showAtlas(mission=false){
+  closeSheet();
+  $("planBg").classList.remove("show");
+  $("stage").classList.add("intro");
+  $("titleBg").hidden=true;$("atlas").hidden=false;
+  $("mapTitle").textContent=mission?"Missão":"Mapa de obras";
+  $("world").hidden=mission;$("contract").hidden=!mission;
+  if(mission){
+    const article=$("contract");
+    article.querySelector("img").src=project.image;
+    article.querySelector("img").alt=project.name+" concluído";
+    article.querySelector(".projectShot span").textContent="OBRA 0"+(PROJECTS.indexOf(project)+1);
+    article.querySelector("small").textContent=(project.city+" · "+project.region).toUpperCase();
+    article.querySelector("h2").textContent=project.name;
+    article.querySelector(".brief p").textContent="Entregue os "+FLOORS+" andares inspecionados com saldo positivo. "+project.tip;
+    article.querySelector(".budget div:last-child b").textContent=project.level;
+    const [c,f,b]=project.needs;
+    $("totals").textContent=c*FLOORS+" m³ de concreto · "+f*FLOORS+" de ferro · "+b*FLOORS+" blocos";
+    $("missionCash").textContent=fmt(START_CASH);
+    $("missionDays").textContent=BASE_DEADLINE+" dias";
+    $("missionBonus").textContent=fmt(OBJECTIVE_BONUS);
+    $("contract").scrollTop=0;
+  }else frameMap();
+}
+$("quitProject").onclick=()=>{
+  closeSheet();
+  openModal("Sair da obra?","<p>Você perde o progresso desta partida e volta ao mapa.</p>",
+    [{label:"Continuar obra"},{label:"Sair para o mapa",cls:"ghost",fn:returnToMap}]);
+};
+function returnToMap(){
+  resetGame();
+  showAtlas();
+}
+function endOptions(extra){
+  const options=[{label:"Replanejar obra",fn:resetGame},{label:"Mapa de obras",cls:"ghost",fn:returnToMap}];
+  return sandboxEnabled?[extra,...options]:options;
+}
+$("btnTitleStart").onclick=()=>showAtlas();
+$("projectList").innerHTML=PROJECTS.map((p,i)=>'<button class="cityCard" data-project="'+i+'"><img alt="" src="'+p.image+'"><span><strong>'+p.city+'</strong><br>'+p.level+' · '+p.floors+' andares · '+p.days+' dias</span><b>›</b></button>').join("");
+document.querySelectorAll("[data-project]").forEach(btn=>btn.onclick=()=>chooseProject(Number(btn.dataset.project)));
+$("planContract").onclick=()=>openPlanning();
+$("mapBack").onclick=()=>{
+  if(!$("contract").hidden){showAtlas();return;}
+  $("atlas").hidden=true;$("titleBg").hidden=false;
+};
+$("worldZoom").onclick=()=>{$("sea").classList.toggle("fit");frameMap();};
+window.addEventListener("resize",()=>{if(!$("atlas").hidden&&!$("world").hidden)frameMap();});
 
 /* ---------------- Início ---------------- */
 buildSprites();
@@ -4560,18 +4813,18 @@ resizeScene();
 buildCards();syncPauseBtn();updateOvertimeBtn();refreshAll();renderPlan();
 /* abertura sobre a cena viva; o planejamento vem depois do toque */
 function openPlanning(){
-  $("titleBg").hidden=true;$("stage").classList.remove("intro");
+  $("atlas").hidden=true;$("titleBg").hidden=true;$("stage").classList.remove("intro");
   $("planBg").classList.add("show");renderPlan();
   setTimeout(measureChrome,50);
 }
-$("btnTitleStart").onclick=openPlanning;
+
 document.querySelectorAll("[data-stock-tag]").forEach(b=>b.onclick=()=>{
   if(!S.started){toast("Planejamento primeiro","Os pedidos abrem quando a obra começar.");return;}
   goTab("entregas","materiais");
   const card=$("order-"+b.dataset.stockTag);if(card)card.scrollIntoView({block:"nearest",behavior:"smooth"});
 });
 if(window.ResizeObserver)new ResizeObserver(()=>measureChrome()).observe(document.querySelector(".dock"));
-log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de 3 andares, prazo de "+BASE_DEADLINE+" dias. Nada pré-configurado: equipe, fornecedores e agenda são suas decisões.");
+log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de "+FLOORS+" andares, prazo de "+BASE_DEADLINE+" dias. Nada pré-configurado: equipe, fornecedores e agenda são suas decisões.");
 requestAnimationFrame(tick);
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>

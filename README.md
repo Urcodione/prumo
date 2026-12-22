@@ -1,50 +1,83 @@
-# Prumo
+# PRUMO
 
-Jogo mobile de gerenciamento de obra: um prédio que sobe andar por andar, com caixa, equipes, materiais, guindastes, contratos de fornecimento e prazo para fechar. Cada fase é um prédio diferente, com recursos, caixa inicial e prazo próprios.
+**Seis cidades, uma grua e um prazo para entregar as chaves.** Em PRUMO, você administra uma obra em tempo real. Vale antecipar a carreta de aço se a baia está ocupada? Pagar a cobertura antes da próxima chuva ou usar o dinheiro para contratar mais pedreiros?
 
-> **Estado atual:** protótipo web jogável (cena 3D com WebGL e alternativa ilustrada) para validar o loop. O canal definitivo do jogo é **Godot**; o protótipo no navegador existe para testar regras, decisões e tela antes da produção.
+<p align="center">
+  <img src="docs/imagens/mapa.webp" width="23%" alt="Mapa de contratos nas seis cidades">
+  <img src="docs/imagens/manaus.webp" width="23%" alt="Caminhões e grua durante a chuva em Manaus">
+  <img src="docs/imagens/quadro.webp" width="23%" alt="Cartas de produção, caixa e frete no plano de obra">
+  <img src="docs/imagens/dubai.webp" width="23%" alt="Torre Miragem em construção no dia 19">
+</p>
 
-## Como rodar o protótipo
+Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-Sirva a pasta `prototype/` e abra no navegador (por exemplo `cd prototype && python3 -m http.server`, depois `http://localhost:8000`). A cena 3D abre por padrão. Se o WebGL não iniciar, o jogo tenta a cena ilustrada. Para escolher manualmente, use `?arte` para sprites ou `?2d` para a cena desenhada em código. O endereço com `?3d` continua disponível. Abrir o index.html do repositório por duplo clique pode bloquear os módulos e deixar apenas a versão 2D.
+## Primeira obra
 
-Arraste para deslocar a câmera e use a pinça ou a roda do mouse para o zoom. Em 3D, gire dois dedos ou arraste com o botão direito ou Shift pressionado para mudar o ângulo. Dois toques no canteiro restauram a vista inicial. A tela é pensada para celular, em retrato, tela fixa e sem rolagem. `?3d` no endereço abre a cena 3D e `?2d` a 2D desenhada em código.
+1. Toque em **Entrar no jogo** e escolha uma cidade no mapa ou na lista. Comece por Passo Fundo para aprender o ritmo das entregas.
+2. Abra **Planejar obra**. Escolha a equipe, compare fornecedores e distribua as cargas pela agenda. O **Plano rápido** monta uma proposta que você pode editar antes de gastar.
+3. Quando uma frente abrir, o relógio para. Escolha uma carta para cada casa disponível e confirme. Uma equipe pode começar o próximo piso enquanto outra fecha o anterior.
+4. Acompanhe estoque, contratações a caminho e previsão do tempo. O jogo quita os boletos pendentes antes de conferir o saldo final.
 
-## Tabuleiro da obra
+Arraste para mover a câmera e use a pinça ou a roda do mouse para aproximar. Em 3D, gire com dois dedos, botão direito ou Shift e arraste. Dois toques restauram a vista.
 
-**Jogar agora** monta o plano rápido e abre a primeira jogada. **Personalizar o plano** permite ajustar equipe e entregas antes de começar. A previsão inicial ainda usa o ritmo base, sem os bônus do tabuleiro.
+## Contratos
 
-Quando uma frente abre, o relógio para. Toque na casa disponível, escolha uma carta e confirme. Se duas frentes abrirem juntas, distribua as cartas antes de retomar. A escolha é definitiva e há três cartas de cada tipo para as nove etapas.
+Os materiais indicam o consumo total antes de descontar o estoque inicial. A última coluna traz as metas para três estrelas, além de entregar no prazo, sem empréstimo de resgate.
 
-- **Ritmo** acelera a produção em 35%.
-- **Caixa** paga R$ 650 ao concluir a etapa.
-- **Frete** acelera a produção em 10% e permite antecipar uma carga futura para hoje. Verifique o espaço no estoque e o pagamento na entrega.
+| Cidade e obra | Andares | Caixa inicial | Prazo | Concreto / ferro / blocos | Trios / pontos |
+|---|---:|---:|---:|---:|---:|
+| Passo Fundo · Residencial Araucária | 3 | R$ 38.000 | 8 dias | 90 / 120 / 900 | 4 / 4.500 |
+| Lisboa · Varandas do Tejo | 4 | R$ 50.700 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
+| Nova York · Hudson Lofts | 5 | R$ 69.800 | 10 dias | 170 / 230 / 1.700 | 10 / 5.500 |
+| Manaus · Jardins do Rio | 6 | R$ 104.000 | 17 dias | 192 / 270 / 1.980 | 12 / 6.000 |
+| Sapporo · Casa das Neves | 7 | R$ 112.000 | 16 dias | 252 / 336 / 2.240 | 15 / 6.500 |
+| Dubai · Torre Miragem | 12 | R$ 214.000 | 24 dias | 456 / 624 / 4.320 | 28 / 9.000 |
 
-Cada linha ou coluna concluída com três cartas diferentes rende R$ 550. Cada alvo ★ acertado rende R$ 400. Os alvos mudam a cada partida. Para obter as três estrelas, entregue no prazo com pelo menos quatro combinações, 9.000 pontos e sem empréstimo.
+Em **Manaus**, chove todos os dias. A cobertura de R$ 2.100 protege o estoque até o fim da obra. Sem ela, a cada manhã a partir do segundo dia você perde 12% dos blocos, com mínimo de 30 e limite do estoque. A chuva reduz em 35% a produção de estrutura e alvenaria, mesmo com cobertura.
 
-Execute `node --test prototype/crew.test.cjs prototype/board.test.cjs` para verificar a equipe e o tabuleiro.
+Em **Sapporo**, a neve reduz em 25% a velocidade da estrutura e em 15% a da alvenaria. Em **Dubai**, as 36 etapas exigem reservas para as renovações de equipe e atenção à ordem das descargas.
 
-## Planejamento e equipe
+## Como usar as cartas
 
-A cada nova obra, inclusive ao repetir a fase, o jogo sorteia três profissionais entre nove. Há duas opções de engenharia e uma de mestre de obras. A escolha fica estável durante o planejamento. O jogo evita repetir o trio da partida anterior quando o armazenamento local está disponível.
+O baralho tem uma carta de cada tipo por andar. Todos os pisos compartilham esse baralho. Uma escolha confirmada é definitiva.
 
-O **Plano rápido** ajusta o número de serventes ao bônus da equipe e monta uma agenda inicial. Confira as entradas, as diárias e as entregas antes de começar. A previsão de chuva aparece em dias variáveis. A cobertura protege os blocos, mas a chuva ainda reduz em 35% o ritmo da estrutura e da alvenaria.
+| Carta | Efeito |
+|---|---|
+| Ritmo | Acelera a etapa em 22%. O material acaba mais cedo. |
+| Caixa | Paga R$ 400 ao concluir a etapa. |
+| Frete | Acelera a etapa em 5% e permite antecipar uma carga futura para hoje. |
 
-## O que tem neste repositório
+Cada sequência horizontal ou vertical de três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ atendido rende R$ 250. Cada combinação paga uma vez.
 
-- `prototype/index.html` — protótipo jogável (abertura, planejamento pré-obra, obra em tempo real, eventos, vitória/derrota) e cena 2D de reserva.
-- `prototype/sceneArt.js` — seleção da cena, interface e alternativa com a arte ilustrada (sprites) de `prototype/arte/`.
-- `prototype/arte/` — arte otimizada para celular (WebP, ~2,5 MB), gerada de `assets/arte/` por `tools/otimizar-arte.py`.
-- `prototype/scene3d.js` — cena padrão em Three.js com veículos, equipe articulada, grua e depósito.
-- `prototype/vendor/` — three.js r170 e dois utilitários dele (licença MIT em `THREE-LICENSE.txt`).
-- `docs/design.md` — decisões de design e regras do jogo.
-- `docs/historico-e-playtests.md` — evolução v1 → v5, vereditos de playtest e pendências conhecidas.
-- `docs/simulacao-v2.md` — relatório da simulação de balanceamento da v2.
-- `assets/arte/` — arte original recebida (PNG, WebP, SVG e modelos GLB dos caminhões), com `integracao.txt` e a prancha de referência.
-- `docs/guia-de-arte.md` — guia usado para pedir a arte.
-- `assets/conceito/` — imagens e GIFs de conceito gerados na exploração visual.
-- `assets/playtests/` — capturas de playtest (v6 em `assets/playtests/v6/`, cena 3D em `assets/playtests/v7/`).
+## Como testar no celular
 
-## A ideia em uma frase
+Deixe **Configurações → Sandbox** desligado para avaliar a dificuldade normal. O sandbox libera ferramentas de teste, resgate após falência e jogo livre. A preferência fica salva no aparelho quando o armazenamento local está disponível.
 
-Não é jogo idle: a obra opera enquanto o jogador decide — contrata, cota, programa entregas, reage a eventos e faz o dinheiro dar certo até entregar o prédio.
+Experimente uma partida com o plano rápido e outra com a sua agenda. Ao relatar um problema, inclua a versão, o aparelho, a cidade, o dia, o andar e a última ação. Uma captura com o estoque e o relógio ajuda a reproduzir uma parada. Oculte notificações e dados pessoais.
+
+## Rodar no computador
+
+Na raiz do repositório, com Python 3 instalado, execute
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory prototype
+```
+
+Abra [o jogo local](http://127.0.0.1:8000/). Para comparar os renderizadores, use [3D](http://127.0.0.1:8000/?3d), [arte ilustrada](http://127.0.0.1:8000/?arte) ou [2D](http://127.0.0.1:8000/?2d).
+
+### Testes e balanceamento
+
+Com Node.js 20 ou superior, execute na raiz
+
+```sh
+node --test prototype/crew.test.cjs prototype/board.test.cjs
+node prototype/balance.cjs 24
+```
+
+O simulador compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
+
+## Projeto e créditos
+
+- [Regras e design](docs/design.md) · [Guia de arte](docs/guia-de-arte.md) · [Histórico dos testes](docs/historico-e-playtests.md)
+- [Simulação e interface](prototype/index.html) · [Cena 3D](prototype/scene3d.js) · [Cena ilustrada](prototype/sceneArt.js)
+- [Three.js r170 e utilitários](prototype/vendor/THREE-LICENSE.txt) sob licença MIT. Contornos do mapa de [Natural Earth](https://www.naturalearthdata.com/), em domínio público.
