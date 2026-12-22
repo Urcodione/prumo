@@ -524,3 +524,70 @@ test("Lote exige três cargas na agenda, preserva preferência e diferencia o cr
   assert.deepEqual(offers.map(q=>Math.round(q.upfront/q.total*100)),[60,50,40]);
   for(const q of offers)assert.equal(q.total,q.upfront+3*(q.perDelivery+q.perBoleto));
 `));
+
+test("Vitória sugere a próxima obra ou explica o que faltou para a terceira estrela",()=>setup()(`
+  const best={stars:2,cash:5000};
+  S.board.lines=starLines();
+  const win=victorySummary(3,starScore(),best,PROJECTS[1]);
+  assert.equal(win.buttons[0].label,"Próxima obra: Lisboa");
+  assert.ok(win.result.includes(fmt(best.cash)));
+  S.board.lines--;
+  const near=victorySummary(2,starScore()-100,best,PROJECTS[1]);
+  assert.equal(near.buttons[0].label,"Repetir para a 3ª estrela");
+  assert.ok(near.result.includes("100 pontos")&&near.result.includes("1 combinação"));
+  assert.equal(victorySummary(2,0,best,PROJECTS[1]).buttons[0].label,win.buttons[0].label);
+  assert.equal(victorySummary(3,starScore(),best,null).buttons[0].label,"Mapa de obras");
+`));
+
+test("Falência por aditivo detalha o caixa e congela a fila sem cobranças",()=>setup()(`
+  let report="";
+  openModal=(title,body)=>report=body;
+  closeSheet=()=>{};
+  decisionBalloon=(id,title,body,buttons)=>{buttons[0].fn();return true};
+  S.board.open=false;S.stats.idleCost=1300;
+  offerPromo();additiveOffer();
+  assert.ok(cashBreakdown(0).includes(fmt(1250)));
+  const queue=JSON.stringify(S.trucks);
+  S.cash=500;S.day++;processBoletos();
+  assert.ok(S.finished&&S.paused);assert.equal(S.cash,0);
+  assert.ok(report.includes("Aditivo")&&report.includes(fmt(4500))&&report.includes(fmt(2370)));
+  tick(lastTs+1000);assert.equal(JSON.stringify(S.trucks),queue);
+`));
+
+test("Parados hoje distingue custo incorrido e ritmo depois da dispensa",()=>setup()(`
+  S.board.open=false;S.idleToday=80;S.stock.concreto=0;
+  const before=idleInfo().rate;
+  hireCrew("armador",-1);
+  assert.equal(idleInfo().rate,before-CREW.armador.daily);
+  assert.ok(idleSummary().includes("4 armadores")&&idleSummary().includes(fmt(80)));
+  assert.ok(idleSummary().includes(fmt(idleInfo().rate)));
+  S.crew.pedreiro=0;S.pendingCrew=[{role:"pedreiro",qty:3,reserved:true,day:Infinity}];
+  assert.ok(!idleSummary().includes("pedreiro"));
+`));
+
+test("Prévia respeita o lote e não gera o tabuleiro antes de jogar",()=>setup()(`
+  const seed=S.rng;
+  assert.ok(boardPreview().includes(fmt(PAY.line)));
+  assert.ok(!boardPreview(true).includes(fmt(PAY.line)));
+  assert.equal(S.rng,seed);
+`));
+
+test("Só três atrasos interrompem e a troca emergencial exige caixa para cada carga",()=>setup()(`
+  let prompts=0;
+  decisionBalloon=(id,title,body,buttons)=>{prompts++;buttons[0].fn();return true};
+  S.board.open=false;
+  S.deliveries=Array.from({length:8},(_,i)=>({id:i+1,status:"atrasada",mat:"blocos",qty:100,dueDay:S.day,supplier:"vale"}));
+  for(const d of S.deliveries)supplierDelayEvent(d,supplierOf(d.mat,d.supplier));
+  assert.equal(prompts,3);
+  assert.ok(S.deliveries.every(d=>d.dueDay===S.day+1));
+  assert.equal(S.deliveries.filter(d=>d.groupDay).length,5);
+  S.cash=1;
+  const d=S.deliveries[4];
+  assert.equal(replaceLateLoad(d),false);assert.equal(d.status,"atrasada");
+  S.cash=20000;
+  assert.ok(replaceLateLoad(d));assert.equal(S.trucks.length,1);
+  assert.equal(S.deliveries.filter(x=>x.status==="cancelada").length,1);
+  assert.equal(replaceLateLoad(d),false);
+  rescheduleDelivery(6);assert.equal(S.deliveries[5].groupDay,undefined);
+  assert.equal(S.deliveries[5].dueDay,S.day+2);assert.equal(S.deliveries[6].dueDay,S.day+1);
+`));
