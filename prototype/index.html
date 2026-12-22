@@ -1099,13 +1099,13 @@ function dailyBurn(){
   });
   return wages+CRANE_RENT;
 }
-function remainingNeed(matKey){
+function remainingNeed(matKey,round=true){
   const m=MATERIALS[matKey];let need=0;
   S.floors.forEach(f=>{
     if(m.stage==="estrutura")need+=m.perFloor*(1-f.struct);
     else need+=m.perFloor*(1-f.mason);
   });
-  return Math.ceil(need);
+  return round?Math.ceil(need-1e-8):need;
 }
 function scheduledQty(matKey){
   const future=S.deliveries.filter(d=>d.mat===matKey&&(d.status==="agendada"||d.status==="atrasada"||d.status==="preview"))
@@ -1953,12 +1953,14 @@ function processDeliveries(){
 function supplierDelayEvent(d,sup){
   const m=MATERIALS[d.mat];
   const emergencyCost=Math.round(d.qty*unitPrice(d.mat)*1.18);
-  const st=activeStage();
-  const idleRate=idleInfo().rate;
+  const st=STAGES.find(s=>s.id===m.stage);
+  const floor=frontRate(st.id).floor;
+  const canRelease=floor!==null&&effectiveCrewCount(st.crew)>0;
   log("Atraso de fornecedor: "+sup.name+" não entregou "+m.name.toLowerCase()+" hoje (confiabilidade "+sup.rel+"%).","bad");
   decisionBalloon("delay","⏸ Fornecedor atrasou",
     "<b>"+sup.name+"</b> atrasou a entrega de <b>"+d.qty+" "+m.unit+" de "+m.name.toLowerCase()+"</b> programada pra hoje. "+
-    (st&&m.stage===st.id?"A etapa de "+st.name.toLowerCase()+" pode parar com a equipe custando "+fmt(idleRate)+"/dia parada.":"A etapa atual não usa esse material, mas o estoque de amanhã sente."),
+    (floor===null?"Nenhuma frente usa esse material agora.":
+      st.name+" do "+(floor+1)+"º andar · estoque de "+Math.floor(S.stock[d.mat])+" "+m.unit+". Dispensar a equipe interrompe essa etapa até amanhã, mesmo com estoque."),
     [
       {label:"Esperar amanhã",fn:()=>{
         d.dueDay=S.day+1;
@@ -1972,9 +1974,9 @@ function supplierDelayEvent(d,sup){
         orderEmergency(d.mat,d.qty);
         refreshAll();
       }},
-      {label:"Remanejar equipe hoje",cls:"light",fn:()=>{
+      {label:"Dispensar "+CREW[st.crew].name.toLowerCase()+" hoje",disabled:!canRelease,cls:"light",fn:()=>{
         d.dueDay=S.day+1;
-        if(st&&st.crew){
+        if(canRelease){
           S.sentHome[st.crew]=S.day;
           const saving=Math.round(S.crew[st.crew]*CREW[st.crew].daily*0.5);
           log("Decisão: "+CREW[st.crew].name.toLowerCase()+" dispensados por hoje (economia de "+fmt(saving)+" na diária) e a entrega vem amanhã. Se outro caminhão chegar hoje, a etapa continua parada.","warn");
@@ -2202,9 +2204,11 @@ function stageRatePerDay(){
   /* compat: ritmo da frente principal e motivo de gargalo mais urgente */
   const fr=fronts();
   const reasons=[frontRate("estrutura"),frontRate("alvenaria"),frontRate("inspecao")];
-  const blocked=reasons.find(r=>r.floor!==null&&r.rate<=0&&r.reason);
+  const index=reasons.findIndex(r=>r.floor!==null&&r.rate<=0&&r.reason);
+  const blocked=reasons[index];
   const main=fr.struct!==null?reasons[0]:fr.mason!==null?reasons[1]:reasons[2];
-  return{rate:main.rate,reason:blocked?blocked.reason:(main.reason||"")};
+  return{rate:main.rate,reason:blocked?blocked.reason:(main.reason||""),
+    stage:blocked?STAGES[index]:activeStage(),floor:(blocked||main).floor};
 }
 function consumeForProgress(stageId,dP){
   Object.keys(MATERIALS).forEach(k=>{
@@ -2517,7 +2521,6 @@ function tick(ts){
     if(S.phase==="dia"){
       S.hour=Math.min(S.overtime?OVERTIME_END:DAY_END,S.hour+(11/DAY_SECONDS)*dt);
       const dayFrac=dt/DAY_SECONDS;
-      S.idleReason=stageRatePerDay().reason;
       const beforeArrivals=S.pendingCrew.length;
       S.pendingCrew=S.pendingCrew.filter(p=>{
         if(p.day===S.day&&(p.hour||7)<=S.hour){
@@ -2551,6 +2554,9 @@ function tick(ts){
         timedEvents();
         updateTrucks(dt);
       }
+      const reasonNow=stageRatePerDay().reason;
+      if(reasonNow!==S.idleReason)uiTick=.18;
+      S.idleReason=reasonNow;
       const endHour=S.overtime?OVERTIME_END:DAY_END;
       if(!S.finished&&!S.decisionOpen&&S.hour>=endHour-1e-8){S.hour=endHour;endOfDay();}
     }else if(S.phase==="noite"){
@@ -4031,8 +4037,8 @@ function refreshCards(){
     const m=MATERIALS[k],bar=$("bar-"+k);if(!bar)return;
     bar.style.width=clamp(S.stock[k]/m.cap*100,0,100)+"%";
     $("stock-"+k).textContent="estoque "+Math.floor(S.stock[k])+"/"+m.cap+" "+m.unit;
-    const need=remainingNeed(k),scheduled=scheduledQty(k);
-    const falta=Math.max(0,need-Math.floor(S.stock[k])-scheduled);
+    const scheduled=scheduledQty(k);
+    const falta=Math.max(0,Math.ceil(remainingNeed(k,false)-S.stock[k]-scheduled-1e-8));
     $("need-"+k).textContent=falta>0?("faltam ~"+falta+" "+m.unit+" (estoque+agenda)"):
       (scheduled>0?Math.round(scheduled)+" "+m.unit+" a caminho":"obra abastecida");
     $("supplier-"+k).textContent=supplierChosen(k)
@@ -4068,6 +4074,9 @@ function refreshCards(){
       :fmt(c.salary)+" na 1ª semana · depois "+fmt(renewal(k))+"/dia"+
        (S.started&&!canAfford(c.salary)?' · <b style="color:var(--red)">sem caixa</b>':"");
   });
+}
+function displayPercent(p){
+  return p>=1?100:Math.min(99,Math.floor(p*100+1e-8));
 }
 function refreshHUD(){
   $("boardOpen").hidden=!S.board||S.finished||S.freePlay;
@@ -4107,9 +4116,9 @@ function refreshHUD(){
   const fr=fronts();
   if(S.started&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)){
     const parts=[];
-    if(fr.struct!==null)parts.push("Estr. "+(fr.struct+1)+"º "+Math.floor(S.floors[fr.struct].struct*100)+"%");
-    if(fr.mason!==null)parts.push("Alv. "+(fr.mason+1)+"º "+Math.floor(S.floors[fr.mason].mason*100)+"%");
-    if(fr.insp!==null)parts.push("Insp. "+(fr.insp+1)+"º "+Math.floor(S.floors[fr.insp].insp*100)+"%");
+    if(fr.struct!==null)parts.push("Estr. "+(fr.struct+1)+"º "+displayPercent(S.floors[fr.struct].struct)+"%");
+    if(fr.mason!==null)parts.push("Alv. "+(fr.mason+1)+"º "+displayPercent(S.floors[fr.mason].mason)+"%");
+    if(fr.insp!==null)parts.push("Insp. "+(fr.insp+1)+"º "+displayPercent(S.floors[fr.insp].insp)+"%");
     const mainP=fr.struct!==null?S.floors[fr.struct].struct:fr.mason!==null?S.floors[fr.mason].mason:S.floors[fr.insp].insp;
     $("stageFill").style.width=(mainP*100)+"%";
     $("stageText").textContent=parts.join(" · ");
@@ -4126,12 +4135,12 @@ function refreshHUD(){
     const chip=$("floor-"+i);if(!chip)return;
     let label,p;
     if(f.insp>=1){label="✓ entregue";p=100;}
-    else if(f.mason>=1){label="insp. "+Math.floor(f.insp*100)+"%";p=f.insp*100;}
-    else if(f.struct>=1){label="alven. "+Math.floor(f.mason*100)+"%";p=f.mason*100;}
-    else if(f.struct>0){label="estrut. "+Math.floor(f.struct*100)+"%";p=f.struct*100;}
+    else if(f.mason>=1){label="insp. "+displayPercent(f.insp)+"%";p=f.insp*100;}
+    else if(f.struct>=1){label="alven. "+displayPercent(f.mason)+"%";p=f.mason*100;}
+    else if(f.struct>0){label="estrut. "+displayPercent(f.struct)+"%";p=f.struct*100;}
     else{label="aguarda";p=0;}
     chip.querySelector(".ring").style.setProperty("--p",Math.round(p));
-    chip.querySelector("span:last-child").textContent=f.insp>=1?"✓":p>0||f.struct>=1?Math.floor(p)+"%":"—";
+    chip.querySelector("span:last-child").textContent=f.insp>=1?"✓":p>0||f.struct>=1?displayPercent(p/100)+"%":"—";
     chip.title=(i+1)+"º andar: "+label;
     chip.className="floor-chip"+(f.insp>=1?" done":f.mason>=1?" insp":f.struct>=1?" alv":f.struct>0?" estr":"");
   });
@@ -4145,9 +4154,10 @@ let lastAlertSig="",lastIdleShown="";
 function currentAlert(){
   if(!S.started||S.finished||S.decisionOpen||sheetOpen)return null;
   const idle=idleInfo();
-  const reason=S.phase==="dia"?S.idleReason:"";
+  const front=stageRatePerDay();
+  const reason=S.phase==="dia"?front.reason:"";
   /* 1) caixa apertado */
-  if(S.cash<dailyBurn()*2){
+  if(S.cash<dailyBurn()*2&&(!reason||reason==="pouco-servente")){
     return {kind:"bad",sig:"cash"+Math.floor(S.cash/500),
       html:"⚠️ <b>Caixa apertado:</b> "+fmt(S.cash)+" · queima "+fmt(dailyBurn())+"/dia"+
         (commitments()>0?" · compromissos "+fmt(commitments()):""),
@@ -4156,7 +4166,8 @@ function currentAlert(){
   if(S.cash>dailyBurn()*3)S.warnedCash=false;
   /* 2) frente parada por falta de material/equipe */
   if(reason&&S.phase==="dia"){
-    const st=activeStage();
+    const st=front.stage;
+    if(reason==="remanejada")return {kind:"warn",sig:"dispensa"+front.floor,html:"<b>"+st.name+" do "+(front.floor+1)+"º parada</b> · equipe dispensada até amanhã, mesmo com estoque.",action:null};
     if(st&&reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]){
       const k=reason.slice(4),m=MATERIALS[k];
       const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
@@ -4166,12 +4177,12 @@ function currentAlert(){
       if(inc.n>0){
         return {kind:"info",sig:"vem"+k+inc.onSite+"-"+inc.later,
           html:"🚚 <b>"+m.name+" a caminho:</b> "+(inc.onSite?inc.onSite+" caminhão(ões) na fila da obra":inc.later+" entrega(s) hoje")+
-            ". A "+st.name.toLowerCase()+" volta quando descarregar.",action:null};
+            ". "+st.name+" do "+(front.floor+1)+"º retoma assim que entrar material.",action:null};
       }
       if(lastIdleShown!==reason){lastIdleShown=reason;
         log("Gargalo: falta "+m.name.toLowerCase()+" — "+st.name.toLowerCase()+" parada, "+fmt(idle.rate)+"/dia em ociosidade.","bad");}
       return {kind:"warn",sig:"falta"+k+(next?next.dueDay:0),
-        html:"⚠️ <b>Falta "+m.name.toLowerCase()+"</b> — "+st.name.toLowerCase()+" parada, equipe custando "+fmt(idle.rate)+"/dia"+
+        html:"⚠️ <b>Falta "+m.name.toLowerCase()+"</b> — "+st.name.toLowerCase()+" do "+(front.floor+1)+"º parada, equipe custando "+fmt(idle.rate)+"/dia"+
           (next?". Próxima entrega dia "+next.dueDay:". Nada programado")+".",
         action:{label:"Materiais",fn:()=>goTab("entregas","materiais")}};
     }
@@ -4218,14 +4229,14 @@ function checkDecisions(){
        {label:"Seguir assim",cls:"light",fn:()=>log("Decisão: seguir com o caixa apertado.","warn")}],1);
     return;
   }
-  const reason=S.idleReason,st=activeStage();
+  const {reason,stage:st,floor}=stageRatePerDay();
   if(reason&&st){
     if(reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]&&incomingToday(reason.slice(4)).n===0&&once(reason+":"+S.day)){
       const k=reason.slice(4),m=MATERIALS[k],idle=idleInfo();
       const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
       const next=S.deliveries.filter(d=>d.mat===k&&["agendada","atrasada"].includes(d.status)).sort((a,b)=>a.dueDay-b.dueDay)[0];
       decisionBalloon("falta-"+k,"⏸ Acabou "+m.name.toLowerCase(),
-        "A "+st.name.toLowerCase()+" parou: não tem <b>"+m.name.toLowerCase()+"</b> no depósito e a equipe parada custa <b>"+fmt(idle.rate)+"/dia</b>. "+
+        "A "+st.name.toLowerCase()+" do "+(floor+1)+"º andar parou. Não tem <b>"+m.name.toLowerCase()+"</b> no depósito e a equipe parada custa <b>"+fmt(idle.rate)+"/dia</b>. "+
         (next?"A próxima entrega programada é no <b>dia "+next.dueDay+"</b>.":"<b>Nada programado</b> desse material."),
         [{label:canAfford(cost)?"Emergencial "+fmt(cost):"Emergencial (sem caixa)",disabled:!canAfford(cost),fn:()=>orderEmergency(k,m.orderQty)},
          {label:"Programar entregas",cls:"ghost",fn:()=>setTimeout(()=>goTab("entregas","materiais"),50)},
@@ -4462,7 +4473,7 @@ function drawBoard(){
   const squares=[2,1,0].map(floor=>{
     const row=BOARD_NAMES.map((name,col)=>{
       const k=floor*3+col,type=b.cards[k],active=ready.includes(k),t=TACTICS[type];
-      const progress=Math.floor(S.floors[floor][BOARD_KEYS[col]]*100);
+      const progress=displayPercent(S.floors[floor][BOARD_KEYS[col]]);
       return '<button data-cell="'+k+'" aria-label="'+(floor+1)+'º '+name+'" class="square '+(k===id?'focus':active?'ready':t?'used':'locked')+'" '+(active?'':'disabled')+' style="--ink:'+(t?.color||'#fff')+'">'+
         (t?'<strong>'+t.icon+' '+t.name+'</strong><small>'+(b.paid[k]?'✓ Concluída':progress+'%')+'</small>':
           '<strong>'+(active?(k===id?'Selecionada':'Disponível'):'• • •')+'</strong>'+clue(k))+'</button>';
@@ -4477,7 +4488,11 @@ function drawBoard(){
   const opts=shipment.map(d=>'<option value="'+d.id+'" '+(b.delivery===d.id?'selected':'')+'>'+MATERIALS[d.mat].name+' · D'+d.dueDay+' → hoje · '+fmt(d.costDue)+' na entrega'+(d.boletoDue?' + boleto '+fmt(d.boletoDue):'')+'</option>').join("");
   const stock=Object.keys(MATERIALS).map(k=>MATERIALS[k].name+' '+Math.floor(S.stock[k])+'/'+MATERIALS[k].cap).join("  ·  ");
   const title=id<0?"Mapa da obra":(Math.floor(id/3)+1)+"º andar · "+BOARD_NAMES[id%3];
-  const detail=id<0?'3ª estrela exige 4 combinações, 9.000 pontos e nenhum empréstimo.':
+  const masonry=frontRate("alvenaria");
+  const reach=masonry.floor===null?1:S.floors[masonry.floor].mason+S.stock.blocos/MATERIALS.blocos.perFloor;
+  const detail=id<0?(reach<1&&masonry.rate>0?
+    "Sem nova entrega, a alvenaria do "+(masonry.floor+1)+"º vai até "+displayPercent(reach)+"% com os blocos atuais.":
+    "3ª estrela exige 4 combinações, 9.000 pontos e nenhum empréstimo."):
     selected===null?'Cada carta vale para uma etapa. A escolha é definitiva.':
     selected===2?(opts?'Antecipe uma carga ou mantenha a agenda.':'Sem carga futura. Você mantém o ganho de 10%.'):
     selected===0?'Produção 35% mais rápida. O material também acaba antes.':'Receba R$ 650 ao concluir esta etapa.';
