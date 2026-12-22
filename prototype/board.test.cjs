@@ -112,3 +112,39 @@ test("Baia respeita capacidade, cobra uma vez e remarca somente o excesso",()=>s
   assert.equal(S.cash,42000-150-350);
   assert.equal(commitments(),100);
 `));
+
+test("3º andar usa 30 blocos de 62% até 72% e retoma com a primeira fração da descarga",()=>setup()(`
+  S.board.cards=[0,1,2,1,2,0,2,0,null];
+  S.board.open=false;
+  S.floors.forEach((f,i)=>Object.assign(f,{struct:1,mason:i===2?.62:1,insp:i===2?0:1,done:i<2}));
+  S.stock.blocos=30;
+  S.speed=4;
+  for(let i=0;i<200&&S.stock.blocos>0;i++)tick(lastTs+50);
+  assert.equal(S.stock.blocos,0);
+  assert.equal(displayPercent(S.floors[2].mason),72);
+  assert.equal(stageRatePerDay().reason,"sem-blocos");
+  const stopped=S.floors[2].mason;
+  tick(lastTs+50);
+  assert.equal(stopped,S.floors[2].mason);
+  spawnTruck("blocos",100,0,null,0,0);
+  S.trucks[0].state="baia";
+  tick(lastTs+50);
+  tick(lastTs+50);
+  assert.ok(S.trucks[0].unloadLeft>80);
+  assert.ok(S.floors[2].mason>stopped);
+  assert.equal(stageRatePerDay().reason,"");
+`));
+test("Atraso de blocos afeta pedreiros e preserva a estrutura paralela",()=>setup()(`
+  S.board.cards[1]=1; S.board.cards[3]=0; S.board.open=false;
+  S.floors[0].struct=1;
+  S.stock.blocos=0;
+  assert.equal(stageRatePerDay().stage.id,"alvenaria");
+  assert.equal(stageRatePerDay().floor,0);
+  S.stock.blocos=30;
+  decisionBalloon=(id,title,body,choices)=>choices[2].fn();
+  supplierDelayEvent({mat:"blocos",qty:100},{name:"Teste",rel:80});
+  assert.ok(frontRate("estrutura").rate>0);
+  assert.equal(frontRate("alvenaria").reason,"remanejada");
+  S.day++;
+  assert.ok(frontRate("alvenaria").rate>0);
+`));
