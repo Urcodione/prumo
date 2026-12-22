@@ -63,3 +63,58 @@ test("Limite inclui pedidos, cancelamento e dispensa têm custos distintos",()=>
   startNextDay();
   assert.equal(S.crew.pedreiro,CREW_LIMIT-1);
 `));
+
+test("Pedreiros a caminho não pausam a obra e chegam em dois horários",()=>setup()(`
+  S.crew.pedreiro=0;
+  const prompts=[];
+  decisionBalloon=id=>prompts.push(id);
+  S.hour=13.9;
+  hireCrew("pedreiro",2);
+  S.hour=14;
+  hireCrew("pedreiro",1);
+  checkDecisions();
+  assert.equal(prompts.length,0);
+  assert.match(currentAlert().html,/2 pedreiros chegam hoje às 15h/);
+  assert.equal(frontRate("alvenaria").rate,0);
+  S.hour=14.999;tick(lastTs+50);
+  assert.equal(S.crew.pedreiro,2);
+  assert.ok(S.floors[0].mason>0);
+  assert.equal(pendingCount("pedreiro"),1);
+  startNextDay();
+  assert.equal(S.crew.pedreiro,3);
+  assert.equal(pendingCount("pedreiro"),0);
+`));
+test("Reforço para amanhã evita avisos repetidos, mas cancelar o último reabre a decisão",()=>setup()(`
+  S.hour=15;
+  S.crew.pedreiro=0;
+  const prompts=[];
+  decisionBalloon=id=>prompts.push(id);
+  checkDecisions();
+  assert.equal(prompts.length,1);
+  hireCrew("pedreiro",2);
+  cancelReinforcement("pedreiro");
+  checkDecisions();
+  assert.match(currentAlert().html,/1 pedreiro chega amanhã às 7h/);
+  assert.equal(prompts.length,1);
+  cancelReinforcement("pedreiro");
+  checkDecisions();
+  assert.equal(prompts.length,2);
+  startNextDay();checkDecisions();
+  assert.equal(prompts.length,2);
+`));
+test("Reforço de uma função não encobre outra frente ou falta de serventes",()=>setup()(`
+  S.crew.armador=S.crew.pedreiro=0;
+  hireCrew("armador",1);
+  const prompts=[];
+  decisionBalloon=(id,title)=>prompts.push(title);
+  checkDecisions();
+  assert.match(prompts[0],/pedreiros/);
+  S.crew.pedreiro=2;
+  S.crew.servente=0;
+  checkDecisions();
+  assert.match(prompts[1],/serventes/);
+  hireCrew("servente",1);
+  assert.match(currentAlert().html,/chega hoje às 15h/);
+  checkDecisions();
+  assert.equal(prompts.length,2);
+`));

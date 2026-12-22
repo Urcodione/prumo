@@ -1038,7 +1038,7 @@ function freshState(){
     objective:{done:false,failed:false},
     stats:{overtimeDays:0,loan:0,spentMaterials:0,orders:0,lateDays:0,idleCost:0,rescheduleFees:0,events:0},
     idleToday:0,idleReason:"",idleBalloonDay:0,warnedCash:false,finished:false,freePlay:false,
-    injuredServentes:0,sentHome:{},pendingCrew:[],
+    injuredServentes:0,sentHome:{},pendingCrew:[],crewNotified:{},
     forecastDay:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:false,rainCovered:false,
     additive:{offered:false,accepted:false,done:false,dueDay:0,parcela2Day:0},
     renewalDoneFor:0,decisionOpen:false,bankruptInfo:null,
@@ -2088,6 +2088,26 @@ function updateTrucks(dt){
 function pendingCount(key){
   return S.pendingCrew.reduce((sum,p)=>sum+(p.role===key?p.qty:0),0);
 }
+// Agrupa pedidos da mesma função e horário, preservando a ordem de cancelamento.
+function crewArrivals(role){
+  const slots=[];
+  for(const p of S.pendingCrew){
+    if(p.role!==role||p.qty<=0)continue;
+    const hour=p.hour??DAY_START;
+    const slot=slots.find(s=>s.day===p.day&&s.hour===hour);
+    if(slot)slot.qty+=p.qty;
+    else slots.push({day:p.day,hour,qty:p.qty});
+  }
+  return slots.sort((a,b)=>a.day-b.day||a.hour-b.hour);
+}
+function arrivalTime(slot){
+  const day=slot.day===S.day?"hoje":slot.day===S.day+1?"amanhã":"dia "+slot.day;
+  return day+" às "+slot.hour+"h";
+}
+function missingRole(reason,stage){
+  return reason==="sem-equipe"?stage.crew:
+    reason==="sem-servente"||reason==="pouco-servente"?"servente":null;
+}
 function crewRoom(key){
   return Math.max(0,CREW_LIMIT-S.crew[key]-pendingCount(key));
 }
@@ -2117,6 +2137,7 @@ function hireCrew(key,delta,immediate){
       S.pendingCrew.push({role:key,qty:delta,day:sameDay?S.day:S.day+1,hour:sameDay?15:7});
       log("Contratação fechada: +"+delta+" "+CREW[key].name.toLowerCase()+(sameDay?" chegam hoje às 15h":" chegam amanhã de manhã")+". Mobilização de "+fmt(mob)+" paga agora.","money");
     }
+    delete S.crewNotified[key];
   }else{
     const n=Math.min(-delta,S.crew[key]);
     if(n<=0)return;
@@ -2204,7 +2225,10 @@ function stageRatePerDay(){
   /* compat: ritmo da frente principal e motivo de gargalo mais urgente */
   const fr=fronts();
   const reasons=[frontRate("estrutura"),frontRate("alvenaria"),frontRate("inspecao")];
-  const index=reasons.findIndex(r=>r.floor!==null&&r.rate<=0&&r.reason);
+  // Um reforço já contratado não deve ocultar um problema em outra frente.
+  const stopped=r=>r.floor!==null&&r.rate<=0&&r.reason;
+  let index=reasons.findIndex((r,i)=>stopped(r)&&!pendingCount(missingRole(r.reason,STAGES[i])));
+  if(index<0)index=reasons.findIndex(stopped);
   const blocked=reasons[index];
   const main=fr.struct!==null?reasons[0]:fr.mason!==null?reasons[1]:reasons[2];
   return{rate:main.rate,reason:blocked?blocked.reason:(main.reason||""),
@@ -4003,7 +4027,7 @@ function refreshCards(){
     const card=el.closest(".personnel"),pending=pendingCount(k),n=S.crew[k];
     const hire=card.querySelector("[data-hire]"),fire=card.querySelector("[data-fire]");
     const cancel=card.querySelector("[data-cancel-crew]");
-    const next=S.pendingCrew.slice().reverse().find(p=>p.role===k);
+    const arrivals=crewArrivals(k);
     const locked=S.finished||S.decisionOpen;
     const room=crewRoom(k);
     el.textContent=n+" na obra"+(pending?" · +"+pending+" a caminho":"");
@@ -4012,7 +4036,7 @@ function refreshCards(){
     $("arrival-"+k).textContent=!room?"Limite de "+CREW_LIMIT:!canAfford(MOBILIZATION)?"Sem caixa":fmt(MOBILIZATION)+(S.phase==="dia"&&S.hour<14?" · hoje 15h":" · amanhã 7h");
     cancel.hidden=!pending;
     cancel.disabled=locked;
-    if(next)cancel.textContent="Cancelar 1 reforço · sem reembolso";
+    if(pending)cancel.textContent="Cancelar 1 reforço · sem reembolso";
     let pace;
     if(k==="servente"){
       const need=supportNeeded();
@@ -4026,7 +4050,7 @@ function refreshCards(){
     const info=[fmt(CREW[k].daily)+"/pessoa por dia"];
     if(S.sentHome[k]===S.day)info.push("remanejados hoje");
     else if(idle.idle[k])info.push(idle.idle[k]+" parado(s)");
-    if(next)info.push("chegada "+(next.day===S.day?"hoje":"amanhã")+" às "+next.hour+"h");
+    for(const slot of arrivals)info.push("+"+slot.qty+" "+arrivalTime(slot));
     if(n&&!canAfford(CREW[k].daily/2))info.push("sem caixa para rescisão");
     $("crewstatus-"+k).textContent=info.join(" · ");
   });
@@ -4167,6 +4191,14 @@ function currentAlert(){
   /* 2) frente parada por falta de material/equipe */
   if(reason&&S.phase==="dia"){
     const st=front.stage;
+    const role=missingRole(reason,st);
+    const next=role&&crewArrivals(role)[0];
+    if(next){
+      const name=next.qty===1?CREW[role].singular:CREW[role].name.toLowerCase();
+      return {kind:"info",sig:"chegada-"+role,
+        html:"<b>"+st.name+" · "+(front.floor+1)+"º</b> · "+next.qty+" "+name+
+          (next.qty===1?" chega ":" chegam ")+arrivalTime(next)+".",action:null};
+    }
     if(reason==="remanejada")return {kind:"warn",sig:"dispensa"+front.floor,html:"<b>"+st.name+" do "+(front.floor+1)+"º parada</b> · equipe dispensada até amanhã, mesmo com estoque.",action:null};
     if(st&&reason.startsWith("sem-")&&MATERIALS[reason.slice(4)]){
       const k=reason.slice(4),m=MATERIALS[k];
@@ -4243,9 +4275,13 @@ function checkDecisions(){
          {label:next?"Esperar o dia "+next.dueDay:"Esperar",cls:"light",fn:()=>log("Decisão: esperar a entrega de "+m.name.toLowerCase()+".","warn")}],2);
       return;
     }
-    if((reason==="sem-equipe"||reason==="sem-servente"||reason==="sem-engenheiro")&&once(reason+":"+S.day)){
+    const role=missingRole(reason,st);
+    const needsCrew=role&&reason!=="pouco-servente"&&!pendingCount(role)&&
+      !S.crewNotified[role]&&sheetOpen!=="equipe";
+    if(needsCrew||(reason==="sem-engenheiro"&&once(reason+":"+S.day))){
+      if(needsCrew)S.crewNotified[role]=true;
       const eng=reason==="sem-engenheiro";
-      decisionBalloon("gargalo-"+reason,eng?"⏸ Inspeção travada":"⏸ Frente sem gente",
+      decisionBalloon("gargalo-"+reason,eng?"⏸ Inspeção travada":"⏸ Faltam "+CREW[role].name.toLowerCase(),
         eng?"Sem engenheiro na obra, a inspeção não libera o andar e a medição não entra no caixa."
            :reason==="sem-equipe"?"Ninguém pra tocar a "+st.name.toLowerCase()+": a frente está parada."
            :"Sem servente, ninguém leva material pras frentes e tudo para.",
@@ -4255,8 +4291,7 @@ function checkDecisions(){
     }
   }
   /* hora extra: pergunta uma vez por dia no fim da tarde, se tem frente andando */
-  const fr=fronts();
-  if(!S.overtime&&S.hour>=16&&S.hour<17.5&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)&&once("hx:"+S.day)){
+  if(!S.overtime&&S.hour>=16&&S.hour<17.5&&STAGES.some(st=>frontRate(st.id).rate>0)&&once("hx:"+S.day)){
     overtimeDecision();
   }
 }
