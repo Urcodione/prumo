@@ -201,3 +201,52 @@ test("Dívida no fechamento impede vitória sem saldo",()=>setup()(`
   assert.equal(title,"O caixa zerou");
   assert.equal(S.cash,0);
 `));
+
+test("Quadro anterior à retomada não reverte hora, descarga nem progresso",()=>setup()(`
+  S.board.cards[0]=0;
+  S.board.open=false;
+  S.floors[0].struct=.5;
+  S.hour=9;
+  spawnTruck("concreto",10,0,null,0,0);
+  S.trucks[0].state="baia";
+  const before=[S.hour,S.stock.concreto,S.floors[0].struct,S.trucks[0].unloadLeft];
+  lastTs=5000;
+  tick(3000);
+  assert.deepEqual([S.hour,S.stock.concreto,S.floors[0].struct,S.trucks[0].unloadLeft],before);
+  assert.equal(lastTs,5000);
+  tick(5050);
+  assert.ok(S.hour>9&&S.floors[0].struct>.5&&S.trucks[0].unloadLeft<10);
+`));
+
+test("Previsão e produção aplicam uma única penalidade climática",()=>setup()(`
+  const normal=["estrutura","alvenaria"].map(key=>stagePace(key,1));
+  for(const [city,structure,masonry] of [[3,.65,.65],[4,.75,.85],[5,1,1]]){
+    configureProject(city);
+    Object.assign(S,{snowing:freshState().snowing,raining:freshState().raining});
+    S.board=newBoard();S.board.cards[0]=1;
+    assert.equal(frontRate("estrutura").rate,normal[0]*structure);
+    assert.equal(stagePace("alvenaria",1),normal[1]*masonry);
+    assert.equal(forecast().paceStruct,stagePace("estrutura",2));
+  }
+`));
+test("Manaus preserva a cobertura e Sapporo não dispara chuva",()=>setup()(`
+  for(const city of [3,4]){
+    configureProject(city);S=freshState();S.started=true;
+    S.stock.blocos=300;S.rainCovered=true;
+    startNextDay();startNextDay();
+    assert.equal(S.stock.blocos,300);
+    assert.equal(S.raining,city===3);
+    assert.equal(S.snowing,city===4);
+    S.rainCovered=false;startNextDay();
+    assert.equal(S.stock.blocos,city===3?264:300);
+  }
+`));
+test("Torre de Dubai tem 36 etapas e cargas dentro do prazo",()=>setup()(`
+  configureProject(5);S=freshState();basicPlan();
+  assert.equal(S.floors.length,12);
+  assert.equal(newBoard().cards.length,36);
+  for(const [key,m] of Object.entries(MATERIALS)){
+    assert.ok(agendaTrucks(key)*m.orderQty+m.start>=m.perFloor*FLOORS);
+    assert.ok(agendaDates(key).every(day=>day<=deadline()));
+  }
+`));

@@ -668,6 +668,15 @@
   .gear-btn img.art-ico{width:24px;height:24px}
   .crew-ico img.art-ico{width:30px;height:30px}
   .char-card .portrait img,.char-img,.char-pick img,.eng-card img{object-fit:cover;object-position:center 20%}
+#projectList{max-height:42dvh;overflow-y:auto;touch-action:pan-y}
+.cityPin[data-project="3"] span{right:55px;top:10px}
+#sea.fit .cityPin{width:26px;height:26px}
+#sea.fit #earth .cityPin b{width:24px;height:24px;font-size:10px;border-width:1px;box-shadow:none}
+.cityPin[data-project="3"] b{background:#62e9bb}
+.cityPin[data-project="4"] b{background:#d4f3ff}
+.cityPin[data-project="5"] b{background:#ffc166}
+#boardPanel .map{max-height:34dvh;overflow-y:auto;touch-action:pan-y;padding:3px}
+.map>b:not(.storey){position:sticky;top:0;background:#142d48;z-index:1;padding:3px}
 </style>
 <style>
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
@@ -901,11 +910,14 @@ button:disabled{opacity:.54}
           <button class="cityPin" data-project="0" aria-label="Passo Fundo"><b>01</b><span>Passo Fundo</span></button>
           <button class="cityPin" data-project="1" style="top:28.5%;left:47.46%" aria-label="Lisboa"><b>02</b><span>Lisboa</span></button>
           <button class="cityPin" data-project="2" style="top:27.38%;left:29.44%" aria-label="Nova York"><b>03</b><span>Nova York</span></button>
+          <button class="cityPin" data-project="3" style="top:51.7%;left:33.3%" aria-label="Manaus"><b>04</b><span>Manaus</span></button>
+          <button class="cityPin" data-project="4" style="top:26.1%;left:89.3%" aria-label="Sapporo"><b>05</b><span>Sapporo</span></button>
+          <button class="cityPin" data-project="5" style="top:36%;left:65.35%" aria-label="Dubai"><b>06</b><span>Dubai</span></button>
         </div></div>
         <button class="navIcon" id="worldZoom" aria-label="Mostrar mundo inteiro">−</button>
       </div>
       <footer class="mapFoot">
-        <small>ESCOLHA UM CONTRATO</small>
+        <small>6 CONTRATOS · DESLIZE A LISTA</small>
         <div id="projectList"></div>
       </footer>
     </div>
@@ -1117,7 +1129,10 @@ const DAY_START=7,DAY_END=18,OVERTIME_END=20,DAY_SECONDS=60;
 const PROJECTS=[
   {city:"Passo Fundo",region:"RS · Brasil",name:"Residencial Araucária",level:"Inicial",image:"arte/passo-fundo.webp",floors:3,days:8,cash:38000,needs:[30,40,300],tip:"Coordene as primeiras entregas e evite estoques lotados."},
   {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:50700,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
-  {city:"Nova York",region:"Estados Unidos",name:"Hudson Lofts",level:"Difícil",image:"arte/hudson.webp",floors:5,days:10,cash:69800,needs:[34,46,340],tip:"O consumo de aço é alto. Distribua as carretas para não lotar a baia."}
+  {city:"Nova York",region:"Estados Unidos",name:"Hudson Lofts",level:"Difícil",image:"arte/hudson.webp",floors:5,days:10,cash:69800,needs:[34,46,340],tip:"O consumo de aço é alto. Distribua as carretas para não lotar a baia."},
+  {city:"Manaus",region:"AM · Brasil",name:"Jardins do Rio",level:"Chuva contínua",image:"arte/manaus.webp",floors:6,days:17,cash:104000,needs:[32,45,330],climate:"rain",tip:"Chuva diária reduz estrutura e alvenaria em 35%. Decida no primeiro dia se vale cobrir o estoque até a entrega."},
+  {city:"Sapporo",region:"Japão",name:"Casa das Neves",level:"Neve",image:"arte/sapporo.webp",floors:7,days:16,cash:112000,needs:[36,48,320],climate:"snow",tip:"Neve constante. Estrutura −25%, alvenaria −15%. Reforce os armadores e escalone as cargas de aço."},
+  {city:"Dubai",region:"Emirados Árabes Unidos",name:"Torre Miragem",level:"Extrema",image:"arte/dubai.webp",floors:12,days:24,cash:214000,needs:[38,52,360],tip:"36 etapas. Escalone as cargas para manter a baia livre e reserve caixa para renovar a equipe."}
 ];
 let project=PROJECTS[0],FLOORS=project.floors,BASE_DEADLINE=project.days,START_CASH=project.cash;
 const CRANE_RENT=700;
@@ -1153,7 +1168,7 @@ function freshState(){
     stats:{overtimeDays:0,loan:0,spentMaterials:0,orders:0,lateDays:0,idleCost:0,rescheduleFees:0,events:0},
     idleToday:0,idleReason:"",idleBalloonDay:0,warnedCash:false,finished:false,freePlay:false,
     injuredServentes:0,sentHome:{},pendingCrew:[],crewNotified:{},
-    forecastDay:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:false,rainCovered:false,
+    snowing:project.climate==="snow",forecastDay:project.climate==="snow"?0:project.climate==="rain"?1:3+Math.floor(Math.random()*3),promoOffered:false,promoPending:false,rainOffered:false,rainTomorrow:false,raining:project.climate==="rain",rainCovered:false,
     additive:{offered:false,accepted:false,done:false,dueDay:0,parcela2Day:0},
     renewalDoneFor:0,decisionOpen:false,bankruptInfo:null,
   };
@@ -1395,6 +1410,8 @@ function stagePace(stageId,frontCount){
   if(cf<=0||sup<=0)return 0;
   let pace=(1/st.days)*cf*sup;
   if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1+CHARACTERS.pedro.extra/100;
+  if(S.snowing)pace*=stageId==="estrutura"?.75:.85;
+  if(project.climate==="rain")pace*=.65;
   return pace;
 }
 function forecast(){
@@ -1560,7 +1577,7 @@ function basicPlan(){
   P.agenda={concreto:{},ferro:{},blocos:{}};
   for(const [key,m] of Object.entries(MATERIALS)){
     const count=Math.ceil((m.perFloor*FLOORS-m.start)/m.orderQty);
-    const days=Math.max(Math.ceil(count/2),key==="blocos"?FLOORS+2:FLOORS+1);
+    const days=Math.max(Math.ceil(count/2),FLOORS>5?Math.min(deadline()-3,18):key==="blocos"?FLOORS+2:FLOORS+1);
     for(let n=0;n<count;n++){
       const d=(key==="blocos"?2:1)+Math.floor(n*days/count);
       P.agenda[key][d]=(P.agenda[key][d]||0)+1;
@@ -1635,7 +1652,7 @@ function projectedFinal(){
   (f.structDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_STRUCT));
   (f.inspDoneDay||[]).forEach(t=>add(Math.floor(t)+1,MED_INSP));
   if(f.structDoneDay&&f.structDoneDay[0]!==undefined&&f.structDoneDay[0]<=2)add(2,OBJECTIVE_BONUS);
-  add(S.forecastDay,-RAIN_COVER); /* reserva pra cobrir a chuva prevista */
+  if(S.forecastDay)add(S.forecastDay,-coverPrice()); /* reserva pra cobrir a chuva prevista */
   const renewalDaily=Object.keys(CHARACTERS).filter(k=>S.chars[k].active)
     .reduce((s,k)=>s+renewal(k),0);
   let cash=START_CASH-tot.upfront-salaries;
@@ -2339,7 +2356,7 @@ function frontRate(stageId){
   for(const k of mats)if(S.stock[k]<=1e-8)return{rate:0,reason:"sem-"+k,floor:idx};
   if(supportFactor()<=0)return{rate:0,reason:"sem-servente",floor:idx};
   let rate=stagePace(stageId)*boost;
-  if(S.raining)rate*=0.65;
+  if(S.raining&&!project.climate)rate*=0.65;
   return{rate,reason:supportFactor()<1?"pouco-servente":"",floor:idx};
 }
 function stageRatePerDay(){
@@ -2455,7 +2472,7 @@ function startNextDay(){
   processBoletos();
   if(S.finished)return; /* caixa zerou no boleto: jogo parado, resto congelado */
   /* chuva prevista */
-  if(S.rainTomorrow){
+  if(S.rainTomorrow||project.climate==="rain"){
     S.rainTomorrow=false;S.raining=true;
     if(S.rainCovered){
       log("Choveu como previsto, mas o estoque estava coberto. Ritmo da obra cai 35% hoje.","warn");
@@ -2465,7 +2482,7 @@ function startNextDay(){
       log("Choveu sem cobertura: "+lost+" blocos estragaram e o ritmo cai 35% hoje.","bad");
       toast("Chuva na obra",lost+" blocos perdidos por falta de cobertura. Ritmo −35% hoje.");
     }
-    S.rainCovered=false;
+    if(project.climate!=="rain")S.rainCovered=false;
   }
   /* aditivo concluído */
   if(S.additive.accepted&&!S.additive.done&&S.day>=S.additive.dueDay){
@@ -2545,16 +2562,18 @@ function offerPromo(){
      {label:"Recusar",cls:"light",fn:()=>{S.promoPending=false;log("Promoção recusada. O fornecedor seguiu viagem.");}}],3);
   if(!ok)S.promoPending=false;
 }
+const coverPrice=()=>project.climate==="rain"?2100:RAIN_COVER;
 function rainForecast(){
+  const cost=coverPrice();
   if(S.finished||!S.started)return;
   log("Previsão: chuva forte amanhã.","warn");
-  decisionBalloon("rain","⏸ Chuva prevista amanhã",
-    "A previsão marca <b>chuva forte amanhã</b>. O ritmo da estrutura e da alvenaria cai 35% mesmo com proteção. Sem cobertura você perde 12% dos blocos (mínimo de 30, limitado ao estoque). Proteger os blocos custa <b>"+fmt(RAIN_COVER)+"</b> agora."+
-    (canAfford(RAIN_COVER)?"":" <b>Sem caixa pra cobrir</b> ("+fmt(S.cash)+" em caixa)."),
-    [{label:canAfford(RAIN_COVER)?"Cobrir estoque "+fmt(RAIN_COVER):"Cobrir (sem caixa)",disabled:!canAfford(RAIN_COVER),fn:()=>{
-        if(!spendOptional(RAIN_COVER,"cobertura da chuva")){S.rainTomorrow=true;S.rainCovered=false;return;}
+  decisionBalloon("rain",project.climate==="rain"?"⏸ Chuva contínua":"⏸ Chuva prevista amanhã",
+    project.climate==="rain"?"Chove todos os dias. A cobertura vale até a entrega. Sem ela, a cada manhã você perde 12% dos blocos (mínimo de 30, limitado ao estoque). O ritmo continua 35% menor.": "A previsão marca <b>chuva forte amanhã</b>. O ritmo da estrutura e da alvenaria cai 35% mesmo com proteção. Sem cobertura você perde 12% dos blocos (mínimo de 30, limitado ao estoque). Proteger os blocos custa <b>"+fmt(cost)+"</b> agora."+
+    (canAfford(cost)?"":" <b>Sem caixa pra cobrir</b> ("+fmt(S.cash)+" em caixa)."),
+    [{label:canAfford(cost)?"Cobrir estoque "+fmt(cost):"Cobrir (sem caixa)",disabled:!canAfford(cost),fn:()=>{
+        if(!spendOptional(cost,"cobertura da chuva")){S.rainTomorrow=true;S.rainCovered=false;return;}
         S.rainTomorrow=true;S.rainCovered=true;
-        log("Estoque coberto por "+fmt(RAIN_COVER)+". Amanhã chove, mas nada estraga.","money");
+        log("Estoque coberto por "+fmt(cost)+". Amanhã chove, mas nada estraga.","money");
         refreshAll();
       }},
      {label:"Aceitar o risco",cls:"light",fn:()=>{
@@ -2642,7 +2661,14 @@ function resetGame(){
   drawTeam(); $("speedLabel").textContent="x1"; $("btnSpeed").classList.remove("on");
   clearTimeout(toastTimer);$("toastPill").classList.remove("show");
   S=freshState();
-  for(let i=3;i<5;i++)$("floor-"+i).hidden=i>=FLOORS;
+  for(let i=3;i<Math.max(...PROJECTS.map(p=>p.floors));i++){
+    let chip=$("floor-"+i);
+    if(!chip&&i<FLOORS){
+      chip=$("floor-0").cloneNode(true);chip.id="floor-"+i;
+      chip.querySelector("i").textContent=(i+1)+"º";$("floor-0").before(chip);
+    }
+    if(chip)chip.hidden=i>=FLOORS;
+  }
   P.step=0;P.agendaMat="concreto";P.agenda={concreto:{},ferro:{},blocos:{}};P.order={};
   P.reaction={who:"Contrato novo",quote:"Escolha um responsável pela engenharia. Mestre de obras é opcional. Contrate ao menos um servente e um armador.",img:null};
   Object.keys(G.orders).forEach(k=>{G.orders[k]={trucks:1,cadence:0};});
@@ -2658,7 +2684,8 @@ function resetGame(){
 /* ---------------- Loop principal ---------------- */
 let lastTs=performance.now(),uiTick=0,sceneTime=0;
 function tick(ts){
-  const dtReal=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  // Um quadro já agendado pode ser anterior ao relógio redefinido na retomada.
+  const dtReal=Math.max(0,Math.min(0.05,(ts-lastTs)/1000));lastTs=Math.max(ts,lastTs);
   /* cena anda com o jogo: decisão aberta ou pausa congela guindaste/equipe */
   if(!S.started)sceneTime+=dtReal*0.35;
   else if(!S.paused&&!S.finished)sceneTime+=dtReal*S.speed;
@@ -2890,7 +2917,8 @@ function skyColors(td){
   let top=SKY.day[0],bot=SKY.day[1];
   if(td.warm>0){const w=td.morning?SKY.dawn:SKY.dusk;top=mix(top,w[0],td.warm*.75);bot=mix(bot,w[1],td.warm*.9);}
   if(td.night>0){top=mix(top,SKY.night[0],td.night);bot=mix(bot,SKY.night[1],td.night);}
-  if(S.raining){top=mix(top,"#5d6f84",.7);bot=mix(bot,"#93a3b3",.7);}
+  if(S.snowing){top=mix(top,"#829ab6",.62);bot=mix(bot,"#edf6ff",.75);}
+  else if(S.raining){top=mix(top,"#5d6f84",.7);bot=mix(bot,"#93a3b3",.7);}
   return[top,bot];
 }
 
@@ -2911,7 +2939,7 @@ function drawSky(td,realNow){
   /* sol ou lua num arco */
   const arcT=S.phase==="noite"?clamp((S.nightT||0)/3.2,0,1):td.t;
   const sx=CW*(.12+arcT*.76),sy=hy*.95-Math.sin(arcT*Math.PI)*hy*.62;
-  if(!S.raining){
+  if(!S.raining&&!S.snowing){
     if(td.night>.5){
       ctx.fillStyle="rgba(240,240,225,.95)";ctx.beginPath();ctx.arc(sx,sy,9,0,Math.PI*2);ctx.fill();
       ctx.fillStyle=skyColors(td)[0];ctx.beginPath();ctx.arc(sx+4,sy-3,8,0,Math.PI*2);ctx.fill();
@@ -3851,6 +3879,15 @@ function placeTags(){
 }
 
 /* ---------- chuva e noite ---------- */
+function drawSnow(c,t){
+  c.save();c.fillStyle="rgba(240,249,255,.92)";
+  for(let i=0;i<180;i++){
+    const x=((i*.618+.012*Math.sin(t+i)+1)%1)*c.canvas.width;
+    const y=((i*.271+t*(.055+.009*(i%5)))%1)*c.canvas.height;
+    c.beginPath();c.arc(x,y,(.8+i%3*.4)*DPR,0,Math.PI*2);c.fill();
+  }
+  c.restore();
+}
 function drawRain(realNow){
   ctx.save();
   ctx.fillStyle="rgba(52,72,98,.18)";ctx.fillRect(0,0,CW,CH);
@@ -3945,7 +3982,7 @@ function drawScene(now,realNow){
   if(td.warm>0&&td.night<.5){ctx.fillStyle="rgba(255,"+(td.morning?150:110)+",70,"+(.14*td.warm)+")";ctx.fillRect(0,0,CW,CH);}
   if(td.night>0){ctx.fillStyle="rgba(8,16,44,"+(.5*td.night)+")";ctx.fillRect(0,0,CW,CH);redrawLitWindows(td);}
   drawNightLights(td);
-  if(S.raining)drawRain(realNow);
+  if(S.snowing)drawSnow(ctx,realNow);else if(S.raining)drawRain(realNow);
   if(S.floors.every(f=>f.insp>=1))drawConfetti(realNow);
   placeTags();
 }
@@ -4247,12 +4284,12 @@ function refreshHUD(){
     $("hudClock").parentElement.classList.toggle("paused",!!S.paused&&S.phase!=="noite");
     $("hudDeadline").textContent=S.day>deadline()?"ATRASADO":weekday(Math.max(1,S.day));
   }
-  const weather=S.phase==="noite"?(S.rainTomorrow?"Chuva amanhã":"Noite"):S.raining?"Chuva −35%":S.rainTomorrow?(S.rainCovered?"☂ Protegido":"Chuva amanhã"):S.hour<8.5?"Amanhecer":S.hour>=17?"Entardecer":"Sol";
+  const weather=S.snowing?"Neve −25/15%":S.phase==="noite"?(S.rainTomorrow?"Chuva amanhã":"Noite"):S.raining?"Chuva −35%":S.rainTomorrow?(S.rainCovered?"☂ Protegido":"Chuva amanhã"):S.hour<8.5?"Amanhecer":S.hour>=17?"Entardecer":"Sol";
   $("weather").textContent=weather;
-  $("weather").classList.toggle("wet",S.raining||S.rainTomorrow);
+  $("weather").classList.toggle("wet",S.snowing||S.raining||S.rainTomorrow);
   $("hudDeadline").style.color=S.started&&S.day>deadline()?"var(--red)":"";
   $("dayFill").style.width=clamp(S.started?(S.day-1+(S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1)))/deadline()*100:0,0,100)+"%";
-  $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
+  $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.snowing?"❄️":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
   const t=!S.started?0.06:S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1);
   const dot=$("sunDot");
   dot.style.left=(6+t*88)+"%";
@@ -4282,6 +4319,7 @@ function refreshHUD(){
   });
   S.floors.forEach((f,i)=>{
     const chip=$("floor-"+i);if(!chip)return;
+    if(FLOORS>5)chip.hidden=i<S.currentFloor-1||i>Math.max(S.currentFloor+1,builtFloors()-1);
     let label,p;
     if(f.insp>=1){label="✓ entregue";p=100;}
     else if(f.mason>=1){label="insp. "+displayPercent(f.insp)+"%";p=f.insp*100;}
@@ -4547,7 +4585,9 @@ $("sbReset").onclick=()=>{
 document.addEventListener("visibilitychange",()=>{
   lastTs=performance.now();
   if(document.hidden&&S.started&&!S.finished){
-    S.paused=true;decisionWasPaused=true;modalWasPaused=true;syncPauseBtn();refreshHUD();
+    S.paused=true;decisionWasPaused=true;modalWasPaused=true;
+    if(S.board?.open)S.board.resume=false;
+    syncPauseBtn();refreshHUD();
   }
 });
 /* Tabuleiro do contrato. Cada casa só recebe uma carta, paga na conclusão. */
@@ -4684,6 +4724,8 @@ function drawBoard(){
     <div class="boardStock">${stock}</div>
     </section>
     <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar ao canteiro":selected===null?"Escolha uma carta":'Usar '+TACTICS[selected].name+(extra?' · até +'+fmt(extra):ready.length>1?' · próxima casa':' e liberar etapa')}</button>`;
+  const grid=$("boardPanel").querySelector(".map"),focus=grid.querySelector(".focus");
+  grid.scrollTop=focus?focus.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2+focus.offsetHeight/2:grid.scrollHeight;
   $("boardPanel").querySelectorAll("[data-cell]").forEach(el=>el.onclick=()=>{b.focus=+el.dataset.cell;b.pick=null;b.delivery=0;drawBoard()});
   $("boardPanel").querySelectorAll("[data-tactic]").forEach(el=>el.onclick=()=>{b.pick=+el.dataset.tactic;b.delivery=0;drawBoard()});
   if($("freightPick"))$("freightPick").onchange=e=>b.delivery=+e.target.value;
@@ -4710,10 +4752,10 @@ document.querySelectorAll("[data-settings]").forEach(b=>b.onclick=()=>goTab("san
 function frameMap(){
   const sea=$("sea"),fit=sea.classList.contains("fit");
   const earth=$("earth");
-  earth.style.width=fit?"100%":Math.max(sea.clientWidth,sea.clientHeight*2)+"px";
-  earth.style.height=fit?"auto":Math.max(sea.clientWidth/2,sea.clientHeight)+"px";
+  earth.style.width=fit?"100%":Math.max(880,sea.clientWidth,sea.clientHeight*2)+"px";
+  earth.style.height=fit?"auto":Math.max(440,sea.clientWidth/2,sea.clientHeight)+"px";
   sea.scrollLeft=earth.offsetWidth*.3845-sea.clientWidth/2;
-  sea.scrollTop=earth.offsetHeight*.657-sea.clientHeight/2;
+  sea.scrollTop=earth.offsetHeight*.51-sea.clientHeight/2;
   $("worldZoom").textContent=fit?"+":"−";
   $("worldZoom").setAttribute("aria-label",fit?"Centrar nas obras":"Mostrar mundo inteiro");
 }

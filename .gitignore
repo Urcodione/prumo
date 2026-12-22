@@ -1,0 +1,16 @@
+# Builds e configuração local
+*.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+local.properties
+.env
+.env.*
+!.env.example
+node_modules/
+.godot/
+.DS_Store
+Thumbs.db

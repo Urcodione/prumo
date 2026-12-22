@@ -316,7 +316,7 @@ function fitCamera(dt){
     pts.forEach(p=>{_v.set(p[0],p[1],p[2]).project(camera);x0=Math.min(x0,_v.x);x1=Math.max(x1,_v.x);y0=Math.min(y0,_v.y);y1=Math.max(y1,_v.y);});
     return{x0,x1,y0,y1};
   };
-  let lo=8,hi=160;
+  let lo=8,hi=220;
   for(let i=0;i<12;i++){const m=(lo+hi)/2,b=bbox(m);
     const wpx=(b.x1-b.x0)/2*W.w,hpx=(b.y1-b.y0)/2*W.h;
     if(wpx<=W.w*1.02&&hpx<=band*.97)hi=m;else lo=m;}
@@ -396,7 +396,7 @@ function buildWorld(){
   crane();
   dyn.building=new THREE.Group();scene.add(dyn.building);
   dyn.floorGroups=[];dyn.floorSig=[];
-  for(let i=0;i<5;i++){const g=new THREE.Group();dyn.building.add(g);dyn.floorGroups.push(g);dyn.floorSig.push("");}
+  for(let i=0;i<Math.max(...PROJECTS.map(p=>p.floors));i++){const g=new THREE.Group();dyn.building.add(g);dyn.floorGroups.push(g);dyn.floorSig.push("");}
   B(dyn.building,BLD.x0-.25,BLD.x1+.25,0,.22,BLD.z0-.2,BLD.z1+.25,mat("#b9bec4",{r:.9}));
   dyn.roof=new THREE.Group();dyn.building.add(dyn.roof);
   dyn.scaffold=new THREE.Group();scene.add(dyn.scaffold);dyn.scaffoldSig="";
@@ -825,6 +825,34 @@ function buildFloor(i,td){
   if(delivered&&FLOORS>3)localFacade(g,i,xs,y0,z1,lit);
 }
 function localFacade(g,i,xs,y,z,lit){
+  if(FLOORS>=6){
+    const a=xs[0],b=xs[3],rain=FLOORS===6,snow=FLOORS===7;
+    const trim=mat(rain?"#168477":snow?"#62372b":"#e1b76a",{m:.32});
+    const deck=mat(snow?"#f3fcff":rain?"#faf0d5":"#153440");
+    const depth=rain?.98:snow?.52:.28;
+    B(g,a-.18,b+.18,y+FH-.19,y+FH,z-.05,z+depth,deck);
+    B(g,a-.18,b+.18,y+FH-.24,y+FH-.16,z+depth-.06,z+depth+.02,trim);
+    if(rain&&i){
+      for(let n=0;n<23;n++){
+        const x=a+n*(b-a)/22;
+        B(g,x,x+.04,y,y+.73,z+.87,z+.93,trim);
+      }
+      B(g,a,b,y+.7,y+.77,z+.85,z+.95,trim);
+    }
+    if(snow){
+      for(const x of xs)for(const t of [-.11,.11])B(g,x+t-.06,x+t+.06,y,y+FH-.22,z,z+.16,trim);
+    }
+    if(FLOORS>7){
+      const glass=mat(lit?"#86aebe":"#216182",{m:.38,r:.18});
+      for(let k=0;k<3;k++){
+        const x=xs[k];
+        if(i||k!==1)B(g,x+.09,xs[k+1]-.09,y+.08,y+FH-.25,z+.03,z+.1,glass);
+        B(g,x-.07,x+.07,y,y+FH,z+.12,z+.32,trim);
+      }
+      B(g,b-.07,b+.07,y,y+FH,z+.12,z+.32,trim);
+    }
+    return;
+  }
   const lis=FLOORS===4;
   const iron=mat(lis?"#15485a":"#28313a",{m:.4}),stone=mat(lis?"#fff4dc":"#593632"),clay=mat("#cd5938");
   const left=xs[0],right=xs[3];
@@ -872,6 +900,27 @@ function localFacade(g,i,xs,y,z,lit){
 }
 function localRoof(g,x0,x1,z0,z1,y){
   const mid=(z0+z1)/2;
+  if(FLOORS>=6){
+    const x=(x0+x1)/2;
+    if(FLOORS===7){
+      const dz=(z1-z0)/4+.19;
+      for(const d of [-1,1]){
+        const z=mid+d*dz;
+        B(g,x0-.4,x1+.4,y+.35,y+.56,z-dz*1.12,z+dz*1.12,mat("#edfaff")).rotation.x=d*.43;
+      }
+      B(g,x0+.5,x0+.92,y,y+1.45,mid-.42,mid,mat("#873f32"));
+    }else if(FLOORS===6){
+      for(const xx of [x0,x1])for(const z of [z0,z1])B(g,xx,xx+.13,y,y+1.27,z,z+.13,mat("#146153"));
+      for(let xx=x0-.2;xx<x1+.25;xx+=.32)B(g,xx,xx+.2,y+1.23,y+1.36,z0-.2,z1+.2,mat("#b77440"));
+    }else{
+      for(let n=0;n<3;n++){
+        const w=2.4-n*.7;
+        B(g,x-w,x+w,y+n*.65,y+(n+1)*.65,mid-w*.6,mid+w*.6,mat(n===1?"#e1b76a":"#163c54"));
+      }
+      B(g,x-.06,x+.06,y+1.9,y+4.2,mid-.06,mid+.06,mat("#ffcd74"));
+    }
+    return;
+  }
   if(FLOORS===4){
     const tile=mat("#c95832"),crest=mat("#f08b54");
     for(const d of [-1,1]){
@@ -1200,6 +1249,15 @@ function rainInit(){
   const rand=i=>{const t=Math.sin(i*91.63+2.7)*43758.54;return t-Math.floor(t)};
   dyn.drops=Array.from({length:n},(_,i)=>({x:-5+rand(i*4)*27,z:-2+rand(i*4+1)*24,offset:rand(i*4+2),speed:.76+rand(i*4+3)*.36}));
   dyn.rainTime=0;
+  const flakes=new THREE.BufferGeometry();
+  flakes.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3));
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=32;
+  const ctx=canvas.getContext("2d");
+  const glow=ctx.createRadialGradient(16,16,0,16,16,16);
+  glow.addColorStop(0,"white");glow.addColorStop(.52,"white");glow.addColorStop(1,"transparent");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,32,32);
+  dyn.snow=new THREE.Points(flakes,new THREE.PointsMaterial({size:.37,map:new THREE.CanvasTexture(canvas),color:0xffffff,transparent:true,opacity:.9,depthWrite:false}));
+  dyn.snow.visible=false;dyn.snow.frustumCulled=false;scene.add(dyn.snow);
   const ring=new THREE.RingGeometry(.76,1,10);ring.rotateX(-Math.PI/2);
   dyn.ripples=new THREE.InstancedMesh(ring,new THREE.MeshBasicMaterial({color:"#c1e4f5",transparent:true,opacity:.55,depthWrite:false}),110);
   dyn.ripples.frustumCulled=false;dyn.ripples.visible=false;scene.add(dyn.ripples);
@@ -1215,7 +1273,19 @@ function rainInit(){
 }
 const waveMatrix=new THREE.Matrix4();
 function updateRain(dt){
-  const on=!!S.raining;dyn.rain.visible=dyn.ripples.visible=dyn.pools.visible=on;if(!on)return;
+  dyn.snow.visible=S.snowing;
+  if(S.snowing){
+    dyn.rainTime+=dt;
+    const pos=dyn.snow.geometry.attributes.position,t=dyn.rainTime;
+    const snowRoof=builtFloors()*FH;
+    dyn.drops.forEach((d,i)=>{
+      const x=d.x+.65*Math.sin(t*.85+i),z=d.z+.35*Math.cos(t+i);
+      const y=24*(1-(d.offset+t*.068*d.speed)%1);
+      pos.setXYZ(i,x,x>BLD.x0&&x<BLD.x1&&z>BLD.z0&&z<BLD.z1&&y<snowRoof?-1:y,z);
+    });
+    pos.needsUpdate=true;
+  }
+  const on=!!S.raining&&!S.snowing;dyn.rain.visible=dyn.ripples.visible=dyn.pools.visible=on;if(!on)return;
   dyn.rainTime+=dt;
   const p=dyn.rain.geometry.attributes.position,a=p.array;
   const roof=S.floors.reduce((h,f,i)=>f.struct>=.99?(i+1)*FH:h,0);
@@ -1224,7 +1294,7 @@ function updateRain(dt){
     const d=dyn.drops[i],j=i*6;
     const ground=d.x>BLD.x0&&d.x<BLD.x1&&d.z>BLD.z0&&d.z<BLD.z1?roof:0;
     const phase=(d.offset+dyn.rainTime*d.speed)%1;
-    const y=(1-phase)*(13-ground),len=.24*d.speed;
+    const y=(1-phase)*(Math.max(13,roof+5)-ground),len=.24*d.speed;
     a[j]=d.x+.13*(y+len);a[j+1]=ground+y+len;a[j+2]=d.z-.038*(y+len);
     a[j+3]=d.x+.13*y;a[j+4]=ground+y;a[j+5]=d.z-.038*y;
     if(phase<.19&&hits<110&&d.x>0&&d.x<16&&d.z>4&&d.z<12.2){
@@ -1288,6 +1358,8 @@ function frame(now,realNow){
   const [top,bot]=skyColors(td);
   if(frame._sky!==top+bot){stage.style.background=`linear-gradient(180deg,${top} 0%,${bot} 62%)`;frame._sky=top+bot;}
   scene.fog.color.set(bot);
+  scene.fog.near=Math.max(34,camera.position.distanceTo(_v.set(7.6,1.6,8.2))-8);
+  scene.fog.far=scene.fog.near+56;
   const t=td.t??.3,night=td.night||0;
   const sx=lerp(-12,12,t),sy=lerp(15,22,Math.sin(t*Math.PI))*(1-night*.4);
   sun.position.set(7.5+sx,sy,8+11);sun.target.position.set(7.5,0,7.5);
@@ -1301,6 +1373,14 @@ function frame(now,realNow){
   lampLights.forEach(l=>{l.L.intensity=night*8;l.bulb.material.emissiveIntensity=night*3;});
   dyn.asphaltMat.color.set(S.raining?"#9daec2":"#ffffff");dyn.grassMat.color.set(S.raining?"#c7d3c2":"#ffffff");dyn.dirtMat.color.set(S.raining?"#b59f85":"#ffffff");
   dyn.dirtMat.roughness=S.raining?.6:.96;dyn.asphaltMat.roughness=S.raining?.35:.88;
+  for(const ground of [dyn.grassMat,dyn.dirtMat]){
+    ground.emissive.set(S.snowing?"#bed3e1":"#000000");
+    ground.emissiveIntensity=S.snowing?.58*(1-night*.85):0;
+  }
+  if(S.snowing){
+    dyn.grassMat.color.set("#deefff");dyn.dirtMat.color.set("#e2ebff");dyn.asphaltMat.color.set("#c6dcf5");
+    sun.intensity=1.5*(1-night*.92);
+  }
   /* prédio */
   dyn.floorGroups.forEach((g,i)=>g.visible=i<FLOORS);
   for(let i=0;i<FLOORS;i++){const sg=floorSig(i,td);if(sg!==dyn.floorSig[i]){dyn.floorSig[i]=sg;buildFloor(i,td);batchRigid(dyn.floorGroups[i]);}}

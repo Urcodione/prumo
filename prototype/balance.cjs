@@ -10,7 +10,7 @@ openModal=title=>outcome=title;
 showBoard=()=>{S.board.open=true;S.paused=true};
 const settle=settleCell,boost=boardMultiplier;
 console.log("Cidade | Estratégia | Prazo | Entregas | Dia médio de encerramento | Saldo médio | Bônus médio | Vitórias sem saldo");
-for(let level=0;level<3;level++){
+for(let level=0;level<PROJECTS.length;level++){
  configureProject(level);
  for(let mode=0;mode<4;mode++){
  const list=[];
@@ -25,7 +25,7 @@ for(let level=0;level<3;level++){
  boardMultiplier=mode===2?(i,s)=>boost(i,s)?1:0:boost;
  let deck=sol.slice(),rng=trial*3789+532;for(let i=deck.length-1;i>0;i--){rng=(Math.imul(rng,1664525)+1013904223)>>>0;const k=rng%(i+1);[deck[k],deck[i]]=[deck[i],deck[k]]}
  let frames=0,min=100000;
- while(!S.finished&&++frames<5200){
+ while(!S.finished&&++frames<16000){
  if(S.board.open){
  for(const id of availableCells()){
  const type=mode===3?deck[id]:mode===1?[0,1,2].find(k=>remainingCards(k)>0):sol[id];
