@@ -1,5 +1,24 @@
 # Histórico e playtests
 
+## Android 3.9 · 22 de dezembro de 2026
+
+A versão 3.8 introduziu a edição direta da agenda e a reserva dos pedreiros. A 3.9 ajusta os orçamentos, dimensiona equipes por prazo e clima, estima remarcações e permite continuar uma obra. O histórico abaixo também registra a numeração anterior dos protótipos web.
+
+Resultados de `node prototype/balance.cjs 24` em entregas no prazo com saldo positivo. Cada coluna usa 24 sementes por cidade, plano rápido e as mesmas decisões automáticas de eventos.
+
+| Cidade | Metas | Por tipo | Sem efeitos | Aleatórias |
+|---|---:|---:|---:|---:|
+| Passo Fundo | 24 | 24 | 24 | 24 |
+| Lisboa | 24 | 24 | 22 | 24 |
+| Nova York | 24 | 17 | 0 | 17 |
+| Manaus | 24 | 20 | 1 | 24 |
+| Sapporo | 24 | 19 | 0 | 22 |
+| Dubai | 24 | 2 | 0 | 20 |
+
+A estratégia de metas conhece a solução do tabuleiro. O controle sem efeitos desativa multiplicadores e pagamentos, mas ainda libera as frentes. As fases avançadas continuam dependentes de bônus ou intervenções no plano. As vitórias automáticas não medem a dificuldade para jogadores reais.
+
+No Chrome offline, conferimos os modos 3D, ilustrado e 2D e a retomada com o quadro e uma decisão de chuva em aberto. Falta medir FPS e persistência após encerrar o aplicativo em Android físico.
+
 ## Linha do tempo
 
 - **2026-12-16** — Ideia e decisões de design; exploração visual (conceitos em `assets/conceito/`). Base visual aprovada ("temos algo aqui"), com a ressalva de arte com cara de IA.

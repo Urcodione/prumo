@@ -257,7 +257,7 @@ const PIXELS={high:3800000,balanced:2100000,eco:1150000};
 function resize(){
   const r=stage.getBoundingClientRect();W.w=Math.max(1,r.width);W.h=Math.max(1,r.height);
   const mode=document.getElementById("graphicsMode")?.value||"high";
-  const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(PIXELS[mode]/(W.w*W.h)),
+  const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(PIXELS[mode]/(W.w*W.h)),
     mode==="eco"?1.65:Infinity,renderer.capabilities.maxTextureSize/Math.max(W.w,W.h));
   renderer.setDrawingBufferSize(W.w,W.h,dpr);
   const info=document.getElementById("graphicsInfo");
@@ -319,10 +319,10 @@ function fitCamera(dt){
   let lo=8,hi=220;
   for(let i=0;i<12;i++){const m=(lo+hi)/2,b=bbox(m);
     const wpx=(b.x1-b.x0)/2*W.w,hpx=(b.y1-b.y0)/2*W.h;
-    if(wpx<=W.w*1.02&&hpx<=band*.97)hi=m;else lo=m;}
+    if(wpx<=W.w*.90&&hpx<=band*.97)hi=m;else lo=m;}
   const b=bbox(hi);
   const cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2;
-  const ox=cx*W.w/2,oy=((1-cy)/2*W.h)-(top+band/2);
+  const ox=cx*W.w/2-W.w*.035,oy=((1-cy)/2*W.h)-(top+band/2);
   if(!CAMF.ready){CAMF.dist=hi;CAMF.ox=ox;CAMF.oy=oy;CAMF.ready=true;}
   else{const k=Math.min(1,dt*1.6);CAMF.dist=lerp(CAMF.dist,hi,k);CAMF.ox=lerp(CAMF.ox,ox,k);CAMF.oy=lerp(CAMF.oy,oy,k);}
   const U=USER;U.zoom=lerp(U.zoom,U.zoomT,Math.min(1,dt*10));U.px=lerp(U.px,U.pxT,Math.min(1,dt*10));U.pz=lerp(U.pz,U.pzT,Math.min(1,dt*10));

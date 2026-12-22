@@ -321,6 +321,91 @@ test("Projeção fecha com a folha, renovações, reservas e contratos das seis 
     assert.equal(p.wages,payroll);
     const daily=Math.round(Object.keys(CHARACTERS).reduce((sum,k)=>sum+(S.chars[k].active?renewal(k):0),0));
     assert.equal(p.renewal,Math.max(0,paidDays-7)*daily);
-    assert.equal(p.final,START_CASH+p.income-p.salaries-payroll-p.renewal-p.lateFine-planTotals().total-(S.forecastDay?coverPrice():0));
+    assert.equal(p.final,START_CASH+p.income-p.salaries-payroll-p.renewal-p.lateFine-p.fees-planTotals().total-(S.forecastDay?coverPrice():0));
   }
+`));
+
+
+test("5 FPS e 20 FPS avançam o mesmo tempo sem atravessar uma pausa",()=>setup()(`
+  S.board.open=false;S.board.cards[0]=1;
+  const before=JSON.stringify(S);
+  lastTs=0;
+  for(let t=200;t<=2000;t+=200)tick(t);
+  const slow=[S.hour,S.stock.ferro,S.floors[0].struct];
+  S=JSON.parse(before);lastTs=0;
+  for(let t=50;t<=2000;t+=50)tick(t);
+  assert.deepEqual(slow,[S.hour,S.stock.ferro,S.floors[0].struct]);
+  assert.ok(Math.abs(S.hour-(7+22/60))<1e-7);
+  S.paused=true;tick(2800);
+  assert.equal(S.hour,slow[0]);
+  S.paused=false;S.board.cards[0]=null;
+  showBoard=()=>{S.board.open=true;S.paused=true;};
+  tick(3000);
+  assert.equal(S.hour,slow[0]);
+`));
+
+test("Reserva de segurança custa uma vez e reduz o risco do turno contratado",()=>setup()(`
+  const cash=S.cash;
+  safetyBriefing();safetyBriefing();
+  assert.equal(S.cash,cash-180);
+  authorizeOvertime();
+  assert.equal(S.overtimeRisk,4);
+  Math.random=()=>.05;
+  startNextDay();
+  assert.equal(S.injuredServentes,0);
+  assert.equal(riskPercent(),12);
+  authorizeOvertime();startNextDay();
+  assert.equal(S.injuredServentes,1);
+`));
+
+test("Esperar não repete a decisão no dia seguinte até mudar a entrega",()=>setup()(`
+  S.board.open=false;S.board.cards[0]=0;
+  S.stock.concreto=0;
+  const ids=[];
+  decisionBalloon=(id,title,body,buttons)=>{ids.push(id);buttons.at(-1).fn?.();};
+  checkDecisions();S.day++;checkDecisions();
+  assert.equal(ids.join(","),"falta-concreto");
+  S.deliveries.push({id:9,mat:"concreto",dueDay:5,status:"agendada"});
+  checkDecisions();
+  assert.equal(ids.length,2);
+`));
+
+test("Pergunta sobre hora extra respeita ritmo e preferência por obra",()=>setup()(`
+  S.board.open=false;S.board.cards[0]=0;S.hour=16;
+  S.floors[0].struct=.99;
+  assert.equal(behindSchedule(),false);
+  S.floors[0].struct=0;S.day=2;
+  const ids=[];
+  decisionBalloon=(id,title,body,buttons)=>{ids.push(id);buttons.at(-1).fn?.();};
+  checkDecisions();S.day++;checkDecisions();
+  assert.equal(ids.join(","),"overtime");
+  assert.equal(S.muteOvertime,true);
+  S=freshState();assert.ok(!S.muteOvertime);
+`));
+
+test("Agenda da torre evita remarcações e a projeção respeita a última carga",()=>setup()(`
+  configureProject(5);S=freshState();basicPlan();
+  assert.equal(S.crew.armador,4);
+  assert.equal(projectedFinal().fees,0);
+  assert.ok(agendaDates("ferro").at(-1)>18);
+  const day=agendaDates("blocos").at(-1);
+  editDay("blocos",day,0);
+  editDay("blocos",26,2);
+  assert.ok(projectedFinal().days>=26);
+  configureProject(0);S=freshState();basicPlan();
+  assert.equal(S.crew.armador,3);
+  const cash=S.cash,base=projectedFinal().final;
+  assert.ok(base>0);
+  assert.equal(boardScenario(base).final,base+3*400+250+4*300);
+  assert.equal(S.cash,cash);
+`));
+
+test("Campanha retém melhores resultados e ignora sandbox",()=>setup()(`
+  const store={};
+  globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
+  S.cash=1200;rememberResult(3);
+  S.cash=2300;rememberResult(1);
+  S.practice=true;S.cash=9000;rememberResult(3);
+  const best=readLocal(RECORDS)[project.city];
+  assert.equal(best.stars,3);assert.equal(best.cash,2300);
 `));

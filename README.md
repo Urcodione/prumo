@@ -11,6 +11,12 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
+## Continuar uma obra
+
+A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Uma nova partida sorteia outra equipe e pede confirmação antes de substituir a anterior. Limpar os dados locais apaga os saves.
+
+O mapa mostra a melhor classificação e o maior saldo por cidade. Em **Configurações**, ative **Campanha em sequência** para liberar a próxima cidade após uma entrega. O padrão mantém as seis cidades disponíveis. O sandbox libera o mapa e não registra recordes.
+
 ## Primeira obra
 
 1. Toque em **Entrar no jogo** e escolha uma cidade no mapa ou na lista. Comece por Passo Fundo para aprender o ritmo das entregas.
@@ -34,16 +40,22 @@ Os materiais indicam o consumo total antes de descontar o estoque inicial. A úl
 
 | Cidade e obra | Andares | Caixa inicial | Prazo | Concreto / ferro / blocos | Trios / pontos |
 |---|---:|---:|---:|---:|---:|
-| Passo Fundo · Residencial Araucária | 3 | R$ 38.000 | 8 dias | 90 / 120 / 900 | 4 / 4.500 |
-| Lisboa · Varandas do Tejo | 4 | R$ 50.700 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
-| Nova York · Hudson Lofts | 5 | R$ 69.800 | 10 dias | 170 / 230 / 1.700 | 10 / 5.500 |
-| Manaus · Jardins do Rio | 6 | R$ 104.000 | 17 dias | 192 / 270 / 1.980 | 12 / 6.000 |
-| Sapporo · Casa das Neves | 7 | R$ 112.000 | 16 dias | 252 / 336 / 2.240 | 15 / 6.500 |
-| Dubai · Torre Miragem | 12 | R$ 214.000 | 24 dias | 456 / 624 / 4.320 | 28 / 9.000 |
+| Passo Fundo · Residencial Araucária | 3 | R$ 39.700 | 8 dias | 90 / 120 / 900 | 4 / 4.500 |
+| Lisboa · Varandas do Tejo | 4 | R$ 53.800 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
+| Nova York · Hudson Lofts | 5 | R$ 74.600 | 10 dias | 170 / 230 / 1.700 | 10 / 5.500 |
+| Manaus · Jardins do Rio | 6 | R$ 111.000 | 17 dias | 192 / 270 / 1.980 | 12 / 6.000 |
+| Sapporo · Casa das Neves | 7 | R$ 118.000 | 16 dias | 252 / 336 / 2.240 | 15 / 6.500 |
+| Dubai · Torre Miragem | 12 | R$ 222.000 | 24 dias | 456 / 624 / 4.320 | 28 / 9.000 |
 
 Em **Manaus**, chove todos os dias. A cobertura de R$ 2.100 protege o estoque até o fim da obra. Sem ela, a cada manhã a partir do segundo dia você perde 12% dos blocos, com mínimo de 30 e limite do estoque. A chuva reduz em 35% a produção de estrutura e alvenaria, mesmo com cobertura.
 
 Em **Sapporo**, a neve reduz em 25% a velocidade da estrutura e em 15% a da alvenaria. Em **Dubai**, as 36 etapas exigem reservas para as renovações de equipe e atenção à ordem das descargas.
+
+## Antes de começar
+
+Na agenda, **Sem cartas** estima o saldo sem efeitos do tabuleiro. **Com boas cartas** soma os pagamentos de Caixa, metade dos alvos arredondada para baixo e a meta de trios da fase. Essa simulação não antecipa dinheiro e não inclui ganho de velocidade. A estimativa de descarga considera a fila e o limite do depósito. Atrasos, cartas, clima e decisões durante a obra podem alterar o resultado.
+
+Em **Equipe**, a revisão de segurança custa R$ 180 por turno e reduz o risco de evento após a hora extra de 12% para 4%. Você pode silenciar a pergunta sobre hora extra e continuar autorizando manualmente.
 
 ## Como usar as cartas
 
@@ -58,6 +70,8 @@ O baralho tem uma carta de cada tipo por andar. Todos os pisos compartilham esse
 Cada sequência horizontal ou vertical de três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ atendido rende R$ 250. Cada combinação paga uma vez.
 
 ## Como testar no celular
+
+O sandbox exibe FPS e o renderizador em uso durante a obra. A resolução interna é limitada a duas vezes a dimensão em pixels CSS por eixo.
 
 Deixe **Configurações → Sandbox** desligado para avaliar a dificuldade normal. O sandbox libera ferramentas de teste, resgate após falência e jogo livre. A preferência fica salva no aparelho quando o armazenamento local está disponível.
 

@@ -1,5 +1,13 @@
 # Prumo — design e regras
 
+## Campanha e tabuleiro na versão 3.9
+
+Cada cidade tem um orçamento, prazo, clima e demanda de materiais. A [tabela de contratos](../README.md#contratos) reúne os valores atuais. A campanha sequencial é opcional. Os recordes guardam separadamente estrelas e saldo de partidas sem sandbox ou empréstimo.
+
+Cada andar tem estrutura, alvenaria e inspeção. Aberturas de frente pausam o relógio para escolha de Ritmo, Caixa ou Frete. Um trio horizontal ou vertical com três cartas distintas e cada alvo cumprido pagam na conclusão. A agenda compara uma base sem bônus a um exemplo explícito. O jogador continua responsável por estoque, equipe e caixa.
+
+O salvamento local conserva o trio durante a partida. Recomeçar sorteia novos profissionais. A simulação divide intervalos de até um segundo em passos de no máximo 50 ms, desenha uma vez por quadro e pausa quando a página fica oculta.
+
 ## Conceito
 
 - Jogo para celular, tipo city builder focado em **um prédio** que cresce andar por andar.
