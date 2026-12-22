@@ -250,3 +250,77 @@ test("Torre de Dubai tem 36 etapas e cargas dentro do prazo",()=>setup()(`
     assert.ok(agendaDates(key).every(day=>day<=deadline()));
   }
 `));
+
+
+test("Boleto de R$ 282 entra no saldo de entrega mesmo vencendo no dia 10",()=>setup()(`
+  S=freshState();basicPlan();
+  S.supplier.blocos="vale";
+  editDay("blocos",6,1);
+  const invoice=S.deliveries.find(d=>d.mat==="blocos"&&d.dueDay===6);
+  assert.equal(invoice.boletoDue,282);
+  const withDebt=projectedFinal().final;
+  invoice.boletoDue=0;
+  assert.equal(projectedFinal().final-withDebt,282);
+  invoice.boletoDue=282;
+  const previous=projectedFinal().final;
+  editDay("concreto",7,1);
+  const total=planTotals();
+  assert.equal(total.total,total.upfront+total.onDelivery+total.boletos);
+  assert.equal(projectedFinal().final,previous-(quoteLoads("concreto",9).total-quoteLoads("concreto",8).total));
+`));
+
+test("Pedido de 1 ou 2 cargas é idempotente e preserva a fila dos outros materiais",()=>setup()(`
+  S=freshState();
+  editDay("ferro",1,1);editDay("concreto",1,2);editDay("blocos",1,1);
+  editDay("concreto",1,1);editDay("concreto",1,1);
+  assert.equal(dayOrder(1).join(","),"ferro,concreto,blocos");
+  editDay("concreto",1,0);
+  assert.equal(dayOrder(1).join(","),"ferro,blocos");
+  distributeLoads("concreto");rebuildPlanContracts();
+  assert.equal(agendaTrucks("concreto"),8);
+  assert.equal(dayOrder(1).slice(0,2).join(","),"ferro,blocos");
+`));
+
+test("Reserva de pedreiros entra uma vez sem ociosidade na largada",()=>setup()(`
+  S=freshState();basicPlan();
+  const full=dailyBurn();
+  showBoard=()=>{};startObra();
+  assert.equal(S.crew.pedreiro,0);
+  assert.equal(pendingCount("pedreiro"),3);
+  assert.equal(idleInfo().idle.pedreiro,0);
+  assert.equal(dailyBurn(),full-3*CREW.pedreiro.daily);
+  const before=S.cash;
+  cancelReinforcement("pedreiro");
+  assert.equal(S.cash,before);
+  completeStruct(0);completeStruct(0);
+  assert.equal(pendingCount("pedreiro"),0);
+  assert.equal(S.crew.pedreiro,2);
+  assert.equal(dailyBurn(),full-CREW.pedreiro.daily);
+`));
+
+test("Cotação de cada fornecedor fecha com as cobranças de planejamento e de obra",()=>setup()(`
+  for(const mat of Object.keys(MATERIALS))for(const sup of SUPPLIERS[mat]){
+    S.supplier[mat]=sup.key;
+    for(const n of [1,3,8,44]){
+      const q=quoteLoads(mat,n,sup.key),order=contractCalc(mat,n,1,1,sup.key,true);
+      assert.equal(q.total,q.upfront+n*(q.perDelivery+q.perBoleto));
+      assert.equal(order.total,q.total);
+      assert.equal(order.upfront,q.upfront);
+      assert.equal(calcFromDates(mat,order.dates).perBoleto,q.perBoleto);
+    }
+  }
+`));
+
+test("Projeção fecha com a folha, renovações, reservas e contratos das seis obras",()=>setup()(`
+  for(let level=0;level<PROJECTS.length;level++){
+    configureProject(level);S=freshState();basicPlan();
+    const f=forecast(),p=projectedFinal();
+    const paidDays=p.days-1;
+    const before=Math.ceil(f.structDoneDay[0])-1;
+    const payroll=paidDays*dailyBurn()-before*S.crew.pedreiro*CREW.pedreiro.daily;
+    assert.equal(p.wages,payroll);
+    const daily=Math.round(Object.keys(CHARACTERS).reduce((sum,k)=>sum+(S.chars[k].active?renewal(k):0),0));
+    assert.equal(p.renewal,Math.max(0,paidDays-7)*daily);
+    assert.equal(p.final,START_CASH+p.income-p.salaries-payroll-p.renewal-p.lateFine-planTotals().total-(S.forecastDay?coverPrice():0));
+  }
+`));

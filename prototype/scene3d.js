@@ -748,7 +748,7 @@ function rebuildMast(H){
 /* ---------- prédio ---------- */
 const COL={conc:"#c3c7cb",brick:"#c9653b",wood:"#c8995b",rebar:"#8c4a2e",plaster:"#f0e5d2",plaster2:"#e4d4b9"};
 function floorSig(i,td){
-  const f=floorState(i);const q=v=>Math.round(v*25)/25;
+  const f=floorState(i);const q=v=>v===0?0:v>=1?1:Math.ceil(v*32)/33;
   return FLOORS+"|"+q(f.struct)+"|"+q(f.mason)+"|"+(f.insp>=1?1:0)+"|"+(td.night>.3?1:0);
 }
 function clearGroup(g){
@@ -794,6 +794,7 @@ function buildFloor(i,td){
     B(g,x0,x1,y0,y0+back,z0+.12,z0+.26,delivered?plasterM:brickM,{uv:[.68,.34]});}
   /* alvenaria: 3 vãos da frente + lateral direita, enchendo em sequência */
   const bays=[[xs[0],xs[1]],[xs[1],xs[2]],[xs[2],xs[3]],"R"];
+  // A última fiada cresce na horizontal e as esquadrias entram na vistoria.
   const total=f.mason*bays.length;
   bays.forEach((b,bi)=>{
     const fill=clamp01(total-bi);if(fill<=0)return;
@@ -801,12 +802,14 @@ function buildFloor(i,td){
     if(b==="R"){
       const za=z0+.2,zb=z1-.2;
       B(g,x1-.07,x1+.07,y0,y0+h,za,zb,delivered?plasterM:brickM,{uv:[.68,.34],uvAxis:"z"});
-      if(fill>=1)windowSide(g,x1+.075,za+.55,zb-.55,y0+.75,y0+hW-.45,delivered,lit);
+      if(fill>=1&&delivered)windowSide(g,x1+.075,za+.55,zb-.55,y0+.75,y0+hW-.45,delivered,lit);
       return;
     }
     const xa=b[0]+.17,xb=b[1]-.17,z=z1-.07;
-    B(g,xa,xb,y0,y0+h,z-.07,z+.07,delivered?plasterM:brickM,{uv:[.68,.34]});
-    if(fill<1)return;
+    const courses=fill*12,full=Math.floor(courses),row=hW/12;
+    if(full)B(g,xa,xb,y0,y0+row*full,z-.07,z+.07,delivered?plasterM:brickM,{uv:[.68,.34]});
+    if(courses>full)B(g,xa,lerp(xa,xb,courses-full),y0+row*full,y0+row*(full+1),z-.07,z+.07,brickM,{uv:[.68,.34]});
+    if(fill<1||!delivered)return;
     const w=xb-xa,zf=z1+.005;
     if(delivered&&i===0&&bi===1){
       /* entrada: porta de vidro com toldo */
@@ -983,7 +986,7 @@ function buildRoof(){
 }
 function buildScaffold(){
   clearGroup(dyn.scaffold);
-  if(S.floors.every(f=>f.insp>=1)||!S.started)return;
+  if(!builtFloors()||S.floors.every(f=>f.insp>=1)||!S.started)return;
   const {x0,x1,z1}=BLD,top=Math.max(1,builtFloors()),zf=z1+.62,zb=z1+.18,H=top*FH+.9;
   const tube=[],step=1.3;
   for(let x=x0-.25;x<=x1+.31;x+=step)[zb,zf].forEach(z=>tube.push([[x,0,z],[x,H,z]]));
@@ -996,7 +999,7 @@ function buildScaffold(){
   for(let i=1;i<=top;i++)B(dyn.scaffold,x0-.3,x1+.35,i*FH+.02,i*FH+.08,zb-.02,zf+.02,plank);
   const ft=builtFloors()-1;
   if(ft>=0){const g=new THREE.PlaneGeometry(x1-x0+.55,FH);scaleUV(g,(x1-x0+.55)/.3,FH/.3);
-    const n=M(g,mat("#ffffff",{map:TEX.net,op:.85,ds:true,at:.05}),false,false);n.position.set((x0+x1)/2+.03,ft*FH+.1+FH/2,zf+.04);dyn.scaffold.add(n);}
+    const n=M(g,mat("#ffffff",{map:TEX.net,op:.27,ds:true,at:.05}),false,false);n.position.set((x0+x1)/2+.03,ft*FH+.1+FH/2,zf+.04);dyn.scaffold.add(n);}
 }
 function buildGourmet(){
   clearGroup(dyn.gourmet);

@@ -18,6 +18,14 @@ Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2,
 3. Quando uma frente abrir, o relógio para. Escolha uma carta para cada casa disponível e confirme. Uma equipe pode começar o próximo piso enquanto outra fecha o anterior.
 4. Acompanhe estoque, contratações a caminho e previsão do tempo. O jogo quita os boletos pendentes antes de conferir o saldo final.
 
+### Montar um plano manual
+
+**Dimensionar equipe** sugere quantidades de acordo com os profissionais escolhidos. Pedreiros reservados só entram e passam a receber quando a primeira estrutura fica pronta. Até lá, a reserva pode ser reduzida sem custo em **Equipe**. Use **Gestão** para ver os profissionais disponíveis.
+
+Compare o preço total, a entrada e o risco de atraso por carga. O valor após quatro dias é cobrado por entrega. A projeção reserva o custo de todos os contratos, incluindo boletos que venceriam depois da obra. Atrasos, remarcações e cartas podem mudar o saldo.
+
+Na agenda, **Distribuir cargas** preenche apenas materiais sem agendamento. Para editar um material, escolha **1×**, **2×** ou **Apagar** e toque nos dias desejados. **Redistribuir** refaz apenas a programação do material selecionado.
+
 Arraste para mover a câmera e use a pinça ou a roda do mouse para aproximar. Em 3D, gire com dois dedos, botão direito ou Shift e arraste. Dois toques restauram a vista.
 
 ## Contratos
