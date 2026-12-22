@@ -12,7 +12,11 @@ Arraste para deslocar a câmera e use a pinça ou a roda do mouse para o zoom. E
 
 ## Tabuleiro da obra
 
-**Jogar agora** monta o plano rápido e abre a primeira jogada. **Personalizar o plano** permite ajustar equipe e entregas antes de começar. A previsão inicial ainda usa o ritmo base, sem os bônus do tabuleiro.
+**Entrar no jogo** abre um mapa navegável. Selecione Passo Fundo (RS) para ver o Residencial Araucária, único edifício disponível, e toque em **Planejar obra**. Nada é contratado ou pago ao navegar. O plano rápido é opcional dentro do planejamento. A previsão inicial usa o ritmo base, sem os bônus do tabuleiro.
+
+Em **Configurações**, o modo sandbox começa desligado. Ativá-lo libera ferramentas de teste, resgate após falência e jogo livre após entrega. A preferência fica salva no aparelho quando o armazenamento local está disponível.
+
+A prévia da missão foi renderizada com o modelo 3D do jogo. O mapa usa os contornos de terra do [Natural Earth, 1:110m](https://www.naturalearthdata.com/), de domínio público.
 
 Quando uma frente abre, o relógio para. Toque na casa disponível, escolha uma carta e confirme. Se duas frentes abrirem juntas, distribua as cartas antes de retomar. A escolha é definitiva e há três cartas de cada tipo para as nove etapas.
 

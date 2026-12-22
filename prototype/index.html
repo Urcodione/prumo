@@ -754,8 +754,44 @@ button:disabled{opacity:.54}
 #commitOrder{width:100%;min-height:47px;font-size:16px}
 #commitOrder:disabled{opacity:1;background:#243d56;color:#a5bfd5;box-shadow:none;border-color:#466079}
 #boardOpen{color:#fff;border:1px solid #6085a7;background:#122f4a;border-radius:10px;padding:6px 12px;margin-top:7px;font-size:12px;font-weight:800;min-height:34px;box-shadow:0 2px 4px #06162c44}
-#btnQuick{margin-bottom:9px}
-#btnTitleStart{background:#18324bed;color:#fff;box-shadow:none;border:1px solid #ffffff75;min-height:45px;font-size:16px}
+#sheetBg.settingsOpen{z-index:82}
+#quitProject[hidden],#log[hidden],#sandboxTools[hidden],.atlas[hidden],.atlas [hidden]{display:none!important}
+.navIcon{width:46px;height:46px;border-radius:15px;color:#fff;background:#163854;border:1px solid #ffffff38;font-size:25px;line-height:1;display:grid;place-items:center}
+.homeSettings{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));background:#09243ae0}
+.atlas{position:absolute;inset:0;z-index:62;display:flex;flex-direction:column;background:linear-gradient(#133555,#081e33);color:white}
+.atlasHead{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 13px;text-align:center}
+.atlas small,.mapFoot small{font-size:11px;font-weight:900;color:#ffcb69;letter-spacing:1.65px}
+.atlas h2{font-size:24px;line-height:1.14;margin:1px 0}
+#world{display:flex;flex-direction:column;min-height:0;flex:1}
+.chart{flex:1;min-height:0;position:relative;background:radial-gradient(ellipse,#173f59,#071c31);border-block:1px solid #7bd1e84d}
+#sea{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+#sea::-webkit-scrollbar{display:none}
+#earth{position:relative;height:100%;aspect-ratio:2/1;width:auto;max-width:none;user-select:none}
+#earth>img{height:100%;width:100%;display:block;pointer-events:none}
+#sea.fit{display:grid;place-items:center}
+#sea.fit #earth{width:100%;height:auto}
+#cityPin{position:absolute;top:65.7%;left:35.45%;transform:translate(-50%,-50%);border:none;background:none;width:54px;height:54px;display:grid;place-items:center;overflow:visible}
+#cityPin b{display:grid;place-items:center;width:42px;height:42px;background:#ffb32f;color:#122537;border-radius:50%;border:3px solid #fff4cf;box-shadow:0 0 0 8px #ffb32f40,0 4px 10px #061c32;font-size:18px;font-weight:900}
+#cityPin span{position:absolute;top:61px;background:#092035;color:white;border:1px solid #ffd38b;border-radius:10px;padding:6px 11px;white-space:nowrap;font-size:14px;font-weight:900}
+#worldZoom{position:absolute;right:12px;bottom:12px}
+.mapFoot,.brief{padding:17px 18px calc(21px + env(safe-area-inset-bottom))}
+#cityCard{margin-top:10px;display:flex;align-items:center;gap:13px;border:1px solid #54768f;border-radius:18px;padding:9px;width:100%;background:linear-gradient(110deg,#234a65,#13314a);color:#c5dfed;text-align:left;font-size:14px;line-height:1.55}
+#cityCard img{width:23%;aspect-ratio:1;object-fit:cover;border-radius:11px}
+#cityCard strong{font-size:clamp(16px,4.6vw,21px);color:white}
+#cityCard b{margin-left:auto;padding-right:8px;font-size:32px;color:#ffca63}
+#contract{overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column}
+.projectShot{position:relative;margin:0 14px;flex:1;min-height:180px;border-radius:21px;overflow:hidden;background:#142c43}
+.projectShot img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.projectShot span{position:absolute;top:12px;left:12px;background:#092039e8;padding:6px 10px;border-radius:8px;font-weight:900;font-size:12px}
+.brief h2{font-size:clamp(23px,6.6vw,30px);margin:5px 0}
+.brief p{font-size:15px;line-height:1.38;color:#d2e2ef;margin:10px 0 15px}
+.budget{display:flex;justify-content:space-between;border-block:1px solid #85a8bd55;padding:12px 0;font-size:13px;color:#b2cede}
+.budget b{display:block;font-size:17px;color:#fff;margin-top:3px}
+.goal b{color:#ffcb69}
+.sboxLabel{display:flex;align-items:center;gap:12px;padding:12px;background:#08223a;border:1px solid #467290;border-radius:14px;margin-bottom:14px;line-height:1.35}
+.sboxLabel input{width:25px;height:25px;flex:none;accent-color:#ffab32}
+.sboxLabel small{display:block;color:#bdd3e7;margin-top:4px}
+@media(max-height:720px){.brief{padding-top:9px}.brief p{font-size:13px;margin:6px 0 10px}.budget{padding:8px 0}.atlasHead{padding-block:8px}.brief .btn{min-height:46px}}
 @media(max-height:720px),(max-width:370px){
  #boardPanel{gap:8px;padding:11px}
  #boardPanel .square{min-height:47px;font-size:11px}
@@ -800,7 +836,7 @@ button:disabled{opacity:.54}
           <div class="dbar"><i id="dayFill" style="width:0%"></i></div>
         </div>
       </div>
-      <button class="gear-btn" id="btnGear" title="Sandbox e validação" aria-label="Abrir gráficos e testes">
+      <button class="gear-btn" id="btnGear" title="Configurações" aria-label="Configurações">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg>
       </button>
     </div>
@@ -821,12 +857,44 @@ button:disabled{opacity:.54}
       <svg viewBox="0 0 46 58" aria-hidden="true"><path d="M23 2v12" stroke="#e8eef5" stroke-width="2.5"/><path d="M12 16h22l-4 10 -7 28-7-28z" fill="#ffc531" stroke="#8a5a12" stroke-width="2" stroke-linejoin="round"/><path d="M16 22h14" stroke="#f26b1d" stroke-width="3"/></svg>
       <h1>PRUMO</h1>
     </div>
-    <p class="title-tag">Toque a obra do jeito certo: monte a equipe, programe as entregas e erga o prédio sem deixar o caixa zerar.</p>
-    <div class="title-chips"><span>🏢 <b>3</b> andares</span><span>💰 <b>R$ 42,5 mil</b></span><span>📅 <b>8</b> dias</span></div>
-    <button class="btn big" id="btnQuick">Jogar agora</button>
-    <button class="btn big" id="btnTitleStart">Personalizar o plano</button>
-    <p class="title-hint">Jogar agora usa equipe e entregas do plano rápido.</p>
+    <button class="navIcon homeSettings" data-settings aria-label="Configurações">⚙︎</button>
+    <p class="title-tag">Escolha uma obra, monte a equipe e entregue no prazo.</p>
+    <button class="btn big" id="btnTitleStart">Entrar no jogo</button>
   </div>
+  <section class="atlas" id="atlas" hidden>
+    <header class="atlasHead">
+      <button class="navIcon" id="mapBack" aria-label="Voltar">←</button>
+      <div><small>PRUMO</small><h2 id="mapTitle">Mapa de obras</h2></div>
+      <button class="navIcon" data-settings aria-label="Configurações">⚙︎</button>
+    </header>
+    <div id="world">
+      <div class="chart">
+        <div id="sea"><div id="earth">
+          <img alt="Mapa mundial" src="arte/mundo.svg" draggable="false">
+          <button id="cityPin" aria-label="Escolher obra em Passo Fundo"><b>01</b><span>Passo Fundo</span></button>
+        </div></div>
+        <button class="navIcon" id="worldZoom" aria-label="Mostrar mundo inteiro">−</button>
+      </div>
+      <footer class="mapFoot">
+        <small>AMÉRICA DO SUL &nbsp; / &nbsp; BRASIL</small>
+        <button id="cityCard">
+          <img alt="" src="arte/passo-fundo.webp">
+          <span><strong>Passo Fundo, RS</strong><br>3 andares · 8 dias</span><b>›</b>
+        </button>
+      </footer>
+    </div>
+    <article id="contract" hidden>
+      <div class="projectShot"><img alt="Vista do residencial de três andares concluído no jogo" src="arte/passo-fundo.webp"><span>OBRA 01</span></div>
+      <div class="brief">
+        <small>PASSO FUNDO &nbsp; / &nbsp; RS &nbsp; · &nbsp; BRASIL</small>
+        <h2>Residencial Araucária</h2>
+        <p>Construa e entregue os três andares com todas as inspeções aprovadas, sem deixar o caixa zerar.</p>
+        <div class="budget"><div>Caixa inicial<b id="missionCash"></b></div><div>Prazo<b id="missionDays"></b></div><div>Dificuldade<b>Inicial</b></div></div>
+        <p class="goal"><b>★ Bônus de <span id="missionBonus"></span></b><br>Conclua a estrutura do 1º andar até o fim do dia 2.</p>
+        <button class="btn big" id="planContract">Planejar obra</button>
+      </div>
+    </article>
+  </section>
   <div class="night-tag" id="nightTag">🌙 Fim de expediente — a obra dorme</div>
 
   <div class="dock">
@@ -892,7 +960,8 @@ button:disabled{opacity:.54}
           </select>
           <span class="hint" id="graphicsInfo" aria-live="polite"></span>
         </div>
-        <div class="sandbox-grid">
+        <label class="sboxLabel"><input id="sandboxFlag" type="checkbox"><span><b>Modo sandbox</b><small>Libera dinheiro de teste, eventos manuais e resgate quando o caixa zerar.</small></span></label>
+        <div class="sandbox-grid" id="sandboxTools" hidden>
           <button class="btn ghost" id="sbCash">+ R$ 10.000</button>
           <button class="btn ghost" id="sbDeliver">Forçar 3 entregas</button>
           <button class="btn ghost" id="sbPromo">Forçar promoção</button>
@@ -906,7 +975,8 @@ button:disabled{opacity:.54}
           <button class="btn ghost" id="sbReset">Resetar obra</button>
           <button class="btn ghost" id="sbBankrupt">Testar caixa zerando</button>
         </div>
-        <h3 style="font-size:21px;margin:13px 0 4px">Log da obra</h3>
+        <button id="quitProject" class="btn ghost" style="margin:10px 0" hidden>Sair para o mapa</button>
+        <h3 id="historyHead" style="font-size:21px;margin:13px 0 4px">Log da obra</h3>
         <div class="log" id="log"></div>
       </section>
     </div>
@@ -1163,8 +1233,8 @@ function bankrupt(label,amount,before){
   openModal("O caixa zerou",
     "<p>Não deu pra pagar <b>"+label+"</b> ("+fmt(amount)+") com "+fmt(before)+" em caixa. "+
     "O jogo <b>parou agora</b>: relógio congelado"+(fila>0?", fila de "+fila+" entrega(s) congelada":"")+
-    " e nenhuma cobrança nova. No protótipo, o resgate é grátis e fica na nota.</p>"+html,
-    [{label:"Empréstimo de teste +R$ 20.000",fn:()=>{
+    " e nenhuma cobrança nova.</p>"+html,
+    endOptions({label:"Empréstimo de teste +R$ 20.000",fn:()=>{
         const info=S.bankruptInfo||{shortfall:0,resumePhase:"dia"};
         S.cash=Math.max(1,20000-info.shortfall);S.stats.loan+=20000;
         S.finished=false;S.phase=info.resumePhase;S.bankruptInfo=null;
@@ -1172,8 +1242,7 @@ function bankrupt(label,amount,before){
         S.paused=false;syncPauseBtn();
         log("Empréstimo de resgate de "+fmt(20000)+" entrou"+(info.shortfall>0?" (quitou os "+fmt(info.shortfall)+" que faltavam)":"")+". Caixa: "+fmt(S.cash)+". A fila de entregas volta a andar.","money");
         refreshAll();
-      }},
-     {label:"Voltar ao planejamento",cls:"ghost",fn:resetGame}]);
+      }}));
 }
 
 /* ---------------- Log, balões, modal ---------------- */
@@ -1779,7 +1848,7 @@ function renderPlan(){
   $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Por dia <b>'+fmt(dailyBurn())+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
   $("planMini").classList.toggle("danger",available<=0);
   document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=CREW_LIMIT;});
-  $("planBack").style.display=P.step===0?"none":"";
+  $("planBack").textContent=P.step===0?"Missão":"Voltar";
   const next=$("planNext");
   next.disabled=false;
   if(P.step===0){
@@ -1855,7 +1924,7 @@ function renderPlan(){
   const basic=$("planBasic");if(basic)basic.onclick=basicPlan;
   const clear=$("planClear");if(clear)clear.onclick=clearPlan;
 }
-$("planBack").onclick=()=>{if(P.step>0){P.step--;renderPlan();}};
+$("planBack").onclick=()=>{if(P.step>0){P.step--;renderPlan();}else showAtlas(true);};
 $("planNext").onclick=()=>{
   if(P.step<PLAN_STEPS.length-1){P.step++;renderPlan();return;}
   startObra();
@@ -2510,8 +2579,7 @@ function winGame(){
   log("Prédio entregue: 3 andares inspecionados e aprovados.","good");
   openModal("Obra entregue!",starHTML+
     "<p>O prédio de 3 andares está pronto. Estrelas extras por entregar no prazo e por alcançar 9.000 pontos com 4 combinações ou mais, sem empréstimo. Pontuação: "+fmt(scoreValue)+".</p>"+html,
-    [{label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}},
-     {label:"Planejar de novo",cls:"ghost",fn:resetGame}]);
+    endOptions({label:"Continuar no sandbox",fn:()=>{S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");}}));
 }
 /* Derrota por caixa zerado é imediata: ver bankrupt(). */
 function resetGame(){
@@ -2590,7 +2658,7 @@ function tick(ts){
     }
   }
   if(S.board&&!S.board.open&&!S.paused)boardCheck();
-  if(!S.board?.open&&!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
+  if((!$("atlas")||$("atlas").hidden)&&!S.board?.open&&!$("planBg").classList.contains("show"))drawScene(sceneTime,ts/1000);
   uiTick+=dtReal;
   if(uiTick>0.18){uiTick=0;if(S.started&&!S.paused&&!S.finished)refreshHUD();}
   requestAnimationFrame(tick);
@@ -3915,9 +3983,10 @@ function renderDock(){
   el.querySelectorAll("[data-dock-char]").forEach(b=>b.onclick=()=>{goTab("personagens");$("charbtn-"+b.dataset.dockChar)?.closest(".card")?.scrollIntoView({block:"nearest"});});
 }
 let sheetOpen=null;
-const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Gráficos e testes"};
+const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Configurações"};
 function goTab(name,sub){
   sheetOpen=name;
+  $("sheetBg").classList.toggle("settingsOpen",name==="sandbox");
   $("sheetTitle").textContent=SHEET_TITLES[name]||name;
   ["equipe","entregas","personagens","sandbox"].forEach(id=>{$("tab-"+id).hidden=id!==name;});
   if(name==="entregas")setEntregasSub(sub||"materiais");
@@ -3925,6 +3994,7 @@ function goTab(name,sub){
   document.querySelectorAll("[data-dock]").forEach(x=>
     x.classList.toggle("on",x.dataset.dock===(name==="entregas"&&sub==="agenda"?"contratos":name)));
   if(name==="sandbox"){
+    syncSettings();
     const logEl=$("log");
     Array.from(logEl.children).forEach((el,i)=>{el.style.display=i<3?"":"none";});
   }
@@ -4408,7 +4478,7 @@ $("sbHireAll").onclick=()=>{
 $("sbPlan").onclick=()=>{
   if(S.started){
     openModal("Planejamento já executado",
-      "<p>A obra já começou: equipe, cotações e contratos estão valendo. Pra ajustar entregas, use o botão <b>Materiais</b>; pra replanejar do zero, resete a obra no Sandbox.</p>",
+      "<p>A obra já começou: equipe, cotações e contratos estão valendo. Pra ajustar entregas, use o botão <b>Materiais</b>; para replanejar, use as configurações do sandbox.</p>",
       [{label:"Entendi"}]);
     return;
   }
@@ -4552,7 +4622,66 @@ function drawBoard(){
   };
 }
 $("boardOpen").onclick=showBoard;
-$("btnQuick").onclick=()=>{openPlanning();basicPlan();startObra();};
+let sandboxEnabled=false;
+try{sandboxEnabled=localStorage.getItem("prumo.sandbox")==="1";}catch{}
+function syncSettings(){
+  $("sandboxFlag").checked=sandboxEnabled;
+  $("quitProject").hidden=!S.started;
+  $("sandboxTools").hidden=!sandboxEnabled||!S.started;
+  $("historyHead").hidden=$("log").hidden=!S.started;
+}
+$("sandboxFlag").onchange=e=>{
+  sandboxEnabled=e.target.checked;
+  try{localStorage.setItem("prumo.sandbox",sandboxEnabled?"1":"0");}catch{}
+  syncSettings();
+};
+document.querySelectorAll("[data-settings]").forEach(b=>b.onclick=()=>goTab("sandbox"));
+function frameMap(){
+  const sea=$("sea"),fit=sea.classList.contains("fit");
+  const earth=$("earth");
+  earth.style.width=fit?"100%":Math.max(sea.clientWidth,sea.clientHeight*2)+"px";
+  earth.style.height=fit?"auto":Math.max(sea.clientWidth/2,sea.clientHeight)+"px";
+  sea.scrollLeft=earth.offsetWidth*.3545-sea.clientWidth/2;
+  sea.scrollTop=earth.offsetHeight*.657-sea.clientHeight/2;
+  $("worldZoom").textContent=fit?"+":"−";
+  $("worldZoom").setAttribute("aria-label",fit?"Centrar em Passo Fundo":"Mostrar mundo inteiro");
+}
+function showAtlas(mission=false){
+  closeSheet();
+  $("planBg").classList.remove("show");
+  $("stage").classList.add("intro");
+  $("titleBg").hidden=true;$("atlas").hidden=false;
+  $("mapTitle").textContent=mission?"Missão":"Mapa de obras";
+  $("world").hidden=mission;$("contract").hidden=!mission;
+  if(mission){
+    $("missionCash").textContent=fmt(START_CASH);
+    $("missionDays").textContent=BASE_DEADLINE+" dias";
+    $("missionBonus").textContent=fmt(OBJECTIVE_BONUS);
+    $("contract").scrollTop=0;
+  }else frameMap();
+}
+$("quitProject").onclick=()=>{
+  closeSheet();
+  openModal("Sair da obra?","<p>Você perde o progresso desta partida e volta ao mapa.</p>",
+    [{label:"Continuar obra"},{label:"Sair para o mapa",cls:"ghost",fn:returnToMap}]);
+};
+function returnToMap(){
+  resetGame();
+  showAtlas();
+}
+function endOptions(extra){
+  const options=[{label:"Replanejar obra",fn:resetGame},{label:"Mapa de obras",cls:"ghost",fn:returnToMap}];
+  return sandboxEnabled?[extra,...options]:options;
+}
+$("btnTitleStart").onclick=()=>showAtlas();
+$("cityPin").onclick=$("cityCard").onclick=()=>showAtlas(true);
+$("planContract").onclick=()=>openPlanning();
+$("mapBack").onclick=()=>{
+  if(!$("contract").hidden){showAtlas();return;}
+  $("atlas").hidden=true;$("titleBg").hidden=false;
+};
+$("worldZoom").onclick=()=>{$("sea").classList.toggle("fit");frameMap();};
+window.addEventListener("resize",()=>{if(!$("atlas").hidden&&!$("world").hidden)frameMap();});
 
 /* ---------------- Início ---------------- */
 buildSprites();
@@ -4560,11 +4689,11 @@ resizeScene();
 buildCards();syncPauseBtn();updateOvertimeBtn();refreshAll();renderPlan();
 /* abertura sobre a cena viva; o planejamento vem depois do toque */
 function openPlanning(){
-  $("titleBg").hidden=true;$("stage").classList.remove("intro");
+  $("atlas").hidden=true;$("titleBg").hidden=true;$("stage").classList.remove("intro");
   $("planBg").classList.add("show");renderPlan();
   setTimeout(measureChrome,50);
 }
-$("btnTitleStart").onclick=openPlanning;
+
 document.querySelectorAll("[data-stock-tag]").forEach(b=>b.onclick=()=>{
   if(!S.started){toast("Planejamento primeiro","Os pedidos abrem quando a obra começar.");return;}
   goTab("entregas","materiais");

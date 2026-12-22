@@ -148,3 +148,21 @@ test("Atraso de blocos afeta pedreiros e preserva a estrutura paralela",()=>setu
   S.day++;
   assert.ok(frontRate("alvenaria").rate>0);
 `));
+
+test("Sandbox começa desligado e só oferece resgate quando ativado",()=>setup()(`
+  const rescue={label:"Resgate"};
+  assert.equal(sandboxEnabled,false);
+  assert.equal(endOptions(rescue).some(x=>x===rescue),false);
+  sandboxEnabled=true;
+  assert.ok(endOptions(rescue).includes(rescue));
+  sandboxEnabled=false;
+  assert.equal(endOptions(rescue).length,2);
+`));
+test("Nova missão começa sem contratações ou compras",()=>setup()(`
+  S=freshState();
+  assert.equal(S.started,false);
+  assert.equal(S.cash,START_CASH);
+  assert.equal(S.contracts.length+S.deliveries.length,0);
+  assert.ok(Object.values(S.crew).every(n=>n===0));
+  assert.ok(Object.values(S.chars).every(c=>!c.active));
+`));
