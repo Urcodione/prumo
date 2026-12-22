@@ -231,13 +231,30 @@ function init(){
   canvas.after(tagLayer);
   buildTextures();
   buildWorld();
+  const mode=document.getElementById("graphicsMode");
+  if(mode){
+    try{const saved=localStorage.getItem("prumo.graphics");
+      if(Object.hasOwn(PIXELS,saved))mode.value=saved;
+    }catch{}
+    mode.onchange=()=>{
+      try{localStorage.setItem("prumo.graphics",mode.value);}catch{}
+      resize();
+    };
+    document.getElementById("graphicsPanel").hidden=false;
+  }
   window.addEventListener("resize",resize);resize();
   gestures();
 }
+// Orçamento por quadro. A opção alta mantém a resolução física em telas 1,5K.
+const PIXELS={high:3800000,balanced:2100000,eco:1150000};
 function resize(){
   const r=stage.getBoundingClientRect();W.w=Math.max(1,r.width);W.h=Math.max(1,r.height);
-  const dpr=Math.min(1.65,window.devicePixelRatio||1,Math.sqrt(1150000/(W.w*W.h)));
-  renderer.setPixelRatio(dpr);renderer.setSize(W.w,W.h,false);
+  const mode=document.getElementById("graphicsMode")?.value||"high";
+  const dpr=Math.min(window.devicePixelRatio||1,Math.sqrt(PIXELS[mode]/(W.w*W.h)),
+    mode==="eco"?1.65:Infinity,renderer.capabilities.maxTextureSize/Math.max(W.w,W.h));
+  renderer.setDrawingBufferSize(W.w,W.h,dpr);
+  const info=document.getElementById("graphicsInfo");
+  if(info)info.textContent=canvas.width+" × "+canvas.height+" px · Se travar, reduza a resolução.";
   camera.aspect=W.w/W.h;camera.updateProjectionMatrix();CAMF.ready=false;
   if(measureChrome)measureChrome();
 }
