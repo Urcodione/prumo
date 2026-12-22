@@ -102,7 +102,7 @@ const CAM={sc:.2,cx:1090,cy:1150,ready:false};
 const USER={zoom:1,zoomT:1,px:0,py:0,pxT:0,pyT:0};
 function resize(){
   const r=stage.getBoundingClientRect();V.w=Math.max(1,r.width);V.h=Math.max(1,r.height);
-  DPR=Math.min(3,window.devicePixelRatio||1);
+  DPR=Math.min(2,window.devicePixelRatio||1);
   [cv,layer].forEach(c=>{c.width=Math.round(V.w*DPR);c.height=Math.round(V.h*DPR);});
   cv.style.width=V.w+"px";cv.style.height=V.h+"px";
   frame.frozen=null;CAM.ready=false;if(measureChrome)measureChrome();
@@ -157,7 +157,7 @@ function placeTagsArt(){
   for(let i=0;i<FLOORS;i++){
     const el=document.getElementById("floor-"+i);if(!el)continue;el.style.display=S.started?"":"none";
     const [sx,sy]=T(BUILD.x-390,BUILD.y-192-i*FLOOR_STEP-110);
-    const x=Math.max(el.offsetWidth+3,sx),key=Math.round(x)+","+Math.round(sy);if(el._k===key)continue;el._k=key;el.style.left=x+"px";el.style.top=sy+"px";
+    const x=Math.min(V.w-9,Math.max(el.offsetWidth+9,sx)),key=Math.round(x)+","+Math.round(sy);if(el._k===key)continue;el._k=key;el.style.left=x+"px";el.style.top=sy+"px";
   }
 }
 
