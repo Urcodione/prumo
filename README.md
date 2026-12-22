@@ -13,9 +13,9 @@ Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2,
 
 ## Continuar uma obra
 
-A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Uma nova partida sorteia outra equipe e pede confirmação antes de substituir a anterior. Limpar os dados locais apaga os saves.
+A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Na 3.10, cada cidade mantém o trio sorteado na primeira visita. A retomada conserva a sequência de sorteios da partida. Uma obra da 3.9 migra automaticamente no mesmo armazenamento local. Se o save for incompatível, um aviso aparece e a substituição exige confirmação. Limpar os dados locais apaga os saves.
 
-O mapa mostra a melhor classificação e o maior saldo por cidade. Em **Configurações**, ative **Campanha em sequência** para liberar a próxima cidade após uma entrega. O padrão mantém as seis cidades disponíveis. O sandbox libera o mapa e não registra recordes.
+O mapa mostra a melhor classificação e o maior saldo por cidade. No mapa ou em **Configurações**, ative **Campanha em sequência** para liberar a próxima cidade após uma entrega. O padrão mantém as seis cidades disponíveis. O sandbox libera o mapa e não registra recordes.
 
 ## Primeira obra
 
@@ -27,6 +27,8 @@ O mapa mostra a melhor classificação e o maior saldo por cidade. Em **Configur
 ### Montar um plano manual
 
 **Dimensionar equipe** sugere quantidades de acordo com os profissionais escolhidos. Pedreiros reservados só entram e passam a receber quando a primeira estrutura fica pronta. Até lá, a reserva pode ser reduzida sem custo em **Equipe**. Use **Gestão** para ver os profissionais disponíveis.
+
+A partir de Nova York, experimente **Comprar em lote** na agenda ou nos fornecedores. As cargas do plano inicial ficam 6% mais baratas em Nova York e 4% nas demais cidades avançadas. Você paga cerca de 50% na largada, 20% por entrega e 30% quatro dias depois de cada descarga. A carta Caixa ainda paga R$ 400. Alvos e trios deixam de render dinheiro, mas as combinações continuam valendo para a terceira estrela. Pedidos durante a execução seguem o preço normal.
 
 Compare o preço total, a entrada e o risco de atraso por carga. O valor após quatro dias é cobrado por entrega. A projeção reserva o custo de todos os contratos, incluindo boletos que venceriam depois da obra. Atrasos, remarcações e cartas podem mudar o saldo.
 
@@ -41,7 +43,7 @@ Os materiais indicam o consumo total antes de descontar o estoque inicial. A úl
 | Cidade e obra | Andares | Caixa inicial | Prazo | Concreto / ferro / blocos | Trios / pontos |
 |---|---:|---:|---:|---:|---:|
 | Passo Fundo · Residencial Araucária | 3 | R$ 39.700 | 8 dias | 90 / 120 / 900 | 4 / 4.500 |
-| Lisboa · Varandas do Tejo | 4 | R$ 53.800 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
+| Lisboa · Varandas do Tejo | 4 | R$ 57.000 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
 | Nova York · Hudson Lofts | 5 | R$ 74.600 | 10 dias | 170 / 230 / 1.700 | 10 / 5.500 |
 | Manaus · Jardins do Rio | 6 | R$ 111.000 | 17 dias | 192 / 270 / 1.980 | 12 / 6.000 |
 | Sapporo · Casa das Neves | 7 | R$ 118.000 | 16 dias | 252 / 336 / 2.240 | 15 / 6.500 |
@@ -53,9 +55,9 @@ Em **Sapporo**, a neve reduz em 25% a velocidade da estrutura e em 15% a da alve
 
 ## Antes de começar
 
-Na agenda, **Sem cartas** estima o saldo sem efeitos do tabuleiro. **Com boas cartas** soma os pagamentos de Caixa, metade dos alvos arredondada para baixo e a meta de trios da fase. Essa simulação não antecipa dinheiro e não inclui ganho de velocidade. A estimativa de descarga considera a fila e o limite do depósito. Atrasos, cartas, clima e decisões durante a obra podem alterar o resultado.
+Na agenda, **Sem cartas** estima o saldo sem efeitos do tabuleiro. **Com boas cartas** considera apenas Caixa no lote. No contrato comum, soma os pagamentos de Caixa, metade dos alvos arredondada para baixo e a meta de trios da fase. Essa simulação não antecipa dinheiro e não inclui ganho de velocidade. A estimativa de descarga considera a fila e o limite do depósito. Atrasos, cartas, clima e decisões durante a obra podem alterar o resultado.
 
-Em **Equipe**, a revisão de segurança custa R$ 180 por turno e reduz o risco de evento após a hora extra de 12% para 4%. Você pode silenciar a pergunta sobre hora extra e continuar autorizando manualmente.
+Em **Equipe**, a revisão de segurança custa R$ 180 por turno. No turno normal, reduz de 6% para 1% o risco de um servente ficar afastado até o meio-dia seguinte. Com hora extra, vale um único sorteio de incidente com risco de 12% ou 4% após a revisão. Durante uma decisão, apenas as respostas ficam disponíveis. Você pode silenciar a pergunta sobre hora extra e continuar autorizando manualmente.
 
 ## Como usar as cartas
 
@@ -67,7 +69,7 @@ O baralho tem uma carta de cada tipo por andar. Todos os pisos compartilham esse
 | Caixa | Paga R$ 400 ao concluir a etapa. |
 | Frete | Acelera a etapa em 5% e permite antecipar uma carga futura para hoje. |
 
-Cada sequência horizontal ou vertical de três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ atendido rende R$ 250. Cada combinação paga uma vez.
+No contrato comum, cada sequência horizontal ou vertical de três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ atendido rende R$ 250. Cada combinação paga uma vez.
 
 ## Como testar no celular
 
@@ -96,7 +98,7 @@ node --test prototype/crew.test.cjs prototype/board.test.cjs
 node prototype/balance.cjs 24
 ```
 
-O simulador compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
+O simulador compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Nas quatro cidades avançadas, também testa compra em lote sem efeitos das cartas. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
 
 ## Projeto e créditos
 

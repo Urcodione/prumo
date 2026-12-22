@@ -9,20 +9,21 @@ let outcome="";
 openModal=title=>outcome=title;
 showBoard=()=>{S.board.open=true;S.paused=true};
 const settle=settleCell,boost=boardMultiplier;
-console.log("Cidade | Estratégia | Prazo | Entregas | Dia médio de encerramento | Saldo médio | Bônus médio | Vitórias sem saldo");
+console.log("Cidade | Estratégia | Vitórias no prazo e com saldo | Total entregue | Dia médio de encerramento | Saldo médio | Bônus médio | Entregues sem saldo");
 for(let level=0;level<PROJECTS.length;level++){
  configureProject(level);
- for(let mode=0;mode<4;mode++){
+ for(let mode=0;mode<5;mode++){
+ if(mode===4&&level<2)continue;
  const list=[];
  for(let trial=0;trial<count;trial++){
  let seed=831+trial*2689;
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- Object.values(CHARACTERS).forEach(c=>c.id="");drawTeam();S=freshState();basicPlan();startObra();S.speed=4;
+ Object.values(CHARACTERS).forEach(c=>c.id="");drawTeam();S=freshState();basicPlan();if(mode===4){S.volume=true;rebuildPlanContracts()}startObra();S.speed=4;
  if(!S.started)throw Error("start");
  if(overrides[level])S.cash+=overrides[level]-START_CASH;
  const sol=Array.from({length:6},(_,i)=>S.board.cards.map((_,k)=>(i%3+Math.floor(k/3)*(i<3?1:2)+k%3)%3)).find(a=>Object.keys(S.board.targets).every(k=>a[k]===S.board.targets[k]));
- settleCell=mode===2?i=>{S.board.paid[i]=true}:settle;
- boardMultiplier=mode===2?(i,s)=>boost(i,s)?1:0:boost;
+ settleCell=(mode===2||mode===4)?i=>{S.board.paid[i]=true}:settle;
+ boardMultiplier=(mode===2||mode===4)?(i,s)=>boost(i,s)?1:0:boost;
  let deck=sol.slice(),rng=trial*3789+532;for(let i=deck.length-1;i>0;i--){rng=(Math.imul(rng,1664525)+1013904223)>>>0;const k=rng%(i+1);[deck[k],deck[i]]=[deck[i],deck[k]]}
  let frames=0,min=100000;
  while(!S.finished&&++frames<16000){
@@ -40,7 +41,7 @@ for(let level=0;level<PROJECTS.length;level++){
  list.push({day:S.day,cash:S.cash,bonus:S.board.earned,completed:outcome==="Obra entregue!",won:outcome==="Obra entregue!"&&S.cash>0&&S.day<=deadline(),debt:S.cash===0&&outcome==="Obra entregue!",min,lines:S.board.lines});
  }
  const avg=k=>Math.round(list.reduce((s,r)=>s+r[k],0)/count*10)/10;
- console.log(project.city,["metas","por tipo","sem efeitos","aleatório"][mode],list.filter(x=>x.won).length,list.filter(x=>x.completed).length,avg("day"),avg("cash"),avg("bonus"),list.filter(x=>x.debt).length);
+ console.log(project.city,["metas","por tipo","sem efeitos","aleatório","lote sem efeitos"][mode],list.filter(x=>x.won).length,list.filter(x=>x.completed).length,avg("day"),avg("cash"),avg("bonus"),list.filter(x=>x.debt).length);
  }
 }
 `,{console,document,window:{addEventListener:noop},performance,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop,count:+process.argv[2]||24,overrides:process.argv.slice(3).map(Number)})
