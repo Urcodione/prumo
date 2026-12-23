@@ -1,5 +1,23 @@
 # Histórico e playtests
 
+## Protótipo 3.14 · Custo das decisões
+
+Execute `node prototype/choices.cjs 6` para comparar 150 partidas com plano rápido, cartas de meta, seis sementes por estratégia e cidade. O dia médio inclui falências. As estratégias de reta final alugam a partir da conclusão da penúltima estrutura. Resultados da amostra em reais, arredondados.
+
+| Cidade e estratégia | Vitórias | Dia médio | Saldo médio | Mínimo médio |
+|---|---:|---:|---:|---:|
+| Dubai, base | 6/6 | 24 | 13.676 | 13.676 |
+| Dubai, bomba diária | 6/6 | 23,5 | 14.172 | 14.172 |
+| Dubai, bomba na reta final | 6/6 | 23,5 | 15.672 | 15.672 |
+| Dubai, grua diária | 6/6 | 23,8 | 11.342 | 11.342 |
+| Dubai, grua na reta final | 6/6 | 23,8 | 13.952 | 13.952 |
+| Nova York, verba inicial | 6/6 | 9,7 | 4.410 | 4.410 |
+| Nova York, por etapa | 5/6 | 9,5 | 4.878 | 2.267 |
+| Passo Fundo, base | 6/6 | 7 | 5.285 | 4.236 |
+| Passo Fundo, alteração do cliente | 4/6 | 7,3 | 4.109 | 3.203 |
+
+O mínimo mede o menor saldo observado por partida. A previsão sem cartas considera que as despesas podem vencer antes das medições do dia. A fiscalização acontece mesmo após aluguel ou revisão. A derrota reserva espaço para a ociosidade e mostra o aluguel pago. Obras sem calendário recebem os eventos a partir da semente salva. Contratos por etapa em andamento preservam o pagamento anterior. Registrar a mesma entrega duas vezes não duplica a carreira.
+
 ## Protótipo 3.13 · Contratos, carreira e desafio semanal
 
 O calendário usa a semente da obra. A fiscalização pode restringir aluguel e hora extra no turno sem revisão. Após hora extra, barreiras de R$ 240 permitem estender o turno apesar da reclamação. Aceitar a alteração do cliente custa R$ 450, reduz o ritmo da próxima inspeção em 25% e acrescenta R$ 850 ao pagamento. A carreira e os recordes semanais são locais.
