@@ -405,8 +405,8 @@ test("Campanha retém melhores resultados e ignora sandbox",()=>setup()(`
   const store={};
   globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v};
   S.cash=1200;rememberResult(3);
-  S.cash=2300;rememberResult(1);
-  S.practice=true;S.cash=9000;rememberResult(3);
+  S=freshState();S.started=true;S.cash=2300;rememberResult(1);
+  S=freshState();S.started=true;S.practice=true;S.cash=9000;rememberResult(3);
   const best=readRecords()[project.city];
   assert.equal(best.stars,3);assert.equal(best.cash,2300);
 `));
@@ -596,22 +596,22 @@ test("Nova York troca caixa por medições e paga o pedido do cliente uma vez",(
   configureProject(2);S=freshState();basicPlan();
   const initial=projectedFinal().final;
   selectTerms(true);
-  assert.equal(S.cash,START_CASH-7500);
-  assert.equal(projectedFinal().final,initial+1500);
+  assert.equal(S.cash,START_CASH-21000);
+  assert.equal(projectedFinal().final,initial+1000);
   S.started=true;const cash=S.cash;
   decisionBalloon=(id,title,body,buttons)=>buttons[0].fn();
   siteEvent("change");assert.equal(S.cash,cash-450);
   completeInsp(0);completeInsp(0);
-  assert.equal(S.cash,cash+MED_INSP+1800+400);
+  assert.equal(S.cash,cash+MED_INSP+4400+S.changePay-450);
   assert.equal(S.changePending,false);
 `));
 test("Bomba consome caixa uma vez e expira no próximo turno",()=>setup()(`
   S.board.open=false;S.board.cards[0]=0;
   const rate=stagePace("estrutura",1);
-  S.cash=419;assert.equal(rentMachine("pump"),false);
+  S.cash=75;assert.equal(rentMachine("pump"),false);
   S.cash=5000;assert.ok(rentMachine("pump"));
-  assert.equal(stagePace("estrutura",1),rate*1.3);
-  assert.equal(rentMachine("pump"),false);assert.equal(S.cash,4580);
+  assert.equal(stagePace("estrutura",1),rate*1.6);
+  assert.equal(rentMachine("pump"),false);assert.equal(S.cash,4925);
   S.day++;assert.equal(stagePace("estrutura",1),rate);
 `));
 test("Segunda grua exige carta e consome os blocos das duas frentes",()=>setup()(`
@@ -638,14 +638,53 @@ test("Semana vira na segunda às 3 UTC e o recorde não avança a campanha",()=>
   assert.notEqual(weekSpec(monday-1).date,weekSpec(monday).date);
   const w=weekSpec();configureProject(w.index);S=freshState(w.seed);S.week=w;S.started=true;
   S.cash=650;S.volume=false;S.stats.overtimeDays=1;rememberResult(2);assert.ok(!weekBest(w));
-  S.volume=true;S.stats.overtimeDays=0;rememberResult(2);S.cash=40;rememberResult(2);
+  S.volume=true;S.stats.overtimeDays=0;rememberResult(2);S=freshState(w.seed);S.started=true;S.week=w;S.volume=true;S.cash=40;rememberResult(2);
   assert.equal(weekBest(w).cash,650);assert.equal(Object.keys(readRecords()).length,0);
   assert.ok(career().badges.weekly);assert.equal(Object.keys(career().people).length,0);
 `));
 test("Carreira inclui substituídos uma vez e ignora treino",()=>setup(true)(`
   const data={};globalThis.localStorage={getItem:k=>data[k]??null,setItem:(k,v)=>data[k]=v};
   noteHire("jorge");noteHire("jorge");S.chars.jorge.active=false;rememberResult(3);
-  S.practice=true;rememberResult(3);
+  rememberResult(3);S.practice=true;rememberResult(3);
   assert.equal(career().people[CHARACTERS.jorge.id].count,1);
   assert.ok(career().badges.perfect);
+`));
+
+test("Fiscalização ocorre mesmo com aluguel ou revisão antes das 8h",()=>setup()(`
+  S.board.open=false;S.board.cards[0]=0;
+  S.calendar.audit=S.day;S.hour=7;assert.ok(rentMachine("pump"));
+  const rate=stagePace("estrutura",1);S.hour=8;
+  let count=0;decisionBalloon=(id,t,b,buttons)=>{assert.equal(id,"audit");count++;buttons[1].fn()};
+  timedEvents();timedEvents();assert.equal(count,1);
+  assert.equal(stagePace("estrutura",1),rate*.9);
+  S.calendar.auditSeen=false;S.restricted=null;S.safetyDay=S.day;
+  timedEvents();assert.ok(S.calendar.auditSeen);assert.equal(count,1);
+  assert.equal(stagePace("estrutura",1),rate);
+`));
+test("Cliente exige espaço real e equipe até o pagamento variável",()=>setup()(`
+  decisionBalloon=(id,t,b,buttons)=>buttons[0].fn();
+  S.stock.blocos=401;siteEvent("change");assert.equal(S.cash,42000);
+  S.stock.blocos=400;S.crew.pedreiro=1;siteEvent("change");assert.equal(S.cash,42000);
+  S.crew.pedreiro=3;siteEvent("change");assert.equal(capacity("blocos"),400);
+  assert.equal(effectiveCrewCount("pedreiro"),2);
+  completeInsp(0);assert.equal(capacity("blocos"),500);assert.equal(effectiveCrewCount("pedreiro"),3);
+  const offers=Array.from({length:50},(_,i)=>{S.shiftSeed=i;return clientPay()});
+  assert.ok(Math.min(...offers)<450&&Math.max(...offers)>450);
+`));
+test("Grua antecipa uma carga sem criar material nem apagar boleto",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);S.stock.blocos=250;
+  const d={mat:"blocos",dueDay:2,qty:100,status:"agendada",costDue:70,boletoDue:35};
+  S.deliveries=[d];assert.ok(rentMachine("crane"));assert.equal(d.dueDay,1);
+  assert.equal(S.stock.blocos,250);assert.equal(d.costDue,70);assert.equal(d.boletoDue,35);
+  S.stats.idleCost=12;S.stats.billsPaid=9999;S.stats.promoPaid=8888;S.stats.rescheduleFees=500;
+  const html=cashBreakdown(10000);assert.ok(html.includes("Ociosidade acumulada")&&html.includes(fmt(12)));
+  assert.ok(html.includes("Aluguel")&&html.includes(fmt(145)));
+`));
+test("Calendário da 3.12 migra sem novo sorteio e preserva eventos já vistos",()=>setup()(`
+  delete S.calendar;S.shiftSeed=91;migrateCalendar(S);
+  assert.deepEqual(S.calendar,eventCalendar(91));S.calendar.auditSeen=true;
+  migrateCalendar(S);assert.ok(S.calendar.auditSeen);
+  delete S.calendar;S.day=7;S.phase="noite";migrateCalendar(S);
+  assert.equal(S.calendar.audit,8);assert.equal(S.calendar.change,8);
+  delete S.contractVersion;S.byStage=true;assert.equal(inspectionPay(),MED_INSP+1800);
 `));

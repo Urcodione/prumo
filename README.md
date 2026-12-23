@@ -11,12 +11,14 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-## Novidades da 3.13
+## Como jogar a 3.14
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. O treino não conta.
-- Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 7.500 e paga mais R$ 1.800 por inspeção. Concluir os cinco andares rende R$ 1.500 a mais, se o caixa aguentar até lá.
-- Em **Equipe**, alugue uma bomba por R$ 420 (+30% na estrutura) ou uma segunda grua por R$ 550 (segunda frente de alvenaria a 60%, com carta, blocos e pelo menos dois pedreiros). Vale um aluguel por turno, sem renovação automática.
+- Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 21.000 e paga mais R$ 4.400 por inspeção. Concluir os cinco andares rende R$ 1.000 a mais, se o caixa aguentar até lá.
+- Em **Equipe**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
+- A fiscalização verifica a revisão mesmo com aluguel ativo. Sem regularizar, o ritmo de estrutura e alvenaria cai 10% no turno e ficam bloqueados novos aluguéis e pedidos de hora extra.
+- O cliente oferece de R$ 350 a R$ 1.950 na próxima aprovação. A alteração custa R$ 450, ocupa espaço para 100 blocos, desloca um pedreiro de apoio e reduz o ritmo da próxima vistoria em 65%.
 - Fiscalização, ruído após hora extra e mudança de planta trazem novas escolhas. Cada inspeção aprovada mostra quanto entrou no caixa.
 
 ## Continuar uma obra
@@ -122,6 +124,7 @@ Com Node.js 20 ou superior, execute na raiz
 ```sh
 node --test prototype/crew.test.cjs prototype/board.test.cjs
 node prototype/balance.cjs 24
+node prototype/choices.cjs 6
 ```
 
 O simulador compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Nas quatro cidades avançadas, também testa compra em lote sem efeitos das cartas. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
