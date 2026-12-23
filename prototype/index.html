@@ -4630,12 +4630,15 @@ function placeTag(id,x,y,anchor){
 function placeTags(){
   const labels=[];
   for(const k of ["ferro","concreto","blocos"]){
-    const [x,y]=stockAnchor(k);
+    const [anchor,y]=stockAnchor(k);
+    // Agrupe após o ajuste lateral, inclusive em telas estreitas e com a câmera girada.
+    const pad=$("tag-"+k).offsetWidth/2+6;
+    const x=anchor>=-pad&&anchor<=CW+pad?clamp(anchor,pad,CW-pad):anchor;
     let top=y;
     for(const other of labels.slice().sort((a,b)=>b.y-a.y)){
-      if(Math.abs(other.x-x)<84&&Math.abs(other.y-top)<34)top=other.y-34;
+      if(Math.abs(other.x-x)<Math.max(84,pad+other.pad)&&Math.abs(other.y-top)<34)top=other.y-34;
     }
-    labels.push({x,y:top});placeTag("tag-"+k,x,top);
+    labels.push({x,y:top,pad});placeTag("tag-"+k,x,top);
   }
   for(let i=0;i<FLOORS;i++){
     const p=P3(BLD.x0-.3,i*FH+FH*.55,BLD.z1+.6);

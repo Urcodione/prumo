@@ -11,13 +11,15 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-## As seis cidades na 3.18
+## As seis cidades na 3.19
 
-![Capturas da cena 3D de Passo Fundo, Lisboa, Nova York, Manaus, Sapporo e Dubai](docs/imagens/cidades-318.webp)
+![Passo Fundo, Lisboa e Nova York na primeira linha. Manaus, Sapporo e Dubai na segunda.](docs/imagens/cidades-319.webp)
 
-Nas capturas de teste, compare as fachadas de Lisboa, as janelas acesas de Nova York e os vidros da torre de Dubai. Os bairros 3D acompanham os horizontes ilustrados com o Higgsfield. O canteiro ganhou texturas de concreto, sombras de contato e detalhes nos caminhões e uniformes. A luz acompanha a hora e o clima. Em Sapporo, as copas e os telhados também ficam cobertos de neve. A cena 3D carrega um panorama por vez e mantém a paisagem geométrica se a imagem falhar.
+As capturas de teste mostram a obra em andamento. Cada contrato tem sua própria disposição de ruas, lotes e vegetação. Compare as araucárias de Passo Fundo com a calçada de Lisboa, os píeres de Nova York, os trapiches de Manaus, o passeio nevado de Sapporo e o canal de Dubai.
 
-## Como jogar a 3.18
+A cada vistoria, os andaimes sobem e revelam a fachada. Os vidros usam uma amostra do panorama ilustrado com o Higgsfield quando a plataforma permite. Se a imagem falhar, a cena preserva a paisagem em 3D e o reflexo padrão.
+
+## Como jogar a 3.19
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
