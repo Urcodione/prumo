@@ -342,13 +342,62 @@ function plane(x0,x1,z0,z1,material,y=0,rep){
   if(rep)scaleUV(g,(x1-x0)/rep,(z1-z0)/rep);
   const m=M(g,material,false,true);m.position.set((x0+x1)/2,y,(z0+z1)/2);scene.add(m);return m;
 }
+// Uma única imagem decodificada por cidade. O bairro geométrico cobre falhas de carga.
+const winterMaterials=new WeakMap();
+const snowCover={value:0};
+function winterSurface(base){
+  if(winterMaterials.has(base))return winterMaterials.get(base);
+  const m=base.clone();
+  winterMaterials.set(base,m);
+  m.onBeforeCompile=shader=>{
+    shader.uniforms.prumoSnow=snowCover;
+    shader.fragmentShader="uniform float prumoSnow;\n"+shader.fragmentShader.replace("#include <normal_fragment_maps>",
+      `#include <normal_fragment_maps>
+       float slope=dot(normal,viewMatrix[1].xyz);
+       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.80,.91,1.),prumoSnow*smoothstep(.05,.58,slope));`);
+  };
+  return m;
+}
+function cityView(night,warm){
+  snowCover.value=S.snowing?1:0;
+  const slug=G.prumoCityArt();
+  if(!slug){dyn.view?.remove();dyn.slug=null;dyn.far.visible=true;return;}
+  if(dyn.slug!==slug){
+    dyn.slug=slug;
+    dyn.far.visible=true;
+    dyn.view?.remove();
+    const img=dyn.view=new Image();
+    img.alt="";img.hidden=true;img.className="prumo-horizon";
+    img.style.cssText="position:absolute;pointer-events:none;max-width:none;mask-image:linear-gradient(transparent,#000 8%);";
+    img.onload=()=>{
+      if(dyn.view!==img)return;
+      img.hidden=false;dyn.far.visible=false;frame.freeze=null;
+    };
+    // A coluna esquerda é ocupada pelos comandos da obra.
+    if(["dubai","hudson","lisboa","manaus"].includes(slug))img.style.transform="scaleX(-1)";
+    canvas.before(img);
+    const path="arte/cenario/"+slug+".webp";
+    img.src=G.PRUMO_SCENERY?.[path]||path;
+  }
+  const horizon=project(7.6,0,-6.6)[1];
+  const width=Math.round(Math.max(W.w*1.16,W.h*.65)),height=Math.round(width*9/16);
+  const bottom=Math.max(height*.62,horizon+height*(slug==="dubai" ? .29 : slug==="hudson" ? .21 : .14));
+  const x=Math.round((W.w-width)*(slug==="lisboa" ? .03 : .5)+Math.sin(USER.yaw)*(width-W.w)*.46-USER.px*1.5);
+  const el=dyn.view;
+  el.style.width=width+"px";el.style.height=height+"px";
+  el.style.left=Math.min(0,Math.max(W.w-width,x))+"px";el.style.top=Math.round(bottom-height)+"px";
+  el.style.opacity=String(.95-night*.64-(S.raining ? .12 : 0));
+  el.style.filter="sepia("+Math.round(warm*35)+"%) brightness("+Math.round(100-night*48)+"%)";
+}
 function buildWorld(){
   
   /* chão: gramado, lote de terra, calçadas e rua */
   dyn.grassMat=mat("#ffffff",{map:TEX.grass,r:.95});
   dyn.dirtMat=mat("#ffffff",{map:TEX.dirt,r:.96});
   dyn.asphaltMat=mat("#ffffff",{map:TEX.asphalt,r:.88});
-  plane(-60,80,-40,40,dyn.grassMat,-.02,16);
+  dyn.far=new THREE.Group();scene.add(dyn.far);
+  dyn.far.add(plane(-60,80,-40,-6.6,dyn.grassMat,-.02,16));
+  plane(-60,80,-6.6,40,dyn.grassMat,-.02,16);
   plane(-6,26,3.9,10.5,dyn.dirtMat,0,5.5);
   const walkMat=mat("#ffffff",{map:TEX.walk,r:.9});
   for(const [a,b] of [[-60,9.8],[12.04,12.47],[14.6,80]]){
@@ -443,15 +492,16 @@ function waterCooler(p,x,z){
 }
 /* O fundo e a praça usam a mesma projeção do canteiro. */
 function neighborhood(){
-  const white=mat("#e6e0cd"),blue=mat("#526a79"),leaf=mat("#ffffff",{vc:true,flat:true});
+  const white=mat("#e6e0cd"),blue=mat("#526a79"),leaf=winterSurface(mat("#ffffff",{vc:true,flat:true}));
   const curb=mat("#c4beb2"),sand=mat("#d7b586");
   for(let i=0;i<15;i++){
     const x=-14+3.4*i,z=-9-hash(i+74)*4,w=1.7+hash(i+33)*1.37,h=2.5+hash(i+51)*6;
-    B(scene,x,x+w,0,h,z,z+2.35,dyn.cityMat,{cast:false});
-    B(scene,x-.04,x+w+.04,h,h+.14,z-.05,z+2.4,white,{cast:false});
-    B(scene,x+.34,x+w*.7,h,h+.45,z+.32,z+1.32,blue,{cast:false});
-    for(let y=.8;y<h-.16;y+=1.12)B(scene,x,x+w,y,y+.065,z+2.34,z+2.48,white,{cast:false});
+    B(dyn.far,x,x+w,0,h,z,z+2.35,dyn.cityMat,{cast:false});
+    B(dyn.far,x-.04,x+w+.04,h,h+.14,z-.05,z+2.4,white,{cast:false});
+    B(dyn.far,x+.34,x+w*.7,h,h+.45,z+.32,z+1.32,blue,{cast:false});
+    for(let y=.8;y<h-.16;y+=1.12)B(dyn.far,x,x+w,y,y+.065,z+2.34,z+2.48,white,{cast:false});
   }
+  batchRigid(dyn.far);
   plane(-12,32,-6.65,-5.31,dyn.asphaltMat,.01,3);
   for(let i=0;i<28;i++){
     const x=-9+i*1.32,m=M(treeGeo(66+i,i%4===1),leaf,false,true);
@@ -485,7 +535,7 @@ function backdrop(){
   const hillM=mat("#7fa673",{flat:true,r:1});
   [[-30,-34,18,6],[-4,-40,24,8],[22,-36,20,6.5],[46,-38,22,7]].forEach(([x,z,r,h],i)=>{
     const g=new THREE.SphereGeometry(r,10,6,0,TAU,0,Math.PI/2);g.scale(1,h/r,.6);jitter(g,i*9,.6);
-    const m=M(g,hillM,false,false);m.position.set(x,-.1,z);scene.add(m);});
+    const m=M(g,hillM,false,false);m.position.set(x,-.1,z);dyn.far.add(m);});
   /* vizinhança: rua de trás e casas baixas (janelas acendem à noite) */
   dyn.homeWindow=mat("#436782",{e:"#ffbf59",ei:0});
   dyn.cityMat=new THREE.MeshStandardMaterial({color:"#ffffff",map:TEX.cityDay,roughness:.85,emissive:"#ffffff",emissiveMap:TEX.cityNight,emissiveIntensity:0});
@@ -499,7 +549,7 @@ function backdrop(){
     house(x+.6,-3.0-hash(i*4)*.5,1.35,1.2,1.0+hash(i*8)*1.2,walls[(i+3)%walls.length],roofs[Math.floor(hash(i*2)*roofs.length)],i+40);
   }
   /* árvores atrás do lote e nas laterais */
-  const treeM=mat("#ffffff",{vc:true,flat:true,r:.9});
+  const treeM=winterSurface(mat("#ffffff",{vc:true,flat:true,r:.9}));
   const spots=[];
   for(let i=0;i<16;i++)spots.push([-4+i*1.45+(hash(i)-.5)*.5,3.25+hash(i*3)*.35,i%5===2]);
   [[-1.6,6.0],[-2.4,8.2],[-1.2,9.3],[17.4,5.2],[16.6,7.4],[18.2,9.1],[-3.4,13.9],[3.2,14.2],[9.6,14.0],[16.8,14.1],[21.5,13.9],[-7.5,14.3]].forEach(([x,z],i)=>spots.push([x,z,i%4===1]));
@@ -510,7 +560,7 @@ function backdrop(){
 }
 function house(x,z,w,d,h,wall,roof,seed){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
-  const wm=mat(wall,{r:.9}),rm=mat(roof,{r:.75,flat:true});
+  const wm=mat(wall,{r:.9}),rm=winterSurface(mat(roof,{r:.75,flat:true}));
   B(g,-w/2,w/2,0,h,-d/2,d/2,wm);
   const sh=new THREE.Shape();sh.moveTo(-w/2-.12,0);sh.lineTo(w/2+.12,0);sh.lineTo(0,.5);sh.lineTo(-w/2-.12,0);
   const rg=new THREE.ExtrudeGeometry(sh,{depth:d+.24,bevelEnabled:false});rg.translate(0,h,-d/2-.12);
@@ -1367,6 +1417,7 @@ function frame(now,realNow){
   const sx=lerp(-12,12,t),sy=lerp(15,22,Math.sin(t*Math.PI))*(1-night*.4);
   sun.position.set(7.5+sx,sy,8+11);sun.target.position.set(7.5,0,7.5);
   const warm=td.warm||0;
+  cityView(night,warm);
   sun.color.set("#fff4e2").lerp(new THREE.Color(td.morning?"#ffc58a":"#ff9f63"),warm*.8);
   sun.intensity=(S.raining?.9:2.7)*(1-night*.92);
   hemi.intensity=(S.raining?1.14:1.15)*(1-night*.22);

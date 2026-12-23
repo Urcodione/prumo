@@ -6,6 +6,11 @@
 const G=window;
 const Q=location.search;
 const ART="arte/";
+G.prumoCityArt=()=>({"Passo Fundo":"passo-fundo",Lisboa:"lisboa","Nova York":"hudson",Manaus:"manaus",Sapporo:"sapporo",Dubai:"dubai"})[project.city];
+// No pacote offline o mapa de imagens é injetado neste módulo.
+if(typeof assets!=="undefined") G.PRUMO_SCENERY=Object.fromEntries(
+  Object.entries(assets).filter(([path])=>path.startsWith("arte/cenario/"))
+);
 const TAU=Math.PI*2;
 const cl01=t=>Math.max(0,Math.min(1,t));
 const lp=(a,b,t)=>a+(b-a)*t;
