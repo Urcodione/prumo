@@ -1,5 +1,14 @@
 # Histórico e playtests
 
+## Protótipo 3.13 · Contratos, carreira e desafio semanal
+
+O calendário usa a semente da obra. A fiscalização pode restringir aluguel e hora extra no turno sem revisão. Após hora extra, barreiras de R$ 240 permitem estender o turno apesar da reclamação. Aceitar a alteração do cliente custa R$ 450, reduz o ritmo da próxima inspeção em 25% e acrescenta R$ 850 ao pagamento. A carreira e os recordes semanais são locais.
+
+- 52 testes automatizados. Os 672 cenários de `node prototype/balance.cjs 24` mantiveram os resultados agregados da 3.12 com contrato padrão, sem aluguel e recusando os novos custos.
+- Nova York, 120 simulações adicionais com pagamento por etapa. Cartas aleatórias subiram de 17 para 21 vitórias em 24. Com metas, ambos os contratos venceram 24 de 24. Com lote e sem efeitos das cartas, o saldo médio passou de R$ 465 para R$ 1.965.
+- Seis semanas a partir de 21/12/2026, plano rápido, metas e lote quando exigido. Cinco entregas no prazo com a equipe inicial. Em Sapporo, com Luiz e nove combinações dos outros dois profissionais, as três com Rita entregaram no dia 15. Resultado específico desse sorteio e estratégia.
+- Navegador em tela estreita, retomada do desafio e do pedido do cliente, pagamento, aluguel e conquistas. Sem validação física no Android.
+
 ## Protótipo 3.12 · Horizonte 1
 
 A primeira visita ao mapa sugere Passo Fundo e mantém todas as cidades disponíveis. Missão e planejamento apresentam o quadro antes da largada. O HUD discrimina custo acumulado no dia, ritmo de perda e equipes sem frente. A falência destaca compromissos e custos em reais.

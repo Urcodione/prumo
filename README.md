@@ -11,6 +11,14 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
+## Novidades da 3.13
+
+- No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
+- **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. O treino não conta.
+- Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 7.500 e paga mais R$ 1.800 por inspeção. Concluir os cinco andares rende R$ 1.500 a mais, se o caixa aguentar até lá.
+- Em **Equipe**, alugue uma bomba por R$ 420 (+30% na estrutura) ou uma segunda grua por R$ 550 (segunda frente de alvenaria a 60%, com carta, blocos e pelo menos dois pedreiros). Vale um aluguel por turno, sem renovação automática.
+- Fiscalização, ruído após hora extra e mudança de planta trazem novas escolhas. Cada inspeção aprovada mostra quanto entrou no caixa.
+
 ## Continuar uma obra
 
 A partir da versão 3.9, **Continuar** recupera a última obra iniciada no aparelho. A partida volta pausada, com os mesmos profissionais, cartas, estoque e compromissos. Há uma vaga de salvamento automático. Na 3.11, cada cidade conserva a previsão inicial e os alvos do quadro até uma entrega válida. Reiniciar ou trocar os profissionais mantém esses sorteios. O sandbox não libera uma nova sequência. A retomada conserva a sequência de sorteios da partida. Uma obra da 3.9 migra automaticamente no mesmo armazenamento local. Se o save for incompatível, um aviso aparece e a substituição exige confirmação. Limpar os dados locais apaga os saves.
