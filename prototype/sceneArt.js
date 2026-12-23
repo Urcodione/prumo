@@ -657,6 +657,31 @@ async function start(){
     .art-scene .char-card.off .cbonus{font-size:0}
     .art-scene .char-card.off .cbonus::before{content:"+ contratar";font-size:10px}
     .art-scene .dock-btn,.art-scene .pill-hud{border-radius:13px}
+    /* Aço pintado, esmalte âmbar e marfim, mantendo as áreas de toque. */
+    .art-scene .hud-pills .pill-hud,.art-scene #idleHud,.art-scene #boardOpen,
+    .art-scene #shiftLink,.art-scene #siteDock .char-card,.art-scene #siteDock .dock-btn,
+    .art-scene #btnSpeed{
+      background:linear-gradient(165deg,#304958,#172f40 75%);
+      border:1px solid #78909a;border-radius:10px;
+      box-shadow:inset 0 1px #ffffff28,0 2px 0 #0e2534,0 4px 8px #101f2a35;
+      text-shadow:0 1px 1px #00162680
+    }
+    .art-scene #siteDock .char-card{border-left:4px solid var(--c)}
+    .art-scene #siteDock .char-card .portrait{box-shadow:0 0 0 1px #ffdd9c}
+    .art-scene #siteDock .char-card .cbonus{font-size:11px;color:#b9efdc}
+    .art-scene #siteDock .dock-btn svg,.art-scene #siteDock .dock-btn img.art-ico{
+      background:#ffffff0f;border-radius:8px;color:#ffdc93;box-shadow:inset 0 0 0 1px #f9d99f46
+    }
+    .art-scene #idleHud,.art-scene #boardOpen,.art-scene #shiftLink{
+      border-radius:7px;font-weight:700;box-shadow:0 2px 4px #1826354d
+    }
+    .art-scene #shiftLink{border-left:4px solid #fbb247;color:#ffdc93}
+    .art-scene #boardOpen{border-left:4px solid #80ced1}
+    .art-scene .objective-chip{border-radius:10px;background:linear-gradient(#fff8e4,#fae8c4);box-shadow:0 2px 0 #ac6b25,0 4px 10px #44342530}
+    .art-scene #siteDock .dock-btn:active,.art-scene #siteDock .char-card:active{background:#345567;box-shadow:inset 0 2px 5px #08182180}
+    .art-scene #siteDock{background:linear-gradient(transparent,#1a2c38a6 27%,#112736 98%)}
+    .art-scene #btnPause.on{background:linear-gradient(#329972,#18634f);border:2px solid #9edbc4;box-shadow:0 3px 0 #103f37}
+
     .art-scene .clock-pill .time.paused #hudClock{animation:none;color:#ffbe45}
     .art-scene .stock-tag{border:1px solid #ffffff80;background:#10263bed;color:#fff;box-shadow:0 2px 4px #0b1a2e42}
     .art-scene .s3bar{height:8px;border-radius:4px;background:#0b1a2e}
