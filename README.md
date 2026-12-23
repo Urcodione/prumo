@@ -11,13 +11,14 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-## Como jogar a 3.15
+## Como jogar a 3.16
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
-- Às 17h, **Planejar amanhã** permite antecipar uma carga ou reservar revisão, equipamento ou hora extra conforme a situação. A reserva só é cobrada na manhã seguinte se ainda for possível. Também dá para manter o plano.
-- Uma frente parada pode ceder parte da equipe por R$ 45 até o fim do dia. Se a carga chegar cedo, os trabalhadores cedidos só voltam amanhã. Em turnos sem decisões pela manhã, dá para priorizar uma frente por R$ 30 (+20% nela e −20% na outra).
-- No início da vistoria, receba 97% da medição imediatamente ou espere a aprovação para receber 100%. A inspeção é obrigatória nos dois casos. O recibo distingue o custo direto estimado de cada andar das saídas de caixa da obra entre medições.
+- Toque no atalho do turno para abrir **Equipe**. As ordens permanentes ficam salvas nesta obra. Reserve uma máquina por manhã, peça revisão em dias de fiscalização ou ative apoio automático. A reserva protege uma diária em caixa. A opção de reta final pode antecipar o concreto e sua cobrança.
+- O fechamento das 17h reúne as ações do dia sem parar o relógio. No painel, escolha a prioridade, confira promoções e planeje amanhã. Uma reserva avulsa de equipamento tem preferência sobre a automática.
+- O remanejamento é gratuito. Quem está ocioso pode dar até 30% de ritmo à outra frente e volta assim que o material chega. O valor exibido representa tempo ocioso reaproveitado, sem redução da folha.
+- A medição só pede uma decisão com menos de duas diárias em caixa ou contrato por etapa. Receba 97% agora ou 100% na aprovação. Nos demais casos, o valor integral entra automaticamente na aprovação. O recibo separa preço de tabela, mão de obra estimada, saídas reais e ociosidade.
 - Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 13.500 e paga mais R$ 2.900 por inspeção. Concluir os cinco andares rende R$ 1.000 a mais, se o caixa aguentar até lá.
 - Em **Equipe**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Em Passo Fundo, os bônus são +10% e +30%, respectivamente. Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
 - A fiscalização verifica a revisão mesmo com aluguel ativo. Sem regularizar, há uma taxa de R$ 35, o ritmo de estrutura e alvenaria cai 10% no turno e ficam bloqueados novos aluguéis e pedidos de hora extra.
@@ -127,9 +128,9 @@ Com Node.js 20 ou superior, execute na raiz
 ```sh
 node --test prototype/crew.test.cjs prototype/board.test.cjs
 node prototype/balance.cjs 24
-node prototype/choices.cjs 24 0,1,2,3,4,5 lote,sem,veteranos,janela
+node prototype/choices.cjs 24 0,1,2,3,4,5 ignorar,gestao
 node prototype/choices.cjs 24 2 etapa,adiantar
-node prototype/choices.cjs 24 5 mover
+node prototype/choices.cjs 24 5 livre
 ```
 
 O simulador `balance.cjs` compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Nas quatro cidades avançadas, também testa compra em lote sem efeitos das cartas. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
