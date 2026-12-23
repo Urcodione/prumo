@@ -899,6 +899,7 @@ button:disabled{opacity:.54}
 .resultDetails summary{padding:12px 4px;cursor:pointer;font-size:14px;color:#c7deed}
 #idleHud,#idleTeam{background:#0d263fee;color:#f1f8ff;border:1px solid #577696;font-size:12px;border-radius:10px;padding:6px 9px;line-height:1.35;text-align:left;margin-top:6px;font-weight:600}
 #idleHud:not([hidden]){display:block;width:fit-content;max-width:100%}
+#moveTeam[hidden]{display:none!important}
 #idleHud b,#idleTeam b{color:#ffcf73}
 .boardPreview{padding:8px 10px;background:#102b45;border:1px solid #365b76;border-radius:12px;font-size:12px;line-height:1.35;color:#deedf9}
 .boardPreview div{display:flex;gap:4px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
@@ -1071,12 +1072,12 @@ button:disabled{opacity:.54}
     <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
     <div class="sheet-body">
       <section id="tab-equipe">
-        <div id="idleTeam"></div>
+        <div id="idleTeam"></div><button class="btn small" hidden id="moveTeam">Remanejar equipe</button>
         <div id="absentTeam" class="absent" hidden></div>
         <div class="terms"><b>Alugar até o fim do turno</b>
           <div class="companyNav"><button id="pumpBtn">Bomba · R$ 75<small>+60% na estrutura</small><small id="pumpState"></small></button>
-          <button id="craneBtn">2ª grua · R$ 145<small>+110% alvenaria · +25% estrutura</small><small id="craneState"></small></button></div>
-          <small>Um aluguel por turno, pago agora, sem estorno. A grua exige 2 pedreiros e pode abrir outra alvenaria a 60% do ritmo. Carga antecipada mantém cobrança e risco de atraso.</small>
+          <button id="craneBtn">2ª grua · R$ 145<small><span id="craneBoost">+110% alvenaria · +25% estrutura</span></small><small id="craneState"></small></button></div>
+          <small><span id="rentMath"></span> Um aluguel por turno, pago agora, sem estorno. A grua exige 2 pedreiros e pode abrir outra alvenaria a 60% do ritmo. Carga antecipada mantém cobrança e risco de atraso.</small>
         </div>
         <div class="cards" id="crewCards"></div>
         <div class="card" style="margin-top:10px">
@@ -1268,7 +1269,15 @@ function drawTeam(saved,preview=false){
    if(portraits[id])CHAR_IMG[k]=portraits[id];
  });
 }
-const renewal=k=>CHARACTERS[k].salary/7*(k==="jorge"?1-CHARACTERS[k].extra/100:1);
+const baseRenewal=k=>CHARACTERS[k].salary/7*(k==="jorge"?1-CHARACTERS[k].extra/100:1);
+function careerRate(k){
+  if(S.week||S.practice||sandboxEnabled)return 0;
+  return Math.min(5,career().people[CHARACTERS[k].id]?.count||0)*.02;
+}
+const renewal=k=>baseRenewal(k)*(1-careerRate(k));
+function loyalty(k){
+  return careerRate(k)?" · −"+Math.round(careerRate(k)*100)+"% ("+fmt(baseRenewal(k)-renewal(k))+"/dia)":"";
+}
 const STAGES=[
   {id:"estrutura",name:"Estrutura",days:1.5,crew:"armador"},
   {id:"alvenaria",name:"Alvenaria",days:1.5,crew:"pedreiro"},
@@ -1280,7 +1289,7 @@ const storageAvailable=typeof document.createElement==="function";
 const DAY_START=7,DAY_END=18,OVERTIME_END=20,DAY_SECONDS=60;
 const PROJECTS=[
   {city:"Passo Fundo",region:"RS · Brasil",name:"Residencial Araucária",level:"Inicial",image:"arte/passo-fundo.webp",floors:3,days:8,cash:39700,needs:[30,40,300],tip:"Coordene as primeiras entregas e evite estoques lotados."},
-  {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:57000,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
+  {city:"Lisboa",region:"Portugal",name:"Varandas do Tejo",level:"Média",image:"arte/lisboa.webp",floors:4,days:9,cash:58500,needs:[32,42,315],tip:"Reserve caixa para a renovação da equipe na segunda semana."},
   {city:"Nova York",region:"Estados Unidos",name:"Hudson Lofts",level:"Difícil",image:"arte/hudson.webp",floors:5,days:10,cash:74600,needs:[34,46,340],tip:"O consumo de aço é alto. Distribua as carretas para não lotar a baia."},
   {city:"Manaus",region:"AM · Brasil",name:"Jardins do Rio",level:"Chuva contínua",image:"arte/manaus.webp",floors:6,days:17,cash:111000,needs:[32,45,330],climate:"rain",tip:"Chuva diária reduz estrutura e alvenaria em 35%. Decida no primeiro dia se vale cobrir o estoque até a entrega."},
   {city:"Sapporo",region:"Japão",name:"Casa das Neves",level:"Neve",image:"arte/sapporo.webp",floors:7,days:16,cash:118000,needs:[36,48,320],climate:"snow",tip:"Neve constante. Estrutura −25%, alvenaria −15%. Reforce os armadores e escalone as cargas de aço."},
@@ -1331,7 +1340,7 @@ function eventCalendar(seed){
 }
 function freshState(seed=Math.floor(Math.random()*4294967296)){
   return {
-    rng:seed,shiftSeed:seed,volume:false,calendar:eventCalendar(seed),contractVersion:2,
+    rng:seed,shiftSeed:seed,volume:false,calendar:eventCalendar(seed),contractVersion:3,
     started:false,phase:"planejamento",cash:START_CASH,day:1,hour:DAY_START,speed:1,paused:true,
     nightT:0,overtime:false,overtimeRisk:false,deadlineBonus:0,
     stock:{concreto:MATERIALS.concreto.start,ferro:MATERIALS.ferro.start,blocos:MATERIALS.blocos.start},
@@ -1395,6 +1404,7 @@ function effectiveCrewCount(role){
   let n=S.crew[role]||0;
   if(S.sentHome[role]===S.day)n=0;
   if(role==="pedreiro"&&S.changePending&&S.changePay&&n>1)n--;
+  if(S.move?.day===S.day&&S.move.from===role)n=Math.max(0,n-S.move.qty);
   if(role==="servente")n=Math.max(0,n-S.injuredServentes);
   return n;
 }
@@ -1440,14 +1450,14 @@ function spendOptional(amount,label){
     toast("Sem caixa","<b>"+label+"</b> custa "+fmt(amount)+" e o caixa tem "+fmt(S.cash)+".");
     refreshAll();return false;
   }
-  S.cash-=amount;return true;
+  S.paidOut=(S.paidOut||0)+amount;S.cash-=amount;return true;
 }
 /* Retorna false se o pagamento zerou o caixa (derrota imediata);
    o valor é considerado pago pelo empréstimo de resgate, se aceito. */
 function spendMandatory(amount,label){
   if(amount<=0||S.finished)return !S.finished;
   const before=S.cash;
-  S.cash-=amount;
+  S.paidOut=(S.paidOut||0)+amount;S.cash-=amount;
   if(S.cash<=0){
     S.cash=0;
     bankrupt(label,amount,before);
@@ -1542,6 +1552,7 @@ let decisionWasPaused=false,activePrompt=null,storageWarned=false;
 function decisionBalloon(id,title,body,buttons,priority,delivery){
   if(S.finished||!S.started)return false;
   if(decisionQueue.some(q=>q.id===id)||balloons[id])return true;
+  if(buttons.filter(b=>!b.disabled).length>1)S.actionDay=S.day;
   decisionQueue.push({id,title,body,buttons,delivery,priority:priority===undefined?5:priority});
   decisionQueue.sort((a,b)=>a.priority-b.priority);
   if(!S.decisionOpen){
@@ -1636,12 +1647,12 @@ function rentalLoad(k){
     S.deliveries.filter(d=>d.mat===mat&&["agendada","atrasada"].includes(d.status)&&d.dueDay<=S.day).reduce((s,d)=>s+d.qty,0);
   return S.stock[mat]+inbound+load.qty<=capacity(mat)?load:null;
 }
-function rentMachine(k){
+function rentMachine(k,reserved=false){
   const item=RENTAL[k];
   if(!item||rentReason(k)||!spendOptional(item.fee,item.name))return false;
   S.rentalSpent=rentalCost()+item.fee;
   (S.rental??={})[S.day]=k;dirty=true;
-  const load=rentalLoad(k);
+  const load=reserved?null:rentalLoad(k);
   if(load){load.dueDay=S.day;load.seq=99;log(item.name+" · carga de "+MATERIALS[load.mat].name+" antecipada para hoje.","money");}
   log(item.name+" até o fim do turno · −"+fmt(item.fee),"money");
   refreshAll();boardCheck();return true;
@@ -1655,9 +1666,11 @@ function stagePace(stageId,frontCount){
   let pace=(1/st.days)*cf*sup;
   if(stageId==="estrutura"&&rented()==="pump")pace*=1.60;
   if(rented()==="crane"&&effectiveCrewCount("pedreiro")>=2){
-    if(stageId==="alvenaria")pace*=2.1;
-    if(stageId==="estrutura")pace*=1.25;
+    if(stageId==="alvenaria")pace*=FLOORS===3?1.30:2.1;
+    if(stageId==="estrutura")pace*=FLOORS===3?1.10:1.25;
   }
+  if(S.move?.day===S.day&&stageId===S.move.target)pace*=1+Math.min(.30,(S.sentHome[S.move.from]===S.day?0:Math.min(S.move.qty,S.crew[S.move.from]))*.06);
+  if(S.focus?.day===S.day)pace*=S.focus.key===stageId?1.2:.8;
   if(S.restricted===S.day)pace*=.90;
   if(stageId==="alvenaria"&&S.chars.pedro.active)pace*=1+CHARACTERS.pedro.extra/100;
   if(S.snowing)pace*=stageId==="estrutura"?.75:.85;
@@ -1760,7 +1773,7 @@ function addContract(mat,trucks,cadence,startValue,fromPlanning){
       log("Contrato de "+MATERIALS[mat].name.toLowerCase()+" não fechou: entrada de "+fmt(c.upfront)+" sem caixa ("+fmt(S.cash)+"). Ninguém dá crédito escondido.","bad");
       return null;
     }
-    S.cash-=c.upfront;c.paidUpfront=true;S.stats.spentMaterials+=c.upfront;
+    S.paidOut=(S.paidOut||0)+c.upfront;S.cash-=c.upfront;c.paidUpfront=true;S.stats.spentMaterials+=c.upfront;
   }
   S.contracts.push(c);
   calc.dates.forEach(day=>{
@@ -1944,8 +1957,8 @@ function boardScenario(base){
   const bonus=FLOORS*PAY.cash+(S.volume?0:Math.floor(FLOORS/2)*PAY.target+starLines()*PAY.line);
   return {bonus,final:base+bonus};
 }
-function initialCash(){return START_CASH-(S.byStage?4200*FLOORS:0);}
-function inspectionPay(){return MED_INSP+(S.byStage?(S.contractVersion===2?4400:1800):0);}
+function initialCash(){return START_CASH-(S.byStage?2700*FLOORS:0);}
+function inspectionPay(){return MED_INSP+(S.byStage?(S.contractVersion===3?2900:S.contractVersion===2?4400:1800):0);}
 function projectedFinal(){
   /* Simula o caixa dia a dia: entradas, entregas, boletos a +4 dias,
      diárias, medições (estrutura + inspeção), reserva de chuva,
@@ -2200,7 +2213,7 @@ function planStepHTML(step){
         '<img src="'+CHAR_IMG[k]+'" alt="'+c.name+'">'+
         '<span class="cname">'+c.name+(career().people[c.id]?" ★":"")+'</span><span class="crole">'+role+"</span>"+
         '<span class="cbonus">'+bonus+"</span>"+
-        '<span class="csal">'+fmt(c.salary)+" · 7 dias<br>Dia 8+ · "+fmt(renewal(k))+"<br>"+(active?"na obra ✓":"Selecionar")+"</span></button>";
+        '<span class="csal">'+fmt(c.salary)+" · 7 dias<br>Dia 8+ · "+fmt(renewal(k))+loyalty(k)+"<br>"+(active?"na obra ✓":"Selecionar")+"</span></button>";
     };
     const crewCards=Object.keys(CREW).map(k=>{
       const c=CREW[k],n=S.crew[k];
@@ -2292,7 +2305,7 @@ function newYorkTerms(){
   if(project!==PROJECTS[2])return "";
   return '<div class="terms"><b>Contrato · Nova York</b><div class="companyNav">'+
     [false,true].map(stage=>'<button data-terms="'+Number(stage)+'" aria-pressed="'+(stage===!!S.byStage)+'">'+
-      (stage?'Por etapa':'Verba inicial')+'<small>'+fmt(START_CASH-(stage?4200*FLOORS:0))+' na largada<br>+'+fmt(MED_INSP+(stage?4400:0))+' por vistoria</small></button>').join("")+
+      (stage?'Por etapa':'Verba inicial')+'<small>'+fmt(START_CASH-(stage?2700*FLOORS:0))+' na largada<br>+'+fmt(MED_INSP+(stage?2900:0))+' por vistoria</small></button>').join("")+
     '</div><small>Por etapa, você recebe '+fmt(200*FLOORS)+' a mais no total, mas precisa financiar o início.</small></div>';
 }
 function selectTerms(stage){
@@ -2427,7 +2440,7 @@ function startObra(replaceSave=false){
     toast("Sem caixa pra largada","Entradas + salários somam "+fmt(tot.upfront+salaries)+" e o caixa é "+fmt(S.cash)+".");
     return;
   }
-  S.cash-=tot.upfront+salaries;
+  S.paidOut=tot.upfront+salaries;S.cash-=tot.upfront+salaries;
   S.stats.spentMaterials+=tot.upfront;
   S.contracts.forEach(c=>{if(!c.cancelled)c.paidUpfront=true;});
   S.deliveries.forEach(d=>{if(d.status==="preview")d.status="agendada";});
@@ -2774,6 +2787,11 @@ function idleInfo(){
   idle.armador=(fr.struct===null||structBlocked)?effectiveCrewCount("armador"):0;
   idle.pedreiro=(fr.mason===null||masonBlocked)?effectiveCrewCount("pedreiro"):0;
   idle.servente=(fr.struct!==null&&!structBlocked)||(fr.mason!==null&&!masonBlocked)?0:effectiveCrewCount("servente");
+  const m=S.move;
+  if(m?.day===S.day&&S.sentHome[m.from]!==S.day&&
+     (m.target==="estrutura"?fr.struct===null||structBlocked:fr.mason===null||masonBlocked)){
+    idle[m.from]+=Math.min(m.qty,S.crew[m.from]);
+  }
   const rate=Object.keys(CREW).reduce((sum,k)=>sum+idle[k]*CREW[k].daily,0);
   const people=Object.values(idle).reduce((sum,n)=>sum+n,0);
   return{idle,rate,people,blocked:!anyWork&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)};
@@ -2852,18 +2870,18 @@ function completeMason(idx){
 }
 function showReceipt(floor,pay){
   const el=$("inspectionStamp");
-  el.innerHTML="<b>✓ "+floor+"º andar aprovado</b><strong>+"+fmt(pay)+"</strong>";
+  el.innerHTML="<b>✓ "+floor+"º andar aprovado</b><strong>+"+fmt(pay)+"</strong><small>"+S.lastReceipt.report+"</small>";
   el.hidden=false;
   el.getAnimations?.().forEach(a=>a.cancel());
-  el.animate?.([{transform:"translateY(12px) scale(.88)",opacity:0},{transform:"translateY(0) scale(1.04)",opacity:1,offset:.13},{transform:"scale(1)",opacity:1,offset:.82},{transform:"translateY(-12px)",opacity:0}],{duration:2100,fill:"forwards"});
+  el.animate?.([{transform:"translateY(12px) scale(.88)",opacity:0},{transform:"translateY(0) scale(1.04)",opacity:1,offset:.13},{transform:"scale(1)",opacity:1,offset:.82},{transform:"translateY(-12px)",opacity:0}],{duration:3700,fill:"forwards"});
 }
 function completeInsp(idx){
   const f=S.floors[idx];
   if(f.done||S.finished)return;
-  const pay=inspectionPay()+(S.changePending?(S.changePay??850):0);
+  const pay=(f.advance?0:inspectionPay())+(S.changePending?(S.changePay??850):0);
   S.changePending=false;
   f.insp=1;f.done=true;S.cash+=pay;
-  S.lastReceipt={floor:idx+1,pay};
+  S.lastReceipt={floor:idx+1,pay,report:floorReport(idx)};
   S.currentFloor=S.floors.findIndex(x=>!x.done);
   if(S.currentFloor<0)S.currentFloor=FLOORS;
   log("Inspeção aprovada no "+(idx+1)+"º andar. Medição paga pelo cliente: +"+fmt(pay)+".","good");
@@ -2973,6 +2991,7 @@ function startNextDay(){
     }else log("Hora extra sem incidente. Risco do turno de "+Math.round(risk*100)+"%.","good");
   }
   updateOvertimeBtn();refreshAll();
+  applyTomorrow();
   /* renovação semanal na segunda-feira */
   if(S.day>1&&Object.keys(S.chars).some(k=>S.chars[k].active&&S.day-S.chars[k].since===7)&&S.renewalDoneFor!==S.day&&!S.finished){
     S.renewalDoneFor=S.day;
@@ -2988,7 +3007,7 @@ function weeklyRenewal(){
   const st=activeStage();
   log("Fim da semana de contrato. Daqui pra frente os personagens custam por dia ("+fmt(daily)+"/dia no total), sem cobrança única.","warn");
   decisionBalloon("renewal","Renovação semanal",
-    "<p>Contratos vencendo: <b>"+active.map(k=>CHARACTERS[k].name).join(", ")+"</b>. A renovação agora é <b>diária</b>: "+fmt(daily)+"/dia somando todo mundo"+
+    "<p>Contratos vencendo: <b>"+active.map(k=>CHARACTERS[k].name+loyalty(k)).join(", ")+"</b>. A renovação agora é <b>diária</b>: "+fmt(daily)+"/dia somando todo mundo"+
     (active.includes("jorge")?" (desconto de renovação incluído)":"")+".</p>"+
     (st?"<p>A etapa em andamento é <b>"+st.name.toLowerCase()+"</b>: é a hora de trocar o bônus pelo que ajuda agora, ou dispensar quem não rende mais.</p>":""),
     [{label:"Renovar no diário ("+fmt(daily)+"/dia)",fn:()=>{
@@ -3021,7 +3040,7 @@ function offerPromo(){
     [{label:canAfford(promo)?"Aceitar "+fmt(promo):"Aceitar (sem caixa)",disabled:!canAfford(promo),fn:()=>{
         S.promoPending=false;
         if(!spendOptional(promo,"promoção de blocos"))return;
-        S.stats.promoPaid=promo;S.stats.spentMaterials+=promo;S.stats.orders+=3;
+        S.stats.promoPaid=(S.stats.promoPaid||0)+promo;S.stats.spentMaterials+=promo;S.stats.orders+=3;
         for(let i=0;i<3;i++)spawnTruck("blocos",100,0,null,i*1.1);
         log("Promoção aceita: 3 muncks de blocos a caminho por "+fmt(promo)+". Prepare o depósito.","money");
         refreshAll();
@@ -3065,7 +3084,7 @@ function additiveOffer(){
         log("Aditivo recusado. A área reservada segue vazia e o plano, intacto.");
       }}],4);
 }
-function clientPay(){return 350+((Math.imul(S.shiftSeed^97,2654435761)>>>8)%9)*200;}
+function clientPay(){return 350+((Math.imul(S.shiftSeed^97^(S.repeatDay===S.day?S.day:0),2654435761)>>>8)%9)*200;}
 function capacity(k){return MATERIALS[k].cap-(k==="blocos"&&S.changePending&&S.changePay?100:0);}
 function siteEvent(id){
   const cal=S.calendar;
@@ -3074,10 +3093,10 @@ function siteEvent(id){
     if(S.safetyDay===S.day){log("Fiscalização ✓ regular · revisão já feita.","good");toast("Fiscalização ✓ regular","Revisão já feita");return;}
     decisionBalloon(id,"Fiscalização no canteiro","Sem revisão, estrutura e alvenaria perdem 10% do ritmo hoje. Novos aluguéis e pedidos de hora extra ficam bloqueados até amanhã.",[
       {label:"Fazer revisão · "+fmt(safetyCost),disabled:!canAfford(safetyCost),fn:()=>{if(spendOptional(safetyCost,"revisão fiscal")){S.safetyDay=S.day;if(S.overtime)S.overtimeRisk=4;updateOvertimeBtn();refreshAll();}}},
-      {label:"Aceitar restrição · −10% hoje",cls:"light",fn:()=>{S.restricted=S.day;updateOvertimeBtn();refreshAll();}}
+      {label:"Restrição · −10% e taxa de R$ 35",cls:"light",fn:()=>{S.restricted=S.day;if(!spendMandatory(35,"taxa de fiscalização"))return;updateOvertimeBtn();refreshAll();}}
     ],3);
   }else if(id==="change"){
-    decisionBalloon(id,"Cliente pediu nova vistoria","Pague "+fmt(450)+" agora e receba "+fmt(clientPay())+" na aprovação. Até lá, reserve 100 vagas de blocos e 1 pedreiro de apoio. A próxima vistoria fica 65% mais lenta.",[
+    decisionBalloon(id,"Cliente pediu nova vistoria","Pague "+fmt(450)+" agora e receba "+fmt(clientPay())+" na aprovação. Até lá, reserve 100 vagas de blocos e 1 pedreiro de apoio. A próxima vistoria fica 65% mais lenta e pode atrasar a entrega em um dia.",[
       {label:S.stock.blocos>400?"Libere "+Math.ceil(S.stock.blocos-400)+" vagas de blocos":effectiveCrewCount("pedreiro")<2?"Exige 2 pedreiros":!canAfford(450)?"Sem caixa":"Aceitar · pagar "+fmt(450),disabled:!canAfford(450)||S.stock.blocos>400||effectiveCrewCount("pedreiro")<2,fn:()=>{
         if(S.stock.blocos<=400&&effectiveCrewCount("pedreiro")>=2&&spendOptional(450,"alteração de planta")){S.changePay=clientPay();S.changePending=true;refreshAll();}
       }},
@@ -3090,6 +3109,101 @@ function siteEvent(id){
     ],3);
   }
 }
+// A equipe cedida continua na folha. A volta é automática no fim do turno.
+function supportMove(){
+  if(S.phase!=="dia"||S.finished||S.move?.day===S.day)return null;
+  const a=frontRate("estrutura"),b=frontRate("alvenaria");
+  if((a.rate>0)===(b.rate>0))return null;
+  const from=a.rate>0?"pedreiro":"armador",qty=Math.ceil(effectiveCrewCount(from)*.75);
+  if(!qty)return null;
+  return {from,qty,day:S.day,target:a.rate>0?"estrutura":"alvenaria"};
+}
+function moveCrew(m){
+  if(!m||S.finished||S.move?.day===S.day||!spendOptional(45,"remanejamento"))return;
+  S.move=m;dirty=true;
+  log(m.qty+" em apoio à "+m.target+" até o fim do turno. Custo "+fmt(45)+".","good");
+  refreshAll();
+}
+function offerMove(){
+  const m=supportMove();if(!m)return;
+  S.moveAsked=S.day;
+  decisionBalloon("move","Remanejar equipe?",m.qty+" "+CREW[m.from].name.toLowerCase()+" sem frente custam "+fmt(m.qty*CREW[m.from].daily)+"/dia. Em apoio à "+m.target+" dão +"+Math.min(30,m.qty*6)+"% de ritmo. Quem mudar só volta amanhã, mesmo se chegar material.",[
+    {label:"Mover até amanhã · "+fmt(45),disabled:!canAfford(45),fn:()=>moveCrew(m)},
+    {label:"Manter disponíveis",cls:"light"}],4);
+}
+function planTomorrow(){
+  S.plannedDay=S.day;
+  const day=S.day+1,buttons=[],burn=dailyBurn();
+  const load=freights().find(d=>d.dueDay>day&&!d.excess&&S.stock[d.mat]+d.qty<=capacity(d.mat));
+  if(load)buttons.push({label:"Antecipar "+MATERIALS[load.mat].name+" do dia "+load.dueDay+" · "+fmt(load.costDue||0)+" na entrega"+(load.boletoDue?" + boleto "+fmt(load.boletoDue):""),fn:()=>{
+    load.dueDay=day;load.seq=99;dirty=true;log("Carga antecipada para o dia "+day+".","money");
+  }});
+  const k=S.floors.at(-2).struct>=1&&fronts().struct!==null?"pump":fronts().mason!==null?"crane":"pump";
+  if(fronts().struct!==null||fronts().mason!==null&&k==="crane"){
+    if(k!=="crane"||S.crew.pedreiro>=2)buttons.push({label:"Reservar "+RENTAL[k].name.toLowerCase()+" · "+fmt(RENTAL[k].fee),fn:()=>{S.tomorrow={day,k};}});
+  }
+  const overtime=Math.round((burn-CRANE_RENT)*.5);
+  if(!S.overtime&&!S.muteOvertime&&behindSchedule()&&canAfford(overtime+burn))buttons.push({label:"Hora extra amanhã · até "+fmt(overtime)+" · risco 12%",fn:()=>{S.tomorrow={day,k:"extra",limit:overtime};}});
+  if(canAfford(safetyCost))buttons.push({label:"Revisão amanhã · "+fmt(safetyCost),fn:()=>{S.tomorrow={day,k:"review"};}});
+  if(!buttons.length)return;
+  buttons.push({label:"Manter o plano",cls:"light"});
+  decisionBalloon("tomorrow","Planejar amanhã · dia "+day,"Caixa "+fmt(S.cash)+" · folha e grua hoje "+fmt(burn)+". Escolha uma ação. Reservas são cobradas de manhã se houver caixa e frente, sem antecipar carga extra.",buttons,6);
+}
+function applyTomorrow(){
+  const p=S.tomorrow;if(!p||p.day!==S.day)return;
+  delete S.tomorrow;
+  if(p.k==="review"&&canAfford(safetyCost)){safetyBriefing();return;}
+  if(p.k==="extra"){
+    const price=Math.round((dailyBurn()-CRANE_RENT)*.5);
+    if(price<=p.limit&&canAfford(price)&&!shiftLimited()){authorizeOvertime();return;}
+  }
+  if(p.k!=="review"&&p.k!=="extra"&&rentMachine(p.k,true))return;
+  log("Reserva cancelada sem cobrança por falta de caixa ou de frente.","warn");
+  toast("Reserva cancelada","Sem cobrança");
+}
+function measurement(i){
+  const f=S.floors[i],full=inspectionPay(),now=Math.round(full*.97);
+  f.offered=true;
+  decisionBalloon("measure","Medição · "+(i+1)+"º andar","Caixa "+fmt(S.cash)+" · custo diário "+fmt(dailyBurn())+". Antecipar custa "+fmt(full-now)+". A vistoria continua obrigatória. Extras só na aprovação.",[
+    {label:"Receber agora · "+fmt(now),fn:()=>{
+      if(f.advance||f.done)return;
+      f.advance=now;S.cash+=now;log("Medição antecipada · +"+fmt(now)+" no "+(i+1)+"º andar.","money");refreshAll();
+    }},
+    {label:"Na aprovação · "+fmt(full),cls:"light"}
+  ],2,i);
+}
+function floorReport(idx){
+  const f=S.floors[idx],spent=S.paidOut||0,idle=S.stats.idleCost;
+  const out=spent-(S.lastOut||0),lost=Math.round(idle-(S.lastIdle||0));
+  S.lastOut=spent;S.lastIdle=idle;
+  const days=Math.max(0,(S.day-1+(S.hour-7)/11-(f.began??0))).toFixed(1).replace(".",",");
+  const materials=Object.keys(MATERIALS).reduce((n,k)=>n+MATERIALS[k].perFloor*unitPrice(k),0);
+  const text=(f.began==null?"":days+" d · ")+"Custo direto estimado "+fmt(materials+(f.labor||0))+" (materiais e produção)"+
+    "<br>Desde a medição anterior · saídas "+fmt(out)+" · ociosidade "+fmt(lost)+(f.advance?"<br>Já antecipado "+fmt(f.advance):"");
+  log((idx+1)+"º andar · "+text,"money");
+  return text;
+}
+function longEvent(){
+  const slot=S.day-(8+(S.shiftSeed%3));
+  if(FLOORS<6||slot<0||slot%3||S.repeatDay===S.day||S.hour<10)return false;
+  S.repeatDay=S.day;
+  const kind=(slot/3+(S.shiftSeed>>>8)%3)%3;
+  if(kind===0)siteEvent("audit");
+  else if(kind===1&&!S.changePending)siteEvent("change");
+  else offerPromo();
+  return true;
+}
+function focusShift(){
+  S.focusAsked=S.day;
+  const choices=[];
+  for(const [key,name] of [["estrutura","Estrutura"],["alvenaria","Alvenaria"]]){
+    const r=frontRate(key);
+    if(r.rate>0)choices.push({label:name+" · "+(r.floor+1)+"º andar",fn:()=>{S.focus={day:S.day,key};refreshAll();}});
+  }
+  if(!choices.length)return;
+  decisionBalloon("focus","Prioridade dos serventes","Até o fim do dia, a frente escolhida ganha 20% de ritmo e a outra perde 20%, mesmo se abrir depois. Custo de realocação "+fmt(30)+".",
+    [...choices.map(b=>({...b,fn:()=>{if(spendOptional(30,"prioridade dos serventes"))b.fn();}})),{label:"Dividir o apoio",cls:"light"}],5);
+}
 function timedEvents(){
   if(S.phase!=="dia"||S.finished)return;
   const c=S.calendar;
@@ -3100,6 +3214,15 @@ function timedEvents(){
     if(!c.noiseSeen&&S.lastOvertime===S.day-1&&!S.overtime&&S.hour>=7.5)siteEvent("noise");
     else if(!c.auditSeen&&S.day>=c.audit&&S.hour>=8)siteEvent("audit");
     else if(!c.changeSeen&&S.day>=c.change&&S.hour>=13)siteEvent("change");
+    else if(longEvent())return;
+    else if(S.board&&S.hour>=17&&S.plannedDay!==S.day&&!S.floors.every(f=>f.mason>=1))planTomorrow();
+    else if(S.board&&S.hour>=13&&S.hour<16&&S.focusAsked!==S.day&&S.actionDay!==S.day&&canAfford(30)&&effectiveCrewCount("servente")>0)focusShift();
+    else if(S.board&&S.hour>=9&&S.hour<16&&S.moveAsked!==S.day&&canAfford(45)){
+      const m=supportMove();
+      if(!m)S.stall=null;
+      else if(S.stall?.day!==S.day||S.stall.from!==m.from)S.stall={...m,hour:S.hour};
+      else if(S.hour-S.stall.hour>=.65)offerMove();
+    }
   }
 }
 
@@ -3185,7 +3308,7 @@ function winGame(){
     S.freePlay=true;S.finished=false;S.phase="dia";S.paused=false;syncPauseBtn();
     log("Modo livre: a obra acabou, o canteiro segue aberto pra testar o que quiser.");
   }});
-  const receipt=S.lastReceipt?'<div class="paidFloor">✓ '+S.lastReceipt.floor+'º andar aprovado · +'+fmt(S.lastReceipt.pay)+'</div>':"";
+  const receipt=S.lastReceipt?'<div class="paidFloor">✓ '+S.lastReceipt.floor+'º andar aprovado · +'+fmt(S.lastReceipt.pay)+'<br><small>'+(S.lastReceipt.report||'')+'</small></div>':"";
   const medals=S.unlocked?.length?'<p class="resultTip">Conquistas · '+S.unlocked.join(" · ")+'</p>':"";
   const weekly=S.week?'<p class="resultTip">Desafio semanal · '+(weekMessage()||(S.weekRecord?"Novo recorde!":"Meta cumprida"))+'</p>':"";
   if(S.week)buttons.splice(0,buttons.length,{label:"Repetir desafio",cls:"resultMain",fn:()=>openWeek()},{label:"Mapa de obras",cls:"ghost",fn:returnToMap});
@@ -3248,12 +3371,22 @@ function simulateStep(dtReal){
         return true;
       });
       if(S.pendingCrew.length!==beforeArrivals)refreshAll();
+      const ready=fronts().insp;
+      if(ready!==null&&!S.freePlay&&!S.floors[ready].offered&&frontRate("inspecao").rate>0)measurement(ready);
+      if(S.decisionOpen)return;
       const parallel=rented()==="crane"&&effectiveCrewCount("pedreiro")>=2?secondWall():-1;
       [["estrutura","struct",completeStruct],["alvenaria","mason",completeMason],["inspecao","insp",completeInsp]].forEach(function(spec){
         const r=frontRate(spec[0]);
         if(r.floor===null||r.rate<=0)return;
         const f=S.floors[r.floor];
+        if(spec[1]==="insp"&&!S.freePlay&&!f.offered)return;
+        if(spec[1]==="struct")f.began??=S.day-1+(S.hour-7)/11;
         const dP=Math.min(r.rate*dayFrac,1-f[spec[1]],...Object.keys(MATERIALS).filter(k=>MATERIALS[k].stage===spec[0]).map(k=>S.stock[k]/MATERIALS[k].perFloor));
+        if(spec[1]!=="insp"){
+          const role=spec[1]==="struct"?"armador":"pedreiro";
+          const share=role==="pedreiro"&&parallel>=0 ? .625 : 1;
+          f.labor=(f.labor||0)+effectiveCrewCount(role)*CREW[role].daily*share*dP/r.rate;
+        }
         consumeForProgress(spec[0],dP);
         f[spec[1]]+=dP;
         if(f[spec[1]]>=1-1e-10){f[spec[1]]=1;settleCell(r.floor*3+BOARD_KEYS.indexOf(spec[1]));spec[2](r.floor);}
@@ -3264,6 +3397,7 @@ function simulateStep(dtReal){
         const rate=stagePace("alvenaria")*.6*boost*(S.raining&&!project.climate ? .65 : 1);
         const amount=Math.min(rate*dayFrac,1-wall.mason,S.stock.blocos/MATERIALS.blocos.perFloor);
         if(amount>0){
+          wall.labor=(wall.labor||0)+effectiveCrewCount("pedreiro")*CREW.pedreiro.daily*.375*amount/rate;
           consumeForProgress("alvenaria",amount);wall.mason+=amount;
           if(wall.mason>=1-1e-10){settleCell(3*parallel+1);completeMason(parallel);}
         }
@@ -4669,6 +4803,7 @@ function goTab(name,sub){
     const logEl=$("log");
     Array.from(logEl.children).forEach((el,i)=>{el.style.display=i<3?"":"none";});
   }
+  if(name==="equipe")refreshHUD();
   refreshCards();
 }
 function closeSheet(){
@@ -4856,10 +4991,14 @@ function idleSummary(){
   return "<b>Parados hoje: "+fmt(S.idleToday)+"</b> · "+(rate?fmt(rate)+"/dia<br>"+names.join(" · "):"sem equipe parada");
 }
 $("idleHud").onclick=()=>goTab("equipe");
+$("moveTeam").onclick=()=>{if(!S.decisionOpen&&!S.board?.open&&canAfford(45))offerMove();};
 for(const k of Object.keys(RENTAL))$(k+"Btn").onclick=()=>rentMachine(k);
 function refreshHUD(){
   const notices=[];
   if(S.week)notices.push(S.week.index>=2?"Desafio · com lote":"Desafio · sem hora extra");
+  if(S.focus?.day===S.day)notices.push("Prioridade · "+S.focus.key+" +20%");
+  if(S.tomorrow)notices.push("Amanhã · "+(RENTAL[S.tomorrow.k]?.name||(S.tomorrow.k==="review"?"revisão":"hora extra")));
+  if(S.move?.day===S.day)notices.push("Apoio · "+S.move.target+" +"+Math.min(30,S.move.qty*6)+"%");
   if(S.restricted===S.day)notices.push("Fiscalização · ritmo −10%");
   if(S.changePending)notices.push(S.changePay?"Planta · 1 pedreiro e 100 vagas · +"+fmt(S.changePay):"Vistoria −25% · +R$ 850");
   if(rented())notices.push(RENTAL[rented()].name+" ativa");
@@ -4869,10 +5008,14 @@ function refreshHUD(){
   status.textContent=notices.join(" · ");
   for(const k of Object.keys(RENTAL)){
     const reason=rentReason(k);
+    if(k==="crane")$("craneBoost").textContent=FLOORS===3?"+30% alvenaria · +10% estrutura":"+110% alvenaria · +25% estrutura";
     $(k+"Btn").disabled=!!reason;
     const load=!reason&&rentalLoad(k);
-    $(k+"State").textContent=rented()===k?"Em uso":reason||(load?"Alugar e antecipar "+MATERIALS[load.mat].name.toLowerCase()+" · "+fmt(load.costDue||0)+" na entrega":"Alugar sem carga");
+    const windowHint=k==="pump"&&S.floors.at(-2).struct>=1?"Reta final · ":"";
+    $(k+"State").textContent=rented()===k?"Em uso":reason||windowHint+(load?"Alugar e antecipar "+MATERIALS[load.mat].name.toLowerCase()+" · "+fmt(load.costDue||0)+" na entrega":"Alugar sem carga");
   }
+  if(S.started&&sheetOpen==="equipe")$("rentMath").textContent="Se poupar uma diária, ganho estimado de "+fmt(dailyBurn()-75)+" com a bomba ou "+fmt(dailyBurn()-145)+" com a grua. Sem antecipar a entrega, o aluguel pesa no caixa.";
+  $("moveTeam").hidden=!S.started||!supportMove()||!canAfford(45);
   const idleTag=$("idleHud");
   idleTag.hidden=!S.started||S.finished||S.freePlay;
   if(!idleTag.hidden){
@@ -5319,6 +5462,7 @@ function playTactic(id,type,deliveryId){
   return true;
 }
 function showBoard(){
+  S.actionDay=S.day;
   if(!S.board||S.freePlay||S.finished||S.decisionOpen||$("modalBg").classList.contains("show"))return;
   const b=S.board;
   if(!b.open){b.resume=!S.paused;b.open=true;S.paused=true;syncPauseBtn();closeSheet();}
@@ -5633,7 +5777,7 @@ function companyPanel(){
   }).join("");
   openModal("Minha construtora",'<p>Conquistas · '+Object.keys(data.badges).length+'/'+Object.keys(distinctions).length+'</p><div class="badges">'+
     Object.entries(distinctions).map(([k,title])=>'<span class="'+(data.badges[k]?'won':'')+'">'+(data.badges[k]?'✓ ':'○ ')+title+'</span>').join("")+
-    '</div><p>Equipe · '+Object.keys(data.people).length+'/9<br>Selos visuais com 1, 3 e 5 entregas na campanha.</p><div class="album">'+people+'</div>',[{label:"Voltar ao mapa"}]);
+    '</div><p>Equipe · '+Object.keys(data.people).length+'/9<br>Cada entrega dá 2% de desconto na renovação do profissional, até 10%. Não vale no desafio semanal nem no treino.</p><div class="album">'+people+'</div>',[{label:"Voltar ao mapa"}]);
 }
 function weekPanel(){
   const w=weekSpec(),p=PROJECTS[w.index],best=weekBest(w);
@@ -5675,7 +5819,11 @@ function rememberResult(stars){
   if(city)putProfile(project.city,city.team,newSeed());
 }
 function resumePrompt(q){
-  if(["audit","change","noise"].includes(q.id))siteEvent(q.id);
+  if(q.id==="focus")focusShift();
+  else if(q.id==="measure")measurement(q.delivery);
+  else if(q.id==="tomorrow")planTomorrow();
+  else if(q.id==="move")offerMove();
+  else if(["audit","change","noise"].includes(q.id))siteEvent(q.id);
   else if(q.id==="delay"){
     const d=S.deliveries.find(d=>d.id===q.delivery);
     if(d)supplierDelayEvent(d,supplierOf(d.mat,d.supplier));
