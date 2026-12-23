@@ -11,13 +11,13 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-## As seis cidades na 3.17
+## As seis cidades na 3.18
 
-![Recortes da cena 3D de Passo Fundo, Lisboa, Nova York, Manaus, Sapporo e Dubai](docs/imagens/cidades-317.webp)
+![Capturas da cena 3D de Passo Fundo, Lisboa, Nova York, Manaus, Sapporo e Dubai](docs/imagens/cidades-318.webp)
 
-Cada obra ganhou um horizonte ilustrado com o Higgsfield. A luz acompanha a hora e o clima. Em Sapporo, as copas e os telhados também ficam cobertos de neve. A cena 3D carrega um panorama por vez e mantém a paisagem geométrica se a imagem falhar.
+Nas capturas de teste, compare as fachadas de Lisboa, as janelas acesas de Nova York e os vidros da torre de Dubai. Os bairros 3D acompanham os horizontes ilustrados com o Higgsfield. O canteiro ganhou texturas de concreto, sombras de contato e detalhes nos caminhões e uniformes. A luz acompanha a hora e o clima. Em Sapporo, as copas e os telhados também ficam cobertos de neve. A cena 3D carrega um panorama por vez e mantém a paisagem geométrica se a imagem falhar.
 
-## Como jogar a 3.17
+## Como jogar a 3.18
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
