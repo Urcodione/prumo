@@ -709,21 +709,21 @@ test("Reservas do fim do turno só cobram no dia seguinte e não renovam",()=>se
   S.tomorrow={day:S.day,k:"review"};S.cash=1;applyTomorrow();assert.equal(S.cash,1);
   assert.notEqual(S.safetyDay,S.day);
 `));
-test("Remanejamento tem custo, mantém a folha e termina no dia seguinte",()=>setup()(`
+test("Remanejamento gratuito mantém a folha e retorna com o primeiro bloco",()=>setup()(`
   S.board.open=false;S.board.cards.fill(0);S.floors[0].struct=1;S.stock.blocos=0;
   const rate=frontRate("estrutura").rate,burn=dailyBurn(),idle=idleInfo().rate;
   const move=supportMove();assert.equal(move.from,"pedreiro");
   moveCrew(move);moveCrew(move);
-  assert.equal(S.cash,41955);assert.equal(dailyBurn(),burn);
+  assert.equal(S.cash,42000);assert.equal(dailyBurn(),burn);
   assert.ok(frontRate("estrutura").rate>rate);assert.ok(idleInfo().rate<idle);
-  S.stock.blocos=100;assert.equal(effectiveCrewCount("pedreiro"),1);
+  S.stock.blocos=1;releaseSupport();assert.equal(effectiveCrewCount("pedreiro"),5);
   S.day++;assert.equal(effectiveCrewCount("pedreiro"),5);
 `));
 test("Eventos de obra longa seguem a semente com intervalo de três dias",()=>setup()(`
   const seen=[];siteEvent=id=>seen.push([S.day,id]);offerPromo=()=>siteEvent("promo");
   S.hour=10;S.shiftSeed=34;S.day=9;assert.equal(longEvent(),false);
   configureProject(5);
-  for(S.day=1;S.day<19;S.day++){longEvent();longEvent()}
+  for(S.day=1;S.day<19;S.day++){longEvent();longEvent();if(S.promoDay===S.day)seen.push([S.day,"promo"])}
   assert.deepEqual(seen.map(x=>x[0]),[9,12,15,18]);assert.equal(new Set(seen.map(x=>x[1])).size,3);
 `));
 test("Carreira desconta só a renovação e não altera o desafio semanal",()=>setup()(`
@@ -736,4 +736,34 @@ test("Carreira desconta só a renovação e não altera o desafio semanal",()=>s
 test("Contratos salvos da 3.14 mantêm medição mesmo após mudar a retenção",()=>setup()(`
   S.byStage=true;S.contractVersion=2;assert.equal(inspectionPay(),MED_INSP+4400);
   S.contractVersion=3;assert.equal(inspectionPay(),MED_INSP+2900);
+`));
+
+test("Ordens permanecem no save, não cobram em dobro e respeitam caixa e cancelamento",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);orders().machine="pump";
+  S=JSON.parse(JSON.stringify(S));runOrders();runOrders();
+  assert.equal(S.cash,41925);assert.equal(rented(),"pump");
+  S.day++;S.cash=dailyBurn();runOrders();assert.ok(!rented());
+  orders().machine="off";S.day++;S.cash=42000;runOrders();assert.equal(S.cash,42000);
+`));
+test("Turno, promoção e fechamento oferecem ações sem pausar",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);S.calendar.promo=1;
+  S.hour=10;timedEvents();assert.equal(S.promoDay,1);assert.match(shiftAction(),/Oferta/);
+  S.hour=17;timedEvents();assert.match(shiftAction(),/Fechamento/);
+  assert.ok(!S.paused&&!S.decisionOpen);
+`));
+test("Medição só interrompe com risco de caixa ou contrato por etapa",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);S.chars.luiz.active=true;
+  const f=S.floors[0];f.struct=f.mason=1;
+  let prompts=0;decisionBalloon=id=>{if(id==="measure")prompts++};
+  simulateStep(.05);assert.equal(prompts,0);assert.ok(f.offered);
+  f.offered=false;S.cash=dailyBurn();simulateStep(.05);assert.equal(prompts,1);
+  f.offered=false;S.cash=42000;S.byStage=true;simulateStep(.05);assert.equal(prompts,2);
+`));
+test("Esperar carga de amanhã não oculta desabastecimento sem agenda",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);S.stock.concreto=0;
+  S.deliveries=[{id:1,dueDay:2,status:"agendada",mat:"concreto",qty:10}];
+  let alerts=0;decisionBalloon=(id,t,b,buttons)=>{if(id==="falta-concreto"){alerts++;buttons.at(-1).fn()}};
+  checkDecisions();assert.equal(alerts,1);
+  S.day++;S.deliveries[0].dueDay=3;S.waitingFor={};checkDecisions();assert.equal(alerts,1);
+  S.day++;S.waitingFor={};S.deliveries=[];checkDecisions();assert.equal(alerts,2);
 `));

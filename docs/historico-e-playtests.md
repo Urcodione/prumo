@@ -1,5 +1,22 @@
 # Histórico e playtests
 
+## Protótipo 3.16 · Ritmo sem dispensa obrigatória
+
+`node prototype/choices.cjs 24 0,1,2,3,4,5 ignorar,gestao` usa o plano rápido, primeira carta disponível por tipo, lote a partir de Nova York, cobertura e renovação. A política ignorar recusa opcionais. Gestão aplica apoio automático e reserva por frente, com bomba apenas na reta final em Dubai. As ordens ficam salvas até serem desligadas ou até a obra terminar.
+
+| Cidade | Vitórias sem ordens | Balões | Aberturas | Células | Pausas | Toques mínimos | Mediana (s) | Vitórias com ordens | Variação de saldo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Passo Fundo | 24 | 7,6 | 6,4 | 9 | 14 | 16,6 | 22,7 | 24 | +R$ 1.205 |
+| Lisboa | 24 | 7,6 | 8,9 | 12 | 16,5 | 19,6 | 22,3 | 24 | +R$ 2.365 |
+| Nova York | 24 | 9,6 | 11 | 15 | 20,6 | 24,6 | 24,8 | 24 | +R$ 806 |
+| Manaus | 24 | 13,1 | 13 | 18 | 26,1 | 31,1 | 35,6 | 24 | +R$ 2.594 |
+| Sapporo | 23 | 12 | 15 | 21 | 27 | 33 | 28 | 24 | +R$ 2.069 |
+| Dubai | 24 | 15 | 25 | 36 | 40 | 51 | 37,3 | 24 | +R$ 3.328 |
+
+As métricas de ritmo usam a política ignorar. As pausas somam balões e aberturas do quadro. A estimativa mínima de toques soma balões e células, sem navegação ou confirmação. A mediana é calculada por partida e depois promediada. Em Dubai, a média de repetições além da primeira ocorrência de cada tipo foi 5,8, máximo 6. O maior intervalo entre oportunidades foi 38 s nas seis cidades, contando também as mudanças no atalho acionável do turno, sem exigir interação. O motor roda a 1× em passos de 0,05 s, com decisões imediatas e sem custo de renderização.
+
+Sapporo manteve 23/24 no simulador local sem ordens. Na semente de índice 17 faltaram R$ 537 na renovação do dia 15. O relatório externo com passos de 0,2 s registrou 24/24 na versão anterior. Nenhum ajuste de orçamento ou adiantamento foi aplicado.
+
 ## Protótipo 3.15 · Ritmo e liquidez
 
 Cada linha usa as mesmas 24 sementes em `node prototype/choices.cjs 24 0,1,2,3,4,5 lote,sem,veteranos,janela`. A política lote usa plano rápido, lote a partir de Nova York, primeira carta disponível por tipo, cobertura, renovação, espera por atraso e recusa das demais opções. A coluna de decisões conta diálogos com pelo menos duas opções habilitadas. O intervalo inclui também aberturas do quadro, início e fim. Mede tempo do motor a 1× com respostas imediatas e sem renderização. Não inclui tempo de leitura ou toque. A meta de 60 s vale para a média dos maiores intervalos de cada partida.

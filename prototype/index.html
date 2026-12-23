@@ -899,7 +899,17 @@ button:disabled{opacity:.54}
 .resultDetails summary{padding:12px 4px;cursor:pointer;font-size:14px;color:#c7deed}
 #idleHud,#idleTeam{background:#0d263fee;color:#f1f8ff;border:1px solid #577696;font-size:12px;border-radius:10px;padding:6px 9px;line-height:1.35;text-align:left;margin-top:6px;font-weight:600}
 #idleHud:not([hidden]){display:block;width:fit-content;max-width:100%}
-#moveTeam[hidden]{display:none!important}
+#moveTeam[hidden],#shiftLink[hidden],#dayPlan[hidden],#dayPlan button[hidden]{display:none!important}
+#shiftLink{display:block;background:#113a51ee;color:#ffe299;border:1px solid #daa454;border-radius:10px;padding:8px 11px;font-size:13px;font-weight:800;margin-top:5px;pointer-events:auto}
+#standing,#dayPlan{background:#102b46;border:1px solid #577696;border-radius:12px;padding:10px;margin-bottom:8px;color:white;font-size:14px}
+#standing summary{font-weight:800;color:#ffcf73;padding:5px 0}
+#standing label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:9px 0;font-weight:700}
+#standing input{width:21px;height:21px;accent-color:#ff952d}
+#standing select,#dayPlan button{border:1px solid #7295b5;border-radius:9px;background:#1c4467;color:#fff;font-weight:700;min-height:40px;font-size:13px;padding:6px}
+#standing select,#dayPlan b{width:100%}
+#dayPlan{display:flex;gap:6px;flex-wrap:wrap}
+#dayPlan button{flex:1 1 40%}
+#dayPlan button:disabled{opacity:.55}
 #idleHud b,#idleTeam b{color:#ffcf73}
 .boardPreview{padding:8px 10px;background:#102b45;border:1px solid #365b76;border-radius:12px;font-size:12px;line-height:1.35;color:#deedf9}
 .boardPreview div{display:flex;gap:4px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
@@ -988,7 +998,7 @@ button:disabled{opacity:.54}
     <div id="absentHud" class="absent" hidden></div>
     <div id="inspectionStamp" hidden role="status"></div>
     <div id="siteStatus" hidden></div>
-    <button id="idleHud" hidden></button>
+    <button id="idleHud" hidden></button><button id="shiftLink" hidden></button>
     <button id="boardOpen" hidden>▦ Tabuleiro</button>
     <div class="toast-pill" id="toastPill" role="status"></div>
     <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
@@ -1072,7 +1082,19 @@ button:disabled{opacity:.54}
     <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
     <div class="sheet-body">
       <section id="tab-equipe">
-        <div id="idleTeam"></div><button class="btn small" hidden id="moveTeam">Remanejar equipe</button>
+        <details id="standing"><summary>Ordens permanentes · nesta obra</summary>
+          <label>Aluguel a cada manhã<select id="machineOrder">
+            <option value="off">Sem reserva automática</option>
+            <option value="auto">Por frente · R$ 75 ou 145</option>
+            <option value="late">Bomba na reta final · R$ 75</option><option value="pump">Bomba · R$ 75</option>
+            <option value="crane">Segunda grua · R$ 145</option>
+          </select></label>
+          <small>Por frente usa a grua na alvenaria e a bomba na estrutura ou reta final. Mantém uma diária em caixa. Só a opção de reta final pode antecipar uma carga de concreto, com pagamento na entrega.</small>
+          <label><input type="checkbox" id="reviewOrder">Revisar em dia de fiscalização · R$ 60</label>
+          <label><input type="checkbox" id="moveOrder">Remanejar ociosos · grátis</label>
+          <small>Até +30% de ritmo. Voltam assim que a frente reabre. A folha continua igual.</small>
+        </details>
+        <div id="dayPlan"><b id="planHeading"></b><button id="promoPlan">Oferta de blocos</button><button id="focusPlan">Prioridade de hoje · R$ 30</button><button id="nextPlan">Planejar amanhã</button></div><div id="idleTeam"></div><button class="btn small" hidden id="moveTeam">Remanejar equipe</button>
         <div id="absentTeam" class="absent" hidden></div>
         <div class="terms"><b>Alugar até o fim do turno</b>
           <div class="companyNav"><button id="pumpBtn">Bomba · R$ 75<small>+60% na estrutura</small><small id="pumpState"></small></button>
@@ -2440,7 +2462,7 @@ function startObra(replaceSave=false){
     toast("Sem caixa pra largada","Entradas + salários somam "+fmt(tot.upfront+salaries)+" e o caixa é "+fmt(S.cash)+".");
     return;
   }
-  S.paidOut=tot.upfront+salaries;S.cash-=tot.upfront+salaries;
+  S.openingOut=tot.upfront+salaries;S.lastOut=S.openingOut;S.paidOut=tot.upfront+salaries;S.cash-=tot.upfront+salaries;
   S.stats.spentMaterials+=tot.upfront;
   S.contracts.forEach(c=>{if(!c.cancelled)c.paidUpfront=true;});
   S.deliveries.forEach(d=>{if(d.status==="preview")d.status="agendada";});
@@ -2991,7 +3013,7 @@ function startNextDay(){
     }else log("Hora extra sem incidente. Risco do turno de "+Math.round(risk*100)+"%.","good");
   }
   updateOvertimeBtn();refreshAll();
-  applyTomorrow();
+  applyTomorrow();runOrders();
   /* renovação semanal na segunda-feira */
   if(S.day>1&&Object.keys(S.chars).some(k=>S.chars[k].active&&S.day-S.chars[k].since===7)&&S.renewalDoneFor!==S.day&&!S.finished){
     S.renewalDoneFor=S.day;
@@ -3119,17 +3141,54 @@ function supportMove(){
   return {from,qty,day:S.day,target:a.rate>0?"estrutura":"alvenaria"};
 }
 function moveCrew(m){
-  if(!m||S.finished||S.move?.day===S.day||!spendOptional(45,"remanejamento"))return;
+  if(!m||S.finished||S.move?.day===S.day)return;
   S.move=m;dirty=true;
-  log(m.qty+" em apoio à "+m.target+" até o fim do turno. Custo "+fmt(45)+".","good");
+  log(m.qty+" em apoio à "+m.target+" até a frente reabrir, sem taxa.","good");
   refreshAll();
+}
+// Ordens valem só nesta obra. Cada manhã processa no máximo uma locação.
+function orders(){return S.ordersPolicy??={machine:"off",move:false,review:false};}
+function runOrders(){
+  const p=orders();
+  if(S.finished||S.freePlay||S.orderDay===S.day)return;
+  S.orderDay=S.day;
+  const slot=S.day-(8+S.shiftSeed%3);
+  const audit=(!S.calendar.auditSeen&&S.day>=S.calendar.audit)||
+    (FLOORS>=6&&slot>=0&&slot%3===0&&(slot/3+(S.shiftSeed>>>8)%3)%3===0);
+  if(p.review&&audit&&safetyOpen()&&canAfford(safetyCost))safetyBriefing();
+  if(!p.machine||p.machine==="off"||rented())return;
+  if(p.machine==="late"&&S.floors.at(-2).struct<1)return;
+  const k=p.machine==="late"?"pump":p.machine==="auto"?(S.floors.at(-2).struct>=1&&fronts().struct!==null?"pump":fronts().mason!==null?"crane":"pump"):p.machine;
+  if(!rentReason(k)&&S.cash>dailyBurn()+RENTAL[k].fee)rentMachine(k,p.machine!=="late");
+  else log("Reserva em espera · "+(rentReason(k)||"preservada uma diária")+".","warn");
+}
+function releaseSupport(){
+  const m=S.move;if(!m)return;
+  const fr=fronts();
+  const ready=m.from==="armador"?fr.struct!==null&&S.stock.concreto>1e-8&&S.stock.ferro>1e-8:fr.mason!==null&&S.stock.blocos>1e-8;
+  const stopped=m.target==="estrutura"?fr.struct===null||S.stock.concreto<=1e-8||S.stock.ferro<=1e-8:fr.mason===null||S.stock.blocos<=1e-8;
+  if(m.day!==S.day||ready||stopped||S.sentHome[m.from]===S.day)S.move=null;
+}
+function autoSupport(){
+  releaseSupport();
+  if(!S.ordersPolicy?.move||S.move||S.freePlay||S.finished)return;
+  const m=supportMove();
+  if(m)S.move=m;
+}
+function shiftAction(){
+  if(!S.started||S.phase!=="dia"||S.finished||!S.board||S.freePlay)return "";
+  if(S.hour>=17)return S.plannedDay===S.day?"Fechamento · revisar ordens":"Fechamento · planejar amanhã";
+  if(S.promoDay===S.day)return "Oferta de blocos · ver plano";
+  if(S.hour>=12)return S.focus?.day===S.day?"Rever ordens do turno":"Priorizar frente · ver ordens";
+  return "Dia "+S.day+" · ajustar ordens";
 }
 function offerMove(){
   const m=supportMove();if(!m)return;
-  S.moveAsked=S.day;
-  decisionBalloon("move","Remanejar equipe?",m.qty+" "+CREW[m.from].name.toLowerCase()+" sem frente custam "+fmt(m.qty*CREW[m.from].daily)+"/dia. Em apoio à "+m.target+" dão +"+Math.min(30,m.qty*6)+"% de ritmo. Quem mudar só volta amanhã, mesmo se chegar material.",[
-    {label:"Mover até amanhã · "+fmt(45),disabled:!canAfford(45),fn:()=>moveCrew(m)},
-    {label:"Manter disponíveis",cls:"light"}],4);
+  decisionBalloon("move","Apoiar "+m.target+"?",moveLabel(m)+". A folha não muda. A equipe retorna quando a frente voltar.",[
+    {label:"Apoiar agora · grátis",fn:()=>moveCrew(m)},{label:"Voltar",cls:"light"}],4);
+}
+function moveLabel(m){
+  return m.qty+" em apoio · +"+Math.min(30,m.qty*6)+"% · até "+fmt(m.qty*CREW[m.from].daily*Math.max(0,(S.overtime?20:18)-S.hour)/11)+" de tempo ocioso reaproveitado";
 }
 function planTomorrow(){
   S.plannedDay=S.day;
@@ -3174,12 +3233,13 @@ function measurement(i){
 }
 function floorReport(idx){
   const f=S.floors[idx],spent=S.paidOut||0,idle=S.stats.idleCost;
+  const first=!S.lastReceipt;
   const out=spent-(S.lastOut||0),lost=Math.round(idle-(S.lastIdle||0));
   S.lastOut=spent;S.lastIdle=idle;
   const days=Math.max(0,(S.day-1+(S.hour-7)/11-(f.began??0))).toFixed(1).replace(".",",");
   const materials=Object.keys(MATERIALS).reduce((n,k)=>n+MATERIALS[k].perFloor*unitPrice(k),0);
-  const text=(f.began==null?"":days+" d · ")+"Custo direto estimado "+fmt(materials+(f.labor||0))+" (materiais e produção)"+
-    "<br>Desde a medição anterior · saídas "+fmt(out)+" · ociosidade "+fmt(lost)+(f.advance?"<br>Já antecipado "+fmt(f.advance):"");
+  const text=(f.began==null?"":days+" d · ")+"Materiais a preço de tabela "+fmt(materials)+" · mão de obra estimada "+fmt(f.labor||0)+
+    (first&&S.openingOut?"<br>Largada "+fmt(S.openingOut):"")+"<br>Saídas "+(first?"desde o início ":"desde a medição anterior ")+fmt(out)+" · ociosidade "+fmt(lost)+(f.advance?"<br>Já antecipado "+fmt(f.advance):"");
   log((idx+1)+"º andar · "+text,"money");
   return text;
 }
@@ -3190,7 +3250,7 @@ function longEvent(){
   const kind=(slot/3+(S.shiftSeed>>>8)%3)%3;
   if(kind===0)siteEvent("audit");
   else if(kind===1&&!S.changePending)siteEvent("change");
-  else offerPromo();
+  else S.promoDay=S.day;
   return true;
 }
 function focusShift(){
@@ -3207,22 +3267,15 @@ function focusShift(){
 function timedEvents(){
   if(S.phase!=="dia"||S.finished)return;
   const c=S.calendar;
-  if(S.day===(c?.promo??3)&&S.hour>=10&&!S.promoOffered){S.promoOffered=true;offerPromo();}
+  if(S.day===(c?.promo??3)&&S.hour>=10&&!S.promoOffered){S.promoOffered=true;S.promoDay=S.day;}
   else if(S.day===S.forecastDay&&S.hour>=15&&!S.rainOffered){S.rainOffered=true;rainForecast();}
   else if(S.day===(c?.additive??5)&&S.hour>=9&&!S.additive.offered){additiveOffer();}
   else if(c&&!S.decisionOpen&&!S.freePlay){
     if(!c.noiseSeen&&S.lastOvertime===S.day-1&&!S.overtime&&S.hour>=7.5)siteEvent("noise");
     else if(!c.auditSeen&&S.day>=c.audit&&S.hour>=8)siteEvent("audit");
     else if(!c.changeSeen&&S.day>=c.change&&S.hour>=13)siteEvent("change");
-    else if(longEvent())return;
-    else if(S.board&&S.hour>=17&&S.plannedDay!==S.day&&!S.floors.every(f=>f.mason>=1))planTomorrow();
-    else if(S.board&&S.hour>=13&&S.hour<16&&S.focusAsked!==S.day&&S.actionDay!==S.day&&canAfford(30)&&effectiveCrewCount("servente")>0)focusShift();
-    else if(S.board&&S.hour>=9&&S.hour<16&&S.moveAsked!==S.day&&canAfford(45)){
-      const m=supportMove();
-      if(!m)S.stall=null;
-      else if(S.stall?.day!==S.day||S.stall.from!==m.from)S.stall={...m,hour:S.hour};
-      else if(S.hour-S.stall.hour>=.65)offerMove();
-    }
+    else longEvent();
+
   }
 }
 
@@ -3371,8 +3424,12 @@ function simulateStep(dtReal){
         return true;
       });
       if(S.pendingCrew.length!==beforeArrivals)refreshAll();
+      autoSupport();
       const ready=fronts().insp;
-      if(ready!==null&&!S.freePlay&&!S.floors[ready].offered&&frontRate("inspecao").rate>0)measurement(ready);
+      if(ready!==null&&!S.freePlay&&!S.floors[ready].offered&&frontRate("inspecao").rate>0){
+        if(S.byStage||S.cash<dailyBurn()*2)measurement(ready);
+        else S.floors[ready].offered=true;
+      }
       if(S.decisionOpen)return;
       const parallel=rented()==="crane"&&effectiveCrewCount("pedreiro")>=2?secondWall():-1;
       [["estrutura","struct",completeStruct],["alvenaria","mason",completeMason],["inspecao","insp",completeInsp]].forEach(function(spec){
@@ -4990,13 +5047,43 @@ function idleSummary(){
   const names=Object.entries(idle).filter(([,n])=>n).map(([k,n])=>n+" "+(n===1?CREW[k].singular:CREW[k].name.toLowerCase()));
   return "<b>Parados hoje: "+fmt(S.idleToday)+"</b> · "+(rate?fmt(rate)+"/dia<br>"+names.join(" · "):"sem equipe parada");
 }
+$("shiftLink").onclick=()=>{goTab("equipe");$("standing").open=true;$("standing").scrollIntoView({block:"nearest"});};
+for(const [id,key] of [["machineOrder","machine"],["reviewOrder","review"],["moveOrder","move"]]){
+  $(id).onchange=()=>{
+    if(!S.started||S.finished||S.decisionOpen||S.board?.open)return;
+    orders()[key]=key==="machine"?$(id).value:$(id).checked;
+    if(key==="move"){if(!orders().move)S.move=null;else autoSupport();}
+    dirty=true;refreshAll();saveRun();
+  };
+}
+$("nextPlan").onclick=()=>{if(S.phase==="dia"&&!S.decisionOpen)planTomorrow();};
+$("focusPlan").onclick=()=>{if(S.phase==="dia"&&!S.decisionOpen)focusShift();};
+$("promoPlan").onclick=()=>{if(S.promoDay===S.day&&!S.decisionOpen){S.promoDay=null;offerPromo();}};
+function renderOrders(){
+  const link=$("shiftLink"),action=shiftAction();
+  link.hidden=!action;link.textContent=action;
+  if(sheetOpen!=="equipe"||!S.started)return;
+  const p=orders();
+  if($("machineOrder").value!==p.machine)$("machineOrder").value=p.machine;
+  $("reviewOrder").checked=p.review;$("moveOrder").checked=p.move;
+  $("dayPlan").hidden=!action;
+  $("planHeading").textContent=(S.hour>=17?"Fechamento":"Turno")+" · dia "+S.day+
+    (S.hour>=17?" · caixa "+fmt(S.cash)+" · folha e grua "+fmt(dailyBurn()):"");
+  $("promoPlan").hidden=S.promoDay!==S.day;
+  $("nextPlan").disabled=S.plannedDay===S.day;
+  $("nextPlan").textContent=S.plannedDay===S.day?"Plano definido":"Planejar amanhã";
+  $("focusPlan").disabled=!canAfford(30)||S.focus?.day===S.day||!(frontRate("estrutura").rate||frontRate("alvenaria").rate);
+  const m=supportMove();$("moveTeam").hidden=!m;
+  if(m)$("moveTeam").textContent=moveLabel(m);
+}
 $("idleHud").onclick=()=>goTab("equipe");
-$("moveTeam").onclick=()=>{if(!S.decisionOpen&&!S.board?.open&&canAfford(45))offerMove();};
+$("moveTeam").onclick=()=>{if(!S.decisionOpen&&!S.board?.open)offerMove();};
 for(const k of Object.keys(RENTAL))$(k+"Btn").onclick=()=>rentMachine(k);
 function refreshHUD(){
   const notices=[];
   if(S.week)notices.push(S.week.index>=2?"Desafio · com lote":"Desafio · sem hora extra");
   if(S.focus?.day===S.day)notices.push("Prioridade · "+S.focus.key+" +20%");
+  if(S.ordersPolicy?.machine&&S.ordersPolicy.machine!=="off")notices.push("Reserva automática");
   if(S.tomorrow)notices.push("Amanhã · "+(RENTAL[S.tomorrow.k]?.name||(S.tomorrow.k==="review"?"revisão":"hora extra")));
   if(S.move?.day===S.day)notices.push("Apoio · "+S.move.target+" +"+Math.min(30,S.move.qty*6)+"%");
   if(S.restricted===S.day)notices.push("Fiscalização · ritmo −10%");
@@ -5015,7 +5102,7 @@ function refreshHUD(){
     $(k+"State").textContent=rented()===k?"Em uso":reason||windowHint+(load?"Alugar e antecipar "+MATERIALS[load.mat].name.toLowerCase()+" · "+fmt(load.costDue||0)+" na entrega":"Alugar sem carga");
   }
   if(S.started&&sheetOpen==="equipe")$("rentMath").textContent="Se poupar uma diária, ganho estimado de "+fmt(dailyBurn()-75)+" com a bomba ou "+fmt(dailyBurn()-145)+" com a grua. Sem antecipar a entrega, o aluguel pesa no caixa.";
-  $("moveTeam").hidden=!S.started||!supportMove()||!canAfford(45);
+  renderOrders();
   const idleTag=$("idleHud");
   idleTag.hidden=!S.started||S.finished||S.freePlay;
   if(!idleTag.hidden){
@@ -5205,12 +5292,13 @@ function checkDecisions(){
       const k=reason.slice(4),m=MATERIALS[k],idle=idleInfo();
       const cost=Math.round(m.orderQty*unitPrice(k)*1.18);
       const next=S.deliveries.filter(d=>d.mat===k&&["agendada","atrasada"].includes(d.status)).sort((a,b)=>a.dueDay-b.dueDay)[0];
+      if(next&&next.dueDay<=S.day+1&&S.awaitScheduled?.[k]){S.waitingFor[k]=shortageKey(k);return;}
       decisionBalloon("falta-"+k,"⏸ Acabou "+m.name.toLowerCase(),
         "A "+st.name.toLowerCase()+" do "+(floor+1)+"º andar parou. Não tem <b>"+m.name.toLowerCase()+"</b> no depósito e a equipe parada custa <b>"+fmt(idle.rate)+"/dia</b>. "+
-        (next?"A próxima entrega programada é no <b>dia "+next.dueDay+"</b>.":"<b>Nada programado</b> desse material."),
+        (next?"Próxima carga no <b>dia "+next.dueDay+"</b>. Se escolher esperar, só voltamos a perguntar se faltar entrega até o dia seguinte.":"<b>Nada programado</b> desse material."),
         [{label:canAfford(cost)?"Emergencial "+fmt(cost):"Emergencial (sem caixa)",disabled:!canAfford(cost),fn:()=>orderEmergency(k,m.orderQty)},
          {label:"Programar entregas",cls:"ghost",fn:()=>setTimeout(()=>goTab("entregas","materiais"),50)},
-         {label:next?"Esperar o dia "+next.dueDay:"Esperar",cls:"light",fn:()=>{S.waitingFor[k]=shortageKey(k);log("Aguardando "+m.name.toLowerCase()+".","warn");}}],2);
+         {label:next?"Aguardar · lembrar nesta obra":"Esperar",cls:"light",fn:()=>{if(next)(S.awaitScheduled??={})[k]=true;S.waitingFor[k]=shortageKey(k);log("Aguardando "+m.name.toLowerCase()+".","warn");}}],2);
       return;
     }
     const role=missingRole(reason,st);
@@ -5772,7 +5860,7 @@ function companyPanel(){
   const data=career();
   const people=Object.values(candidates).flat().map(([id,name])=>{
     const tally=data.people[id],n=tally?.count||0;
-    return '<div class="albumCard '+(n?'known':'')+'"><img src="arte/interface/retrato-'+id+'.webp" alt=""><b>'+name+'</b>'+
+    return '<div class="albumCard '+(n?'known':'')+'"><img src="'+(portraits[id]||"arte/interface/retrato-"+id+".webp")+'" alt=""><b>'+name+'</b>'+
       (n?'<strong>'+("★".repeat(n>=5?3:n>=3?2:1))+' · '+n+'</strong><small>'+tally.cities.join(" · ")+'</small>':'<small>Sem entrega</small>')+'</div>';
   }).join("");
   openModal("Minha construtora",'<p>Conquistas · '+Object.keys(data.badges).length+'/'+Object.keys(distinctions).length+'</p><div class="badges">'+
