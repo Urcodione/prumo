@@ -795,3 +795,28 @@ test("3.21: tabuleiro não abre sobre menu e adiar guarda no badge",()=>setup()(
   boardCheck();assert.equal(S.board.open,false); /* adiado não reabre sozinho */
   const g=boardGain(0,1);assert.equal(g.casa,400);
 `));
+
+test("Resgate após inspeções não pula acabamento nem vistoria final",()=>setup()(`
+  sandboxEnabled=true;closeSheet=clearRun=()=>{};
+  scoreHTML=()=>({html:"",stockValue:0});cashBreakdown=detailsHTML=()=>"";
+  let rescue,wins=0;openModal=(t,b,opts)=>rescue=opts[0].fn;winGame=()=>wins++;
+  S.floors.forEach(f=>Object.assign(f,{struct:1,mason:1,insp:1,done:true}));
+  bankrupt("diárias",100,50);rescue();
+  assert.equal(wins,0);assert.equal(S.finished,false);
+  assert.equal(fronts().inst,0);assert.equal(S.final.done,false);
+  S.floors.forEach(f=>{f.inst=f.finish=1});
+  bankrupt("vistoria",100,50);rescue();
+  assert.equal(wins,0);assert.equal(fronts().final,0);
+  completeFinal();assert.equal(wins,1);
+`));
+
+test("Fachada 3D é redesenhada quando termina o acabamento no mesmo turno",()=>{
+  const scene=fs.readFileSync(path.join(__dirname,"scene3d.js"),"utf8");
+  const sig=scene.slice(scene.indexOf("function floorSig("),scene.indexOf("function clearGroup("));
+  setup()(sig+`
+    Object.assign(S.floors[0],{struct:1,mason:1,insp:1,inst:1,finish:.9});
+    const before=floorSig(0,{night:0});
+    completeInternal("finish",0);
+    assert.notEqual(floorSig(0,{night:0}),before);
+  `);
+});

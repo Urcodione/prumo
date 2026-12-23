@@ -1429,6 +1429,9 @@ const activeFloor=()=>S.floors[S.currentFloor]||null;
 /* Frentes paralelas: estrutura do andar de cima anda junto com a
    alvenaria do de baixo. Inspeção libera a medição daquele andar e
    não trava nenhuma das outras frentes. */
+// A medição paga a inspeção, mas a entrega também exige o acabamento.
+function floorReady(f){return f.insp>=1&&(f.finish??f.insp)>=1;}
+function deliveryApproved(){return S.finished&&S.final?.done&&!S.bankruptInfo;}
 function fronts(){
   const found=S.foundation&&!S.foundation.done&&S.floors[0].struct<=0;
   const struct=found?-1:S.floors.findIndex((f,i)=>f.struct<1&&(i===0||S.floors[i-1].struct>=1));
@@ -1436,7 +1439,7 @@ function fronts(){
   const insp=S.floors.findIndex(f=>f.mason>=1&&f.insp<1);
   const inst=S.floors.findIndex(f=>f.mason>=1&&(f.inst||0)<1);
   const finish=S.floors.findIndex(f=>(f.inst||0)>=1&&(f.finish||0)<1);
-  const fin=S.floors.every(f=>f.insp>=1&&(f.finish||0)>=1)&&!S.final?.done;
+  const fin=S.floors.every(floorReady)&&!S.final?.done;
   return{struct:struct<0?null:struct,mason:mason<0?null:mason,insp:insp<0?null:insp,
     inst:inst<0?null:inst,finish:finish<0?null:finish,final:fin?0:null,foundation:found?0:null};
 }
@@ -1581,7 +1584,7 @@ function bankrupt(label,amount,before){
         if(S.phase==="noite")S.nightT=Math.min(S.nightT,2.4);
         S.paused=false;syncPauseBtn();
         log("Empréstimo de resgate de "+fmt(20000)+" entrou"+(info.shortfall>0?" (quitou os "+fmt(info.shortfall)+" que faltavam)":"")+". Caixa: "+fmt(S.cash)+". A fila de entregas volta a andar.","money");
-        if(S.floors.every(f=>f.done)){winGame();return;}
+        if(S.final?.done){winGame();return;}
         refreshAll();
       }}));
 }
@@ -3948,7 +3951,7 @@ function drawShadows(td,now){
   };
   /* prédio na altura construída */
   let top=0;S.floors.forEach((f,i)=>{if(f.struct>0)top=i*FH+(f.struct>.62?FH:FH*f.struct*.8);});
-  if(S.floors.every(f=>f.insp>=1))top=FLOORS*FH+.45;
+  if(S.floors.every(floorReady))top=FLOORS*FH+.45;
   add(BLD.x0-.25,BLD.x1+.25,BLD.z0-.2,BLD.z1+.25,Math.max(.25,top));
   /* guindaste: mastro e lança */
   const H=craneHeight();
@@ -4196,7 +4199,7 @@ function drawFloor(i,td,now){
   const xs=bayXs(),{x0,x1,z0,z1}=BLD;
   if(f.struct<=0)return;
   const night=td.night;
-  const delivered=f.insp>=1;
+  const delivered=(f.finish??f.insp)>=1;
   /* fundo: pilares de trás e parede de trás (escura, interior) */
   drawColumns(xs,z0+.34,y0,f.struct);
   if(f.mason>0){
@@ -4254,7 +4257,7 @@ function drawFloor(i,td,now){
   }
 }
 function drawRoof(td){
-  if(!S.floors.every(f=>f.insp>=1))return;
+  if(!S.floors.every(floorReady))return;
   const y=FLOORS*FH,{x0,x1,z0,z1}=BLD;
   box(x0-.12,x1+.12,y,y+.45,z1-.05,z1+.12,"#e9ebe4");
   box(x1-.05,x1+.12,y,y+.45,z0-.05,z1,"#e9ebe4");
@@ -4263,7 +4266,7 @@ function drawRoof(td){
 }
 function drawScaffold(td){
   /* andaime na fachada até o andar mais alto em obra; sai no fim */
-  if(S.floors.every(f=>f.insp>=1)||!S.started)return;
+  if(S.floors.every(floorReady)||!S.started)return;
   const top=Math.max(1,builtFloors()),zf=BLD.z1+.55,zb=BLD.z1+.15;
   const col=mix("#9aa6b2","#3c4552",td.night);
   ctx.strokeStyle=col;ctx.lineWidth=Math.max(1,CAM.k*.045);
@@ -4933,7 +4936,7 @@ function drawScene(now,realNow){
   if(td.night>0){ctx.fillStyle="rgba(8,16,44,"+(.5*td.night)+")";ctx.fillRect(0,0,CW,CH);redrawLitWindows(td);}
   drawNightLights(td);
   if(S.snowing)drawSnow(ctx,realNow);else if(S.raining)drawRain(realNow);
-  if(S.floors.every(f=>f.insp>=1))drawConfetti(realNow);
+  if(deliveryApproved())drawConfetti(realNow);
   placeTags();
 }
 function drawConfetti(realNow){
@@ -4952,7 +4955,7 @@ function redrawLitWindows(td){
   /* janelas dos andares entregues acendem por cima do escuro */
   if(td.night<.3)return;
   S.floors.forEach((f,i)=>{
-    if(f.insp<1)return;
+    if((f.finish??f.insp)<1)return;
     const xs=bayXs(),y0=i*FH,hW=FH-.3;
     for(let b=0;b<3;b++){const xa=xs[b]+.17,xb=xs[b+1]-.17,w=xb-xa;
       windowRect(xa+w*.18,xb-w*.18,y0+.7,y0+hW-.4,BLD.z1+.005,2,td);}
@@ -5265,6 +5268,7 @@ $("moveTeam").onclick=()=>{if(!S.decisionOpen&&!S.board?.open)offerMove();};
 for(const k of Object.keys(RENTAL))$(k+"Btn").onclick=()=>rentMachine(k);
 function refreshHUD(){
   const notices=[];
+  if(fronts().final!==null)notices.push("Vistoria final · "+displayPercent(S.final.prog)+"%");
   if(S.week)notices.push(S.week.index>=2?"Desafio · com lote":"Desafio · sem hora extra");
   if(S.focus?.day===S.day)notices.push("Prioridade · "+S.focus.key+" +20%");
   if(S.ordersPolicy?.machine&&S.ordersPolicy.machine!=="off")notices.push("Reserva automática");
@@ -5362,17 +5366,23 @@ function refreshHUD(){
   const activeStructure=fronts().struct;
   S.floors.forEach((f,i)=>{
     const chip=$("floor-"+i);if(!chip)return;
-    chip.hidden=(f.struct===0&&i!==activeStructure)||(FLOORS>5&&i<S.currentFloor-1);
+    chip.hidden=(f.struct===0&&i!==activeStructure)||(FLOORS>5&&i<S.currentFloor-1&&floorReady(f));
     let label,p;
-    if(f.insp>=1){label="✓ entregue";p=100;}
+    const ready=floorReady(f);
+    if(ready){label="✓ entregue";p=100;}
+    else if(f.insp>=1){
+      const installing=(f.inst||0)<1;
+      p=(installing?f.inst:f.finish)*100;
+      label=(installing?"Instalações ":"Acabamento ")+displayPercent(p/100)+"%";
+    }
     else if(f.mason>=1){label="insp. "+displayPercent(f.insp)+"%";p=f.insp*100;}
     else if(f.struct>=1){label="alven. "+displayPercent(f.mason)+"%";p=f.mason*100;}
     else if(f.struct>0){label="estrut. "+displayPercent(f.struct)+"%";p=f.struct*100;}
     else{label="aguarda";p=0;}
     chip.querySelector(".ring").style.setProperty("--p",Math.round(p));
-    chip.querySelector("span:last-child").textContent=f.insp>=1?"✓":(f.mason>=1?"Insp. ":f.struct>=1?"Alv. ":"Estr. ")+displayPercent(p/100)+"%";
+    chip.querySelector("span:last-child").textContent=ready?"✓":(f.insp>=1?((f.inst||0)<1?"Inst. ":"Acab. "):f.mason>=1?"Insp. ":f.struct>=1?"Alv. ":"Estr. ")+displayPercent(p/100)+"%";
     chip.title=(i+1)+"º andar: "+label;
-    chip.className="floor-chip"+(f.insp>=1?" done":f.mason>=1?" insp":f.struct>=1?" alv":f.struct>0?" estr":"");
+    chip.className="floor-chip"+(ready?" done":f.mason>=1?" insp":f.struct>=1?" alv":f.struct>0?" estr":"");
   });
   checkDecisions();
   renderAlerts();
