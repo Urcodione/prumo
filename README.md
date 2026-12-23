@@ -4,9 +4,9 @@
 
 <p align="center">
   <img src="docs/imagens/mapa.webp" width="23%" alt="Mapa de contratos nas seis cidades">
-  <img src="docs/imagens/manaus.webp" width="23%" alt="Caminhões e grua durante a chuva em Manaus">
+  <img src="docs/imagens/cidades-319.webp" width="23%" alt="As seis cidades com bairros próprios">
   <img src="docs/imagens/quadro.webp" width="23%" alt="Cartas de produção, caixa e frete no plano de obra">
-  <img src="docs/imagens/dubai.webp" width="23%" alt="Torre Miragem em construção no dia 19">
+  <img src="docs/imagens/cidades-318.webp" width="23%" alt="Bairros, canteiro e controles de obra">
 </p>
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
@@ -21,9 +21,13 @@ A cada vistoria, os andaimes sobem e revelam a fachada. Os vidros usam uma amost
 
 ## Frota e equipe na 3.20
 
+## Economia e etapas na 3.21
+
+O caixa base entrega o prédio com um plano razoável: mini-objetivo e tabuleiro são bônus de sobra, nunca complemento. Caminhões maiores (concreto 15 m³) e agenda dimensionada pelo consumo da equipe — sem falta no dia 1. Fundação é a primeira decisão (radier/sapata/estaca: custo, prazo, risco); instalações e acabamento andam em frentes paralelas por ordem permanente; a vistoria final é obrigatória e o retrabalho acumula em R$ visível durante a obra. O tabuleiro nunca sobrepõe compra ou menu: vira badge pulsante e cada carta mostra o ganho antes de confirmar.
+
 Os caminhões refletem a paisagem no para-brisa e iluminam o chão à noite e na chuva. A roda inteira gira como uma peça só. A equipe ajusta a postura ao carregar material e desacelera o passo ao parar.
 
-## Como jogar a 3.20
+## Como jogar a 3.21
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.

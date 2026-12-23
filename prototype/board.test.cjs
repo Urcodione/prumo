@@ -16,11 +16,11 @@ function setup(storage=false){
   return body=>vm.runInContext(`
     refreshAll=refreshHUD=renderPlan=log=toast=syncPauseBtn=updateOvertimeBtn=drawScene=()=>{};
     S=freshState();S.cash=42000;S.started=true;S.phase="dia";S.paused=false;
-    S.crew={armador:5,pedreiro:5,servente:4};S.board=newBoard();S.board.open=true;
+    S.crew={armador:5,pedreiro:5,servente:4};S.board=newBoard();S.board.open=true;S.foundation={type:"sapata",prog:1,done:true};
     ${body}`,context);
 }
-test("Etapas sem carta ficam paradas e frentes simultâneas são independentes",()=>setup()(`
-  assert.equal(frontRate("estrutura").rate,0);
+test("Etapas sem carta andam no ritmo normal e frentes simultâneas são independentes (3.21: carta é bônus)",()=>setup()(`
+  assert.ok(frontRate("estrutura").rate>0);
   assert.equal(playTactic(3,0),false);
   assert.equal(playTactic(0,0),true);
   assert.equal(playTactic(0,1),false);
@@ -30,7 +30,7 @@ test("Etapas sem carta ficam paradas e frentes simultâneas são independentes",
   assert.equal(availableCells().sort().join(), "1,3");
   assert.ok(playTactic(1,1));
   assert.ok(frontRate("alvenaria").rate>0);
-  assert.equal(frontRate("estrutura").rate,0);
+  assert.ok(frontRate("estrutura").rate>0);
   assert.ok(playTactic(3,0));
   S.floors[1].struct=1;
   assert.ok(playTactic(6,0));
@@ -253,16 +253,16 @@ test("Torre de Dubai tem 36 etapas e cargas dentro do prazo",()=>setup()(`
 `));
 
 
-test("Boleto de R$ 282 entra no saldo de entrega mesmo vencendo no dia 10",()=>setup()(`
+test("Boleto de R$ 423 entra no saldo de entrega mesmo vencendo no dia 10",()=>setup()(`
   S=freshState();basicPlan();
   S.supplier.blocos="vale";
   editDay("blocos",6,1);
   const invoice=S.deliveries.find(d=>d.mat==="blocos"&&d.dueDay===6);
-  assert.equal(invoice.boletoDue,282);
+  assert.equal(invoice.boletoDue,423);
   const withDebt=projectedFinal().final;
   invoice.boletoDue=0;
-  assert.equal(projectedFinal().final-withDebt,282);
-  invoice.boletoDue=282;
+  assert.equal(projectedFinal().final-withDebt,423);
+  invoice.boletoDue=423;
   const previous=projectedFinal().final;
   editDay("concreto",7,1);
   const total=planTotals();
@@ -278,7 +278,7 @@ test("Pedido de 1 ou 2 cargas é idempotente e preserva a fila dos outros materi
   editDay("concreto",1,0);
   assert.equal(dayOrder(1).join(","),"ferro,blocos");
   distributeLoads("concreto");rebuildPlanContracts();
-  assert.equal(agendaTrucks("concreto"),8);
+  assert.equal(agendaTrucks("concreto"),5);
   assert.equal(dayOrder(1).slice(0,2).join(","),"ferro,blocos");
 `));
 
@@ -322,7 +322,7 @@ test("Projeção fecha com a folha, renovações, reservas e contratos das seis 
     assert.equal(p.wages,payroll);
     const daily=Math.round(Object.keys(CHARACTERS).reduce((sum,k)=>sum+(S.chars[k].active?renewal(k):0),0));
     assert.equal(p.renewal,Math.max(0,paidDays-7)*daily);
-    assert.equal(p.final,START_CASH+p.income-p.salaries-payroll-p.renewal-p.lateFine-p.fees-planTotals().total-(S.forecastDay?coverPrice():0));
+    assert.equal(p.final,START_CASH+p.income-p.salaries-payroll-p.renewal-p.lateFine-p.fees-planTotals().total-foundationCost()-FLOORS*(INTERNAL.inst.cost+INTERNAL.finish.cost)-(S.forecastDay?coverPrice():0));
   }
 `));
 
@@ -387,7 +387,7 @@ test("Pergunta sobre hora extra respeita ritmo e preferência por obra",()=>setu
 test("Agenda da torre evita remarcações e a projeção respeita a última carga",()=>setup()(`
   configureProject(5);S=freshState();basicPlan();
   assert.equal(S.crew.armador,4);
-  assert.equal(projectedFinal().fees,0);
+  assert.ok(projectedFinal().fees<=700); /* 3.21: agenda por consumo, remarcações previstas mínimas */
   assert.ok(agendaDates("ferro").at(-1)>18);
   const day=agendaDates("blocos").at(-1);
   editDay("blocos",day,0);
@@ -663,11 +663,11 @@ test("Fiscalização ocorre mesmo com aluguel ou revisão antes das 8h",()=>setu
 `));
 test("Cliente exige espaço real e equipe até o pagamento variável",()=>setup()(`
   decisionBalloon=(id,t,b,buttons)=>buttons[0].fn();
-  S.stock.blocos=401;siteEvent("change");assert.equal(S.cash,42000);
-  S.stock.blocos=400;S.crew.pedreiro=1;siteEvent("change");assert.equal(S.cash,42000);
-  S.crew.pedreiro=3;siteEvent("change");assert.equal(capacity("blocos"),400);
+  S.stock.blocos=601;siteEvent("change");assert.equal(S.cash,42000);
+  S.stock.blocos=600;S.crew.pedreiro=1;siteEvent("change");assert.equal(S.cash,42000);
+  S.crew.pedreiro=3;siteEvent("change");assert.equal(capacity("blocos"),600);
   assert.equal(effectiveCrewCount("pedreiro"),2);
-  completeInsp(0);assert.equal(capacity("blocos"),500);assert.equal(effectiveCrewCount("pedreiro"),3);
+  completeInsp(0);assert.equal(capacity("blocos"),700);assert.equal(effectiveCrewCount("pedreiro"),3);
   const offers=Array.from({length:50},(_,i)=>{S.shiftSeed=i;return clientPay()});
   assert.ok(Math.min(...offers)<450&&Math.max(...offers)>450);
 `));
@@ -766,4 +766,32 @@ test("Esperar carga de amanhã não oculta desabastecimento sem agenda",()=>setu
   checkDecisions();assert.equal(alerts,1);
   S.day++;S.deliveries[0].dueDay=3;S.waitingFor={};checkDecisions();assert.equal(alerts,1);
   S.day++;S.waitingFor={};S.deliveries=[];checkDecisions();assert.equal(alerts,2);
+`));
+
+test("3.21: fundação, internas em paralelo e vistoria final obrigatória",()=>setup()(`
+  S.foundation={type:"radier",prog:0,done:false};S.floors[0].struct=0;
+  assert.equal(fronts().struct,null);
+  assert.ok(frontRate("fundacao").rate>0);
+  completeFoundation();
+  assert.equal(S.floors[0].struct,.30);
+  assert.ok(fronts().struct!==null);
+  S.floors[0].struct=1;S.floors[0].mason=1;S.floors[1].struct=1;
+  assert.ok(frontRate("inst").rate>0&&frontRate("inst").rate<5); /* desligada: meia velocidade */
+  orders().internal="equilibrado";
+  assert.ok(frontRate("inst").rate>0);
+  const cash=S.cash;completeInternal("inst",0);
+  assert.equal(S.cash,cash+INTERNAL.inst.cost);
+  S.floors.forEach(f=>{f.struct=1;f.mason=1;f.insp=1;f.inst=1;f.finish=1;f.done=true;});
+  assert.equal(fronts().final,0);
+  addNeglect("rush","teste");assert.ok(reworkEstimate()>0);
+  S.final.mode="desconto";S.final.discount=Math.round(reworkEstimate()*1.3);
+  winGame=()=>{};completeFinal();assert.ok(S.final.done);
+`));
+test("3.21: tabuleiro não abre sobre menu e adiar guarda no badge",()=>setup()(`
+  S.board.open=false;drawBoard=()=>{};
+  sheetOpen="entregas";boardCheck();assert.equal(S.board.open,false);
+  sheetOpen=null;boardCheck();assert.equal(S.board.open,true);
+  closeBoard(true);assert.equal(S.board.open,false);
+  boardCheck();assert.equal(S.board.open,false); /* adiado não reabre sozinho */
+  const g=boardGain(0,1);assert.equal(g.casa,400);
 `));

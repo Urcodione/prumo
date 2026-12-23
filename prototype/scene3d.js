@@ -492,8 +492,11 @@ function cityView(night,warm){
   const el=dyn.view;
   el.style.width=width+"px";el.style.height=height+"px";
   el.style.left=Math.min(0,Math.max(W.w-width,x))+"px";el.style.top=Math.round(bottom-height)+"px";
-  el.style.opacity=String(.95-night*.64-(S.raining ? .12 : 0));
-  el.style.filter="sepia("+Math.round(warm*35)+"%) brightness("+Math.round(100-night*48)+"%)";
+  const sig=Math.round(night*25)+"/"+Math.round(warm*20)+"/"+(S.raining?1:0);
+  if(el._sig!==sig){el._sig=sig;
+    el.style.opacity=String(.95-night*.64-(S.raining ? .12 : 0));
+    el.style.filter="sepia("+Math.round(warm*35)+"%) brightness("+Math.round(100-night*48)+"%)";
+  }
 }
 function buildWorld(){
 
@@ -810,8 +813,10 @@ function district(slug){
     sapporo:["#b1bac1","#c2a894","#e0d2bf","#99aabc"],
     dubai:["#e9c6a0","#f1dfbd","#d4b188","#fff0da"]
   }[slug];
-  const trim=mat(metro?"#ccb7a3":"#f7e7ce"),iron=mat("#46515a"),door=mat("#624537");
-  const roofs=snow?["#526273","#576978"]:["#d17850","#aa5337","#cc6745"];
+  const trimBy={"passo-fundo":"#8a6a4a",lisboa:"#3f6f9f",manaus:"#4a7a52"};
+  const trim=mat(metro?"#ccb7a3":trimBy[slug]||"#f7e7ce"),iron=mat("#46515a"),door=mat("#624537");
+  const roofsBy={"passo-fundo":["#7a4a32","#8a5a3a","#6e4230"],lisboa:["#d17850","#c25e38","#e08a52"],manaus:["#4a7a52","#5a8a5e","#3e6a48"]};
+  const roofs=snow?["#526273","#576978"]:roofsBy[slug]||["#d17850","#aa5337","#cc6745"];
   landscape(group,slug);
   lots[slug].forEach(([x,z,w,levels,angle],i)=>{
     const seed=i+10,first=group.children.length;
@@ -1133,7 +1138,7 @@ function buildFloor(i,td){
   const g=dyn.floorGroups[i];clearGroup(g);
   const f=floorState(i);if(f.struct<=0)return;
   const {x0,x1,z0,z1}=BLD,y0=i*FH,ySlab=(i+1)*FH-.3,hW=FH-.3;
-  const xs=bayXs(),delivered=f.insp>=1,lit=delivered&&td.night>.3;
+  const xs=bayXs(),delivered=(f.finish??f.insp)>=1,lit=delivered&&td.night>.3;
   const [stucco,accent,canopy]=finishes[FLOORS]||finishes[3];
   const concM=mat(COL.conc,{r:.88,map:TEX.concrete}),plaster2=mat(FLOORS===3?stucco:accent,{r:.85}),rebarM=mat(COL.rebar,{r:.6,m:.3});
   const brickM=mat("#ffffff",{map:TEX.brick,r:.9}),plasterM=mat(stucco,{map:FLOORS===5?TEX.brick:FLOORS===4?TEX.azulejo:TEX.plaster,r:.88});
