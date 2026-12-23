@@ -177,7 +177,7 @@ function shadow(c,x,y,rx,ry,a=.22){c.save();c.fillStyle=`rgba(20,16,10,${a})`;c.
 function floorLayers(i,td){
   const f=floorState(i),out=[];
   if(f.struct<=0)return out;
-  const delivered=f.insp>=1,night=td.night>.35;
+  const delivered=(f.finish??f.insp)>=1,night=td.night>.35;
   if(delivered){out.push((i===0?"terreo-pronto":"andar-pronto")+(night?"-noite":""));return out;}
   out.push(f.struct<.42?"andar-pilares-ferro":"andar-pilares-concreto");
   if(f.mason>0)out.push("andar-alvenaria-"+(f.mason<.3?25:f.mason<.55?50:f.mason<.8?75:100));
@@ -186,7 +186,7 @@ function floorLayers(i,td){
 }
 function drawBuilding(c,td,specsOnFloor){
   spr(c,"predio/predio-fundacao",600,850,BUILD.x,BUILD.y);
-  const built=builtFloors(),done=S.floors.every(f=>f.insp>=1);
+  const built=builtFloors(),done=S.floors.every(floorReady);
   for(let i=0;i<FLOORS;i++){
     const y=BUILD.y-i*FLOOR_STEP;
     const ls=floorLayers(i,td);
@@ -596,7 +596,7 @@ function frame(now,realNow){
   /* luz quente do fim de tarde sobre o cenário */
   if(td.warm>0&&night<.5){ctx.fillStyle=`rgba(255,${td.morning?150:110},70,${.1*td.warm})`;ctx.fillRect(0,0,cv.width,cv.height);}
   if(S.snowing)drawSnow(ctx,now);else if(S.raining)rain(now);
-  if(S.floors.every(f=>f.insp>=1))confetti(realNow);
+  if(deliveryApproved())confetti(realNow);
   /* parados */
   const info=idleInfo();
   if(S.started&&!S.finished&&!S.freePlay&&S.phase==="dia"&&info.people>0){const [sx,sy]=T((RESTA.x0+RESTA.x1)/2,RESTA.y0-10);

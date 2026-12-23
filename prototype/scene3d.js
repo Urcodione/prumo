@@ -1128,7 +1128,7 @@ function rebuildMast(H){
 const COL={conc:"#c3c7cb",brick:"#c9653b",wood:"#c8995b",rebar:"#8c4a2e",plaster:"#f0e5d2",plaster2:"#e4d4b9"};
 function floorSig(i,td){
   const f=floorState(i);const q=v=>v===0?0:v>=1?1:Math.ceil(v*32)/33;
-  return FLOORS+"|"+q(f.struct)+"|"+q(f.mason)+"|"+(f.insp>=1?1:0)+"|"+(td.night>.3?1:0);
+  return FLOORS+"|"+q(f.struct)+"|"+q(f.mason)+"|"+((f.finish??f.insp)>=1?1:0)+"|"+(td.night>.3?1:0);
 }
 function clearGroup(g){
   for(let i=g.children.length-1;i>=0;i--){const c=g.children[i];g.remove(c);
@@ -1380,7 +1380,7 @@ function windowSide(g,x,za,zb,ya,yb,delivered,lit){
 }
 function buildRoof(){
   clearGroup(dyn.roof);
-  if(!S.floors.every(f=>f.insp>=1))return;
+  if(!S.floors.every(floorReady))return;
   const {x0,x1,z0,z1}=BLD,y=FLOORS*FH,w=mat("#ecede6",{r:.8});
   if(FLOORS>3)return localRoof(dyn.roof,x0,x1,z0,z1,y);
   B(dyn.roof,x0-.12,x1+.12,y,y+.42,z1-.02,z1+.12,w);B(dyn.roof,x0-.12,x1+.12,y,y+.42,z0-.05,z0+.08,w);
@@ -1392,9 +1392,9 @@ function buildRoof(){
 }
 function buildScaffold(){
   clearGroup(dyn.scaffold);
-  if(!builtFloors()||S.floors.every(f=>f.insp>=1)||!S.started)return;
+  if(!builtFloors()||S.floors.every(floorReady)||!S.started)return;
   const {x0,x1,z1}=BLD,top=Math.max(1,builtFloors()),zf=z1+.62,zb=z1+.18,H=top*FH+.9;
-  const first=S.floors.findIndex(f=>f.insp<1);
+  const first=S.floors.findIndex(f=>!floorReady(f));
   const base=Math.max(0,Math.min(first,top-1));
   const tube=[],step=1.3;
   for(let x=x0-.25;x<=x1+.31;x+=step)[zb,zf].forEach(z=>tube.push([[x,base*FH,z],[x,H,z]]));
@@ -1763,7 +1763,7 @@ function confettiInit(){
 }
 const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_s=new THREE.Vector3(1,1,1),_p=new THREE.Vector3();
 function updateConfetti(realNow){
-  const on=S.floors.every(f=>f.insp>=1);dyn.conf.visible=on;if(!on)return;
+  const on=deliveryApproved();dyn.conf.visible=on;if(!on)return;
   const {x0,x1,z1}=BLD,top=FLOORS*FH+3;
   for(let i=0;i<70;i++){const ph=(realNow*.18+hash(i))%1;
     _p.set(lerp(x0-1,x1+1,hash(i*3))+Math.sin(realNow+i)*.3,top-ph*top*.9,z1+hash(i*5)*1.5);
@@ -1834,8 +1834,8 @@ function frame(now,realNow){
   /* prédio */
   dyn.floorGroups.forEach((g,i)=>g.visible=i<FLOORS);
   for(let i=0;i<FLOORS;i++){const sg=floorSig(i,td);if(sg!==dyn.floorSig[i]){dyn.floorSig[i]=sg;buildFloor(i,td);batchRigid(dyn.floorGroups[i]);}}
-  const roofSig=S.floors.every(f=>f.insp>=1)?String(FLOORS):"0";if(roofSig!==dyn.roofSig){dyn.roofSig=roofSig;buildRoof();batchRigid(dyn.roof);}
-  const scSig=(S.started?1:0)+"|"+builtFloors()+"|"+S.floors.findIndex(f=>f.insp<1)+"|"+roofSig;if(scSig!==dyn.scaffoldSig){dyn.scaffoldSig=scSig;buildScaffold();}
+  const roofSig=S.floors.every(floorReady)?String(FLOORS):"0";if(roofSig!==dyn.roofSig){dyn.roofSig=roofSig;buildRoof();batchRigid(dyn.roof);}
+  const scSig=(S.started?1:0)+"|"+builtFloors()+"|"+S.floors.findIndex(f=>!floorReady(f))+"|"+roofSig;if(scSig!==dyn.scaffoldSig){dyn.scaffoldSig=scSig;buildScaffold();}
   const gSig=S.additive.accepted?(S.additive.done?"d":"a"+Math.round(clamp01(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2)*10)):"";
   if(gSig!==dyn.gourmetSig){dyn.gourmetSig=gSig;buildGourmet();}
   dyn.reserved.visible=!S.additive.accepted;
