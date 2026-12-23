@@ -11,13 +11,16 @@
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
-## Como jogar a 3.14
+## Como jogar a 3.15
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
-- **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. O treino não conta.
-- Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 21.000 e paga mais R$ 4.400 por inspeção. Concluir os cinco andares rende R$ 1.000 a mais, se o caixa aguentar até lá.
-- Em **Equipe**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
-- A fiscalização verifica a revisão mesmo com aluguel ativo. Sem regularizar, o ritmo de estrutura e alvenaria cai 10% no turno e ficam bloqueados novos aluguéis e pedidos de hora extra.
+- **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
+- Às 17h, **Planejar amanhã** permite antecipar uma carga ou reservar revisão, equipamento ou hora extra conforme a situação. A reserva só é cobrada na manhã seguinte se ainda for possível. Também dá para manter o plano.
+- Uma frente parada pode ceder parte da equipe por R$ 45 até o fim do dia. Se a carga chegar cedo, os trabalhadores cedidos só voltam amanhã. Em turnos sem decisões pela manhã, dá para priorizar uma frente por R$ 30 (+20% nela e −20% na outra).
+- No início da vistoria, receba 97% da medição imediatamente ou espere a aprovação para receber 100%. A inspeção é obrigatória nos dois casos. O recibo distingue o custo direto estimado de cada andar das saídas de caixa da obra entre medições.
+- Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 13.500 e paga mais R$ 2.900 por inspeção. Concluir os cinco andares rende R$ 1.000 a mais, se o caixa aguentar até lá.
+- Em **Equipe**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Em Passo Fundo, os bônus são +10% e +30%, respectivamente. Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
+- A fiscalização verifica a revisão mesmo com aluguel ativo. Sem regularizar, há uma taxa de R$ 35, o ritmo de estrutura e alvenaria cai 10% no turno e ficam bloqueados novos aluguéis e pedidos de hora extra.
 - O cliente oferece de R$ 350 a R$ 1.950 na próxima aprovação. A alteração custa R$ 450, ocupa espaço para 100 blocos, desloca um pedreiro de apoio e reduz o ritmo da próxima vistoria em 65%.
 - Fiscalização, ruído após hora extra e mudança de planta trazem novas escolhas. Cada inspeção aprovada mostra quanto entrou no caixa.
 
@@ -71,7 +74,7 @@ Os materiais indicam o consumo total antes de descontar o estoque inicial. A úl
 | Cidade e obra | Andares | Caixa inicial | Prazo | Concreto / ferro / blocos | Trios / pontos |
 |---|---:|---:|---:|---:|---:|
 | Passo Fundo · Residencial Araucária | 3 | R$ 39.700 | 8 dias | 90 / 120 / 900 | 4 / 4.500 |
-| Lisboa · Varandas do Tejo | 4 | R$ 57.000 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
+| Lisboa · Varandas do Tejo | 4 | R$ 58.500 | 9 dias | 128 / 168 / 1.260 | 7 / 5.000 |
 | Nova York · Hudson Lofts | 5 | R$ 74.600 | 10 dias | 170 / 230 / 1.700 | 10 / 5.500 |
 | Manaus · Jardins do Rio | 6 | R$ 111.000 | 17 dias | 192 / 270 / 1.980 | 12 / 6.000 |
 | Sapporo · Casa das Neves | 7 | R$ 118.000 | 16 dias | 252 / 336 / 2.240 | 15 / 6.500 |
@@ -124,10 +127,12 @@ Com Node.js 20 ou superior, execute na raiz
 ```sh
 node --test prototype/crew.test.cjs prototype/board.test.cjs
 node prototype/balance.cjs 24
-node prototype/choices.cjs 6
+node prototype/choices.cjs 24 0,1,2,3,4,5 lote,sem,veteranos,janela
+node prototype/choices.cjs 24 2 etapa,adiantar
+node prototype/choices.cjs 24 5 mover
 ```
 
-O simulador compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Nas quatro cidades avançadas, também testa compra em lote sem efeitos das cartas. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
+O simulador `balance.cjs` compara quatro estratégias nas seis obras, com as mesmas 24 sementes por estratégia. Nas quatro cidades avançadas, também testa compra em lote sem efeitos das cartas. Usa plano rápido, cobertura, espera por atrasos, renovação da equipe e recusa do aditivo. A estratégia de metas conhece a solução do quadro. Ela serve como referência de desempenho máximo. O controle sem efeitos desliga os bônus e os multiplicadores das cartas. Os resultados não estimam as chances de vitória de pessoas jogando.
 
 ## Projeto e créditos
 

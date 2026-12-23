@@ -596,13 +596,13 @@ test("Nova York troca caixa por medições e paga o pedido do cliente uma vez",(
   configureProject(2);S=freshState();basicPlan();
   const initial=projectedFinal().final;
   selectTerms(true);
-  assert.equal(S.cash,START_CASH-21000);
+  assert.equal(S.cash,START_CASH-13500);
   assert.equal(projectedFinal().final,initial+1000);
   S.started=true;const cash=S.cash;
   decisionBalloon=(id,title,body,buttons)=>buttons[0].fn();
   siteEvent("change");assert.equal(S.cash,cash-450);
   completeInsp(0);completeInsp(0);
-  assert.equal(S.cash,cash+MED_INSP+4400+S.changePay-450);
+  assert.equal(S.cash,cash+MED_INSP+2900+S.changePay-450);
   assert.equal(S.changePending,false);
 `));
 test("Bomba consome caixa uma vez e expira no próximo turno",()=>setup()(`
@@ -687,4 +687,53 @@ test("Calendário da 3.12 migra sem novo sorteio e preserva eventos já vistos",
   delete S.calendar;S.day=7;S.phase="noite";migrateCalendar(S);
   assert.equal(S.calendar.audit,8);assert.equal(S.calendar.change,8);
   delete S.contractVersion;S.byStage=true;assert.equal(inspectionPay(),MED_INSP+1800);
+`));
+
+test("Medição antecipa 97% uma vez e não aprova a vistoria",()=>setup()(`
+  let pick;decisionBalloon=(id,t,b,buttons)=>pick=buttons[0].fn;
+  const cash=S.cash,net=Math.round(inspectionPay()*.97);
+  measurement(0);pick();pick();
+  assert.equal(S.cash,cash+net);assert.ok(!S.floors[0].done);
+  S=JSON.parse(JSON.stringify(S));completeInsp(0);
+  assert.equal(S.cash,cash+net);assert.equal(S.lastReceipt.pay,0);
+  assert.ok(S.lastReceipt.report.includes(fmt(net)));
+  completeInsp(1);assert.equal(S.cash,cash+net+inspectionPay());
+`));
+test("Reservas do fim do turno só cobram no dia seguinte e não renovam",()=>setup()(`
+  S.board.open=false;S.board.cards[0]=0;S.hour=17;
+  decisionBalloon=(id,t,b,buttons)=>buttons.find(x=>x.label.startsWith("Reservar")).fn();
+  planTomorrow();assert.equal(S.cash,42000);
+  S=JSON.parse(JSON.stringify(S));S.day++;S.hour=7;
+  applyTomorrow();applyTomorrow();assert.equal(rented(),"pump");assert.equal(S.cash,41925);
+  S.day++;applyTomorrow();assert.ok(!rented());
+  S.tomorrow={day:S.day,k:"review"};S.cash=1;applyTomorrow();assert.equal(S.cash,1);
+  assert.notEqual(S.safetyDay,S.day);
+`));
+test("Remanejamento tem custo, mantém a folha e termina no dia seguinte",()=>setup()(`
+  S.board.open=false;S.board.cards.fill(0);S.floors[0].struct=1;S.stock.blocos=0;
+  const rate=frontRate("estrutura").rate,burn=dailyBurn(),idle=idleInfo().rate;
+  const move=supportMove();assert.equal(move.from,"pedreiro");
+  moveCrew(move);moveCrew(move);
+  assert.equal(S.cash,41955);assert.equal(dailyBurn(),burn);
+  assert.ok(frontRate("estrutura").rate>rate);assert.ok(idleInfo().rate<idle);
+  S.stock.blocos=100;assert.equal(effectiveCrewCount("pedreiro"),1);
+  S.day++;assert.equal(effectiveCrewCount("pedreiro"),5);
+`));
+test("Eventos de obra longa seguem a semente com intervalo de três dias",()=>setup()(`
+  const seen=[];siteEvent=id=>seen.push([S.day,id]);offerPromo=()=>siteEvent("promo");
+  S.hour=10;S.shiftSeed=34;S.day=9;assert.equal(longEvent(),false);
+  configureProject(5);
+  for(S.day=1;S.day<19;S.day++){longEvent();longEvent()}
+  assert.deepEqual(seen.map(x=>x[0]),[9,12,15,18]);assert.equal(new Set(seen.map(x=>x[1])).size,3);
+`));
+test("Carreira desconta só a renovação e não altera o desafio semanal",()=>setup()(`
+  const salary=CHARACTERS.luiz.salary;
+  let count=3;career=()=>({people:{[CHARACTERS.luiz.id]:{count}}});
+  assert.equal(careerRate("luiz"),.06);count=8;
+  assert.equal(renewal("luiz"),salary/7*.9);assert.equal(CHARACTERS.luiz.salary,salary);
+  S.week=weekSpec();assert.equal(renewal("luiz"),salary/7);
+`));
+test("Contratos salvos da 3.14 mantêm medição mesmo após mudar a retenção",()=>setup()(`
+  S.byStage=true;S.contractVersion=2;assert.equal(inspectionPay(),MED_INSP+4400);
+  S.contractVersion=3;assert.equal(inspectionPay(),MED_INSP+2900);
 `));

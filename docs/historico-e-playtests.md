@@ -1,5 +1,26 @@
 # Histórico e playtests
 
+## Protótipo 3.15 · Ritmo e liquidez
+
+Cada linha usa as mesmas 24 sementes em `node prototype/choices.cjs 24 0,1,2,3,4,5 lote,sem,veteranos,janela`. A política lote usa plano rápido, lote a partir de Nova York, primeira carta disponível por tipo, cobertura, renovação, espera por atraso e recusa das demais opções. A coluna de decisões conta diálogos com pelo menos duas opções habilitadas. O intervalo inclui também aberturas do quadro, início e fim. Mede tempo do motor a 1× com respostas imediatas e sem renderização. Não inclui tempo de leitura ou toque. A meta de 60 s vale para a média dos maiores intervalos de cada partida.
+
+| Cidade | Decisões | Intervalo máximo médio | Pior intervalo | Duração média | Vitórias sem efeitos | Com carreira máxima | Bomba na reta final, variação de caixa |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Passo Fundo | 17,2 | 53,4 s | 54 s | 393 s | 24 | 24 | +R$ 269 |
+| Lisboa | 22,7 | 53,4 s | 54 s | 487 s | 24 | 24 | +R$ 25 |
+| Nova York | 27,7 | 49,9 s | 53 s | 570 s | 24 | 24 | +R$ 790 |
+| Manaus | 43,8 | 46,4 s | 55 s | 971 s | 20 | 21 | +R$ 3.077 |
+| Sapporo | 39,8 | 54,3 s | 55 s | 910 s | 22 | 22 | +R$ 238 |
+| Dubai | 72,2 | 54,2 s | 63 s | 1.493 s | 22 | 22 | +R$ 2.539 |
+
+As colunas de vitórias comparam `sem` e `veteranos`, ambas sem bônus do quadro. A coluna da bomba compara `janela` com `lote` a partir da conclusão da penúltima estrutura. As três primeiras colunas numéricas e a duração usam `lote`. As médias de saldo incluem derrotas. A coluna de mínimos no simulador é a média do menor saldo observado em cada partida.
+
+- `node prototype/choices.cjs 24 5 lote,mover` em Dubai. Remanejar sempre reduziu a ociosidade média de R$ 31.358 para R$ 25.717 (18%), mas o saldo médio caiu de R$ 5.557 para R$ 3.911 e as vitórias de 24 para 23. A equipe continua na folha e retorna no próximo turno.
+- `node prototype/choices.cjs 24 2 lote,etapa,adiantar` em Nova York. Verba inicial venceu 24 vezes com R$ 3.781 em média. Por etapa, esperar a aprovação venceu 20 vezes com R$ 4.445. Antecipar todas venceu 23 com R$ 3.678. Contratos antigos conservam suas medições originais.
+- `node prototype/choices.cjs 24 0 base,grua` em Passo Fundo. Com metas, o saldo médio passou de R$ 5.297 para R$ 7.804 com grua diária. A vantagem ainda é grande.
+- Obras de seis andares ou mais alternam fiscalização, alteração e oferta de blocos a cada três dias a partir do dia 8–10. O recibo usa a cotação dos materiais e o tempo produtivo de armadores e pedreiros. As saídas e a ociosidade desde a medição anterior abrangem todas as frentes e não devem ser somadas ao custo direto.
+- 62 testes automatizados. Retomada do planejamento e da medição em navegador de 360 × 700. Ainda falta observar em aparelho se a frequência de decisões cansa, especialmente em Dubai.
+
 ## Protótipo 3.14 · Custo das decisões
 
 Execute `node prototype/choices.cjs 6` para comparar 150 partidas com plano rápido, cartas de meta, seis sementes por estratégia e cidade. O dia médio inclui falências. As estratégias de reta final alugam a partir da conclusão da penúltima estrutura. Resultados da amostra em reais, arredondados.
