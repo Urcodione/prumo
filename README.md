@@ -19,7 +19,11 @@ As capturas de teste mostram a obra em andamento. Cada contrato tem sua própria
 
 A cada vistoria, os andaimes sobem e revelam a fachada. Os vidros usam uma amostra do panorama ilustrado com o Higgsfield quando a plataforma permite. Se a imagem falhar, a cena preserva a paisagem em 3D e o reflexo padrão.
 
-## Como jogar a 3.19
+## Frota e equipe na 3.20
+
+Os caminhões refletem a paisagem no para-brisa e iluminam o chão à noite e na chuva. A roda inteira gira como uma peça só. A equipe ajusta a postura ao carregar material e desacelera o passo ao parar.
+
+## Como jogar a 3.20
 
 - No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.

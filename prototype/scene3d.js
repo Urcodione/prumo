@@ -145,6 +145,14 @@ function buildTextures(){
     g.clearRect(0,0,w,h);g.fillStyle="rgba(255,200,40,.85)";
     for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*64,h);g.lineTo(i*64+32,h);g.lineTo(i*64+32+h,0);g.lineTo(i*64+h,0);g.fill();}
   },true);
+  TEX.beams=canvasTex(128,128,(g,w,h)=>{
+    const light=g.createLinearGradient(0,0,w,0);
+    light.addColorStop(0,"#ffe6a900");light.addColorStop(.18,"#fff3ceae");light.addColorStop(1,"#ffefba00");
+    for(const y of [45,83]){
+      g.fillStyle=light;g.beginPath();g.moveTo(0,y-4);g.lineTo(w,y-47);
+      g.lineTo(w,y+47);g.lineTo(0,y+4);g.fill();
+    }
+  });
   TEX.drum=canvasTex(256,256,(g,w,h)=>{
     g.fillStyle="#f3f4f2";g.fillRect(0,0,w,h);
     g.fillStyle="#f26b1d";
@@ -1420,19 +1428,36 @@ function cabGeo(){
   g.translate(0,0,-.44);return g;
 }
 let _cabGeo=null;
+// Pneu, aro e parafusos compartilham uma malha por lado da frota.
+const wheelMeshes=new Map();
 function wheel(parent,x,z,r){
-  const g=new THREE.Group();g.position.set(x,r,z);parent.add(g);
-  const tire=M(new THREE.CylinderGeometry(r,r,.17,18),mat("#1f2328",{r:.85}));tire.rotation.x=Math.PI/2;g.add(tire);
-  const side=Math.sign(z)||1;
-  const rim=M(new THREE.CylinderGeometry(r*.58,r*.58,.02,14),mat("#c9ced4",{r:.3,m:.8}));rim.rotation.x=Math.PI/2;rim.position.z=side*.087;g.add(rim);
-  const hub=M(new THREE.CylinderGeometry(r*.2,r*.25,.04,8),mat("#8d949c",{r:.35,m:.8}));hub.rotation.x=Math.PI/2;hub.position.z=side*.1;g.add(hub);
-  for(let i=0;i<6;i++){const n=M(new THREE.BoxGeometry(.03,.03,.02),mat("#5a6069",{m:.7,r:.4}));const a=i/6*TAU;n.position.set(Math.cos(a)*r*.38,Math.sin(a)*r*.38,side*.098);g.add(n);}
-  return g;
+  const side=Math.sign(z)||1,key=side+":"+r;
+  if(!wheelMeshes.has(key)){
+    const parts=[];
+    function disc(radius,depth,offset,color){
+      const geo=new THREE.CylinderGeometry(radius,radius,depth,20);
+      geo.rotateX(Math.PI/2);geo.translate(0,0,side*offset);
+      paint(geo,color);parts.push(geo);
+    }
+    disc(r,.166,0,"#28282a");
+    disc(.83*r,.008,.083,"#39393b");
+    disc(.64*r,.018,.087,"#c7cbcc");
+    disc(.53*r,.02,.089,"#626b71");
+    disc(.24*r,.036,.099,"#c2c7cc");
+    for(let i=0;i<6;i++){
+      const a=i/6*TAU,n=new THREE.BoxGeometry(.028,.028,.018);
+      n.translate(Math.cos(a)*r*.38,Math.sin(a)*r*.38,side*.103);
+      paint(n,"#e3e0cf");parts.push(n);
+    }
+    wheelMeshes.set(key,mergeGeometries(parts));
+  }
+  const tire=M(wheelMeshes.get(key),mat("#ffffff",{vc:true,r:.59,m:.18}));
+  tire.position.set(x,r,z);parent.add(tire);return tire;
 }
 function makeTruck(matKey){
   const root=new THREE.Group(),body=new THREE.Group();root.add(body);
   const cabCol=TRUCK_COL[matKey]||"#d8432a";
-  const cabM=mat(cabCol,{r:.32,m:.15}),chrome=mat("#e1e7e9",{r:.27,m:.48}),dark=mat("#2b3036",{r:.6,m:.3}),glass=mat("#33536a",{r:.21,m:.26,e:"#203d52",ei:.45});
+  const cabM=mat(cabCol,{r:.32,m:.15}),chrome=mat("#e1e7e9",{r:.27,m:.48}),dark=mat("#2b3036",{r:.6,m:.3}),glass=mat("#859fae",{map:TEX.glass,r:.21,m:.24,e:"#365263",ei:.38});
   if(!_cabGeo)_cabGeo=cabGeo();
   const parts={wheels:[]};
   /* chassi */
@@ -1446,7 +1471,13 @@ function makeTruck(matKey){
   const cab=M(_cabGeo,cabM);body.add(cab);
   /* para-brisa e janelas */
   const ws=M(new THREE.BoxGeometry(.03,.52,.86),glass,false,false);
-  ws.position.set(1.31,1.36,0);ws.rotation.z=Math.atan2(1.6-1.1,1.22-1.38)+Math.PI/2;body.add(ws);
+  ws.position.set(1.354,1.35,0);ws.rotation.z=Math.atan2(.16,.5);body.add(ws);
+  B(body,.61,1.15,1.645,1.706,-.425,.425,mat("#f1e7d0"),{r:.028});
+  B(body,1.205,1.332,1.585,1.63,-.468,.468,dark,{cast:false});
+  for(const z of [-.22,.22]){
+    B(body,1.446,1.472,1.117,1.14,z-.164,z+.164,dark,{cast:false});
+    B(body,1.28,1.305,1.628,1.675,z-.04,z+.04,chrome,{cast:false});
+  }
   [-1,1].forEach(sd=>{
     // Faixas refletivas da frota e soleira da porta.
     for(let i=0;i<4;i++)B(body,-1.27+i*.25,-1.1+i*.25,.445,.5,sd*.483-.008,sd*.483+.008,i%2?chrome:cabM,{cast:false});
@@ -1530,11 +1561,15 @@ function makeTruck(matKey){
       [-1,1].forEach(sd=>B(body,.0,.18,.28,.62,sd*.5,sd*.66,Y));
     }
   }
-  for(const w of parts.wheels)batchRigid(w);
-  batchRigid(body,[_cabGeo&&body.children.find(m=>m.geometry===_cabGeo),parts.beacon,...parts.head,...parts.tail]);
-  const patch=new THREE.PlaneGeometry(3.03,1.14);patch.rotateX(-Math.PI/2);
+  batchRigid(body,[...parts.wheels,_cabGeo&&body.children.find(m=>m.geometry===_cabGeo),parts.beacon,...parts.head,...parts.tail]);
+  const patch=new THREE.PlaneGeometry(3.74,1.46);patch.rotateX(-Math.PI/2);
   const shade=M(patch,new THREE.MeshBasicMaterial({map:TEX.contact,transparent:true,depthWrite:false}),false,false);
   shade.position.y=.022;root.add(shade);
+  // Um único facho sobre o chão, sem luzes adicionais no renderizador.
+  const beams=new THREE.PlaneGeometry(2.55,2.08);beams.rotateX(-Math.PI/2);
+  parts.beams=M(beams,new THREE.MeshBasicMaterial({map:TEX.beams,transparent:true,
+    depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}),false,false);
+  parts.beams.position.set(2.72,.031,0);root.add(parts.beams);
   return{root,body,parts,mat:matKey,lastX:null,lastZ:null,roll:0};
 }
 
@@ -1557,6 +1592,7 @@ function piece(key,geo,color,pos,scale,rot=0){
   pupil.updateMatrix();view.multiplyMatrices(pRig.matrix,pupil.matrix);
   batch.setMatrixAt(batch.count,view);batch.setColorAt(batch.count,new THREE.Color(color));batch.count++;
 }
+const detail=()=>new THREE.SphereGeometry(.5,6,4);
 const cube=()=>new THREE.BoxGeometry(),round=()=>new THREE.SphereGeometry(.5,10,7);
 function limb(a,b,z,width,color){
   piece("limbs",cube,color,[(a[0]+b[0])/2,(a[1]+b[1])/2,z],
@@ -1592,7 +1628,7 @@ function updateWorkers(now,dt){
     const target=moving?Math.atan2(prev.z-z,x-prev.x):facing;
     const angle=prev&&dist<.55?lerpAngle(prev.angle,target,1-Math.exp(-dt*12)):target;
     const phase=(prev?.phase||0)+(moving?dist*TAU/.69:0);
-    const stride=moving?1:(prev?.stride||0)*Math.exp(-dt*15);
+    const stride=lerp(prev?.stride||0,moving?1:0,1-Math.exp(-dt*17));
     walkState.set(key,{x,z,phase,angle,stride});
     pRig.position.set(x,y,z);pRig.rotation.y=angle;pRig.updateMatrix();
     const lead=sp.clipboard?CHARACTERS[sp.helmet==="#ffc531"?"pedro":engineer()]?.id:null;
@@ -1601,15 +1637,16 @@ function updateWorkers(now,dt){
     const skin=uniform?.[0]||["#b76d46","#d48e5f","#935236"][idx%3],navy="#25354b";
     const work=sp.working&&!sp.idle,effort=work?.5-.5*Math.cos(sp.phase):0;
     const hip=.405-.024*stride*Math.abs(Math.sin(phase))-.053*effort;
-    const lean=work?.08+.08*effort:sp.clipboard?.046:.014*Math.sin(sp.phase);
+    const nod=.015*effort+.007*stride*Math.cos(phase*2);
+    const lean=(work ? .065+.075*effort : sp.clipboard ? .046 : .012*Math.sin(sp.phase))+stride*(sp.carry ? .045 : .021);
     const shirt=uniform?.[2]||sp.vest;
     piece("torso",()=>new RoundedBoxGeometry(1,1,1,1,.14),shirt,[lean*.5,hip+.16,0],[.217,.355,.316],-lean*2);
     piece("trim",cube,"#ffeb89",[lean*.36,hip+.115,0],[.229,.041,.33],-lean*2);
     piece("belt",cube,"#423831",[lean*.23,hip+.02,0],[.234,.052,.327],-lean*2);
-    piece("crest",cube,sp.helmet,[lean,hip+.61,0],[.24,.045,.055]);
-    piece("head",round,skin,[lean,hip+.441,0],[.244,.281,.245]);
-    piece("hat",()=>new THREE.SphereGeometry(.5,12,6,0,TAU,0,Math.PI/2),sp.helmet,[lean,hip+.493,0],[.324,.27,.325]);
-    piece("brim",()=>new THREE.CylinderGeometry(.5,.5,1,12),sp.helmet,[lean+.025,hip+.495,0],[.393,.031,.352]);
+    piece("crest",cube,sp.helmet,[lean,hip+.61-nod,0],[.205,.041,.067]);
+    piece("head",round,skin,[lean,hip+.441-nod,0],[.244,.281,.245]);
+    piece("hat",()=>new THREE.SphereGeometry(.5,12,6,0,TAU,0,Math.PI/2),sp.helmet,[lean,hip+.493-nod,0],[.324,.27,.325]);
+    piece("brim",()=>new THREE.CylinderGeometry(.5,.5,1,12),sp.helmet,[lean+.025,hip+.495-nod,0],[.393,.031,.352]);
     const cargo=sp.carry,tool=work&&mason;
     const handX=lean+(cargo?.247:sp.clipboard?.225:.226+.083*effort);
     const handY=hip+(cargo?.162:sp.clipboard?.225:.047-.096*effort);
@@ -1620,14 +1657,16 @@ function updateWorkers(now,dt){
       const knee=[foot[0]*.5+.036+.065*effort+(foot[1]-.045),hip*.5+.023];
       limb([0,hip],knee,.081*sign,.119,navy);
       limb(knee,foot,.081*sign,.102,"#344766");
-      piece("boot",cube,"#332e2a",[foot[0]+.028,foot[1],.081*sign],[.175,.09,.117]);
-      const shoulder=[lean,hip+.283];
+      piece("boot",()=>new THREE.CylinderGeometry(.43,.52,1,8),"#332e2a",[foot[0]+.028,foot[1],.081*sign],[.175,.09,.117]);
+      const shoulder=[lean,hip+.283-.009*sign*Math.sin(phase)*stride];
       const hand=cargo||work||sp.clipboard?[handX,handY+(sign===1&&work?.083*Math.sin(sp.phase*2):0)]:[lean-.14*swing,hip-.014+.046*Math.abs(swing)];
       const elbow=[(hand[0]+lean)/2-.07,(shoulder[1]+hand[1])/2-.043];
       limb(shoulder,elbow,.187*sign,.086,shirt);limb(elbow,hand,.187*sign,.067,skin);
       piece("glove",round,"#e8c999",[...hand,.187*sign],[.095,.1,.091]);
-      piece("eyes",cube,"#27313a",[lean+.109,hip+.449,sign*.054],[.029,.053,.106]);
+      piece("ear",detail,skin,[lean-.012,hip+.43-nod,sign*.119],[.042,.062,.032]);
+      piece("eyes",cube,"#27313a",[lean+.109,hip+.449-nod,sign*.054],[.029,.053,.106]);
     }
+    piece("nose",detail,skin,[lean+.115,hip+.418-nod,0],[.045,.044,.05]);
     if(cargo==="bloco"){
       piece("block",cube,"#da7547",[handX,handY,0],[.189,.154,.32]);
       for(const z of [-.091,0,.091])piece("hollow",cube,"#85391e",[handX,handY+.078,z],[.112,.006,.056]);
@@ -1862,7 +1901,9 @@ function frame(now,realNow){
     const unloading=tk.state==="baia"&&tk.unloadLeft>.01&&S.stock[tk.mat]<MATERIALS[tk.mat].cap-.01;
     if(T.parts.spin)T.parts.spin.rotation.y+=step*(unloading?4:-1.2);
     T.parts.beacon.material.emissiveIntensity=tk.state!=="baia"&&Math.sin(now*7+tk.id)>.2?3:.15;
-    T.parts.head.forEach(h=>h.material.emissiveIntensity=night>.4?3:.15);
+    const lamps=Math.max(night,S.raining ? .27 : 0);
+    T.parts.beams.visible=lamps>.05;T.parts.beams.material.opacity=lamps*.68;
+    T.parts.head.forEach(h=>h.material.emissiveIntensity=.15+lamps*2.85);
     T.parts.tail.forEach(h=>h.material.emissiveIntensity=night>.4||tk.state==="entrando"?1.6:.25);
     /* etiquetas: barra de descarga e "cheio" */
     if(tk.state==="baia"){
