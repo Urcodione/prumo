@@ -1,0 +1,34 @@
+name: PRUMO 4.0
+on:
+  push:
+    branches: [main]
+    paths: ['docs/releases/4.0.md']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test prototype/board.test.cjs prototype/crew.test.cjs
+  release:
+    needs: verify
+    if: github.repository == 'Urcodione/prumo'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Publicar a edição web da 4.0 uma única vez
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if gh release view v4.0 >/dev/null 2>&1; then exit 0; fi
+          git archive --format=zip --prefix=prumo-4.0/ -o prumo-4.0-web.zip HEAD prototype README.md docs
+          sha256sum prumo-4.0-web.zip > SHA256SUMS
+          gh release create v4.0 prumo-4.0-web.zip SHA256SUMS --target "$GITHUB_SHA" --title "PRUMO 4.0" --notes-file docs/releases/4.0.md
