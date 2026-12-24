@@ -820,3 +820,25 @@ test("Fachada 3D é redesenhada quando termina o acabamento no mesmo turno",()=>
     assert.notEqual(floorSig(0,{night:0}),before);
   `);
 });
+
+test("Resumo da obra mostra a fundação e depois as frentes simultâneas",()=>setup()(`
+  S.foundation={type:"sapata",prog:.4,done:false};
+  assert.deepEqual(siteProgress(),[["Fundação",.4]]);
+  S.foundation.done=true;
+  Object.assign(S.floors[0],{struct:1,mason:.35});
+  S.floors[1].struct=.25;
+  assert.deepEqual(siteProgress(),[["Estrutura · 2º",.25],["Alvenaria · 1º",.35]]);
+`));
+
+test("Atalhos de caixa, cartas e compra respeitam uma decisão aberta",()=>setup()(`
+  S.board.open=false;
+  S.decisionOpen=true;
+  const previousAction=S.actionDay;
+  openModal=()=>assert.fail("Abriu o caixa");
+  showSiteSummary();
+  showBoard();
+  placeOrder("blocos");
+  assert.equal(S.actionDay,previousAction);
+  assert.equal(S.board.open,false);
+  assert.equal(S.cash,42000);
+`));

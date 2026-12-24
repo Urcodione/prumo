@@ -677,6 +677,190 @@
 .cityPin[data-project="5"] b{background:#ffc166}
 #boardPanel .map{max-height:34dvh;overflow-y:auto;touch-action:pan-y;padding:3px}
 .map>b:not(.storey){position:sticky;top:0;background:#142d48;z-index:1;padding:3px}
+/* Gestão durante a partida */
+#sheetBg:not(.settingsOpen) .sheet{background:#102838;border-radius:19px 19px 0 0;border-top:2px solid #608395}
+#sheetBg:not(.settingsOpen) .sheet-head{padding:6px 12px 8px}
+#sheetBg:not(.settingsOpen) #sheetTitle{font-size:22px;color:#fff3d6}
+#sheetBg #mgCash{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:#56d6a0}
+#sheetBg:not(.settingsOpen) .sheet-body{padding:0 10px max(12px,env(safe-area-inset-bottom))}
+#sheetBg:not(.settingsOpen) .sheet-body>section{flex-shrink:0}
+#sheetBg :is(.mg-tabs,#entregasSeg,#matPicker){display:flex;gap:5px;margin-bottom:9px}
+#sheetBg :is(.mg-tabs,#entregasSeg,#matPicker) button{display:flex;justify-content:center;align-items:center;gap:4px;color:#e4eef5;background:#234455;border:1px solid #486677;border-radius:10px;min-width:0;flex:1;min-height:44px;padding:4px;font-weight:800;font-size:13px}
+#sheetBg :is(.mg-tabs,#entregasSeg,#matPicker) :is(button[aria-pressed=true],button.on),#sheetBg .order-controls .seg .on{background:#ffb632;border-color:#ffdb8a;color:#102838;text-shadow:none;box-shadow:0 2px 0 #9e651a}
+#sheetBg :is(.card,.order-card,.delivery-row,#standing,#dayPlan,.terms){background:#193748;border:1px solid #416271;border-radius:13px;padding:10px;box-shadow:0 2px 0 #091e2a}
+#sheetBg :is(.desc,.order-card .stockline,.order-foot .price-line,.crew-actions small,.delivery-row .desc){font-size:12px;line-height:1.28}
+#sheetBg #crewCards .personnel{gap:3px;padding:8px 10px}
+#sheetBg .crew-line strong{display:flex;align-items:center;gap:6px}
+#sheetBg .crew-line svg,#sheetBg [data-mg-icon]{color:#ffb632}
+#sheetBg .crew-line b{font-size:14px}
+#sheetBg .crew-actions{margin-top:4px}
+#sheetBg .crew-actions button{min-height:46px;border-radius:9px}
+#sheetBg .crew-actions button svg{vertical-align:middle;margin-right:4px}
+#sheetBg .crew-actions [data-hire]{flex:1.6}
+#sheetBg .mg-help{font-size:13px;font-weight:500;line-height:1.45;color:#bdd2e0;padding-bottom:4px}
+#sheetBg .mg-help summary{font-weight:700;line-height:44px;color:#ffdc92;cursor:pointer}
+#sheetBg #standing .mg-switch{min-height:44px;flex-wrap:nowrap;margin:0}
+#sheetBg #standing .mg-switch input{appearance:none;flex:0 0 42px;height:25px;position:relative;background:#465f6d;border-radius:15px;margin:0}
+#sheetBg #standing .mg-switch input:before{content:"";display:block;width:19px;height:19px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px}
+#sheetBg #standing .mg-switch input:checked{background:#16835b}
+#sheetBg #standing .mg-switch input:checked:before{left:20px}
+#sheetBg #standing select{min-height:44px;color:#fff3d6;background:#102838}
+#sheetBg #dayPlan button,#sheetBg .delivery-row .acts .btn{min-height:42px;font-size:13px}
+#sheetBg :is(#standing,#dayPlan,.terms)>b{font-size:16px;color:#fff3d6}
+#sheetBg #pane-shift .companyNav button{font-size:15px;line-height:1.3;padding:8px 4px;background:#234455}
+#sheetBg #pane-shift small,#sheetBg #standing small{display:block;font-size:12px;font-weight:600;color:#c9e1ef;margin-top:4px}
+#sheetBg #pane-shift [data-mg-icon]{display:block}
+#sheetBg #btnSafety,#sheetBg #moveTeam{white-space:normal;height:auto;min-height:44px;margin:9px 0;font-size:13px}
+#sheetBg #matPicker button{flex-direction:column;gap:3px;padding:6px 3px}
+#sheetBg #matPicker img{width:100%;height:37px;object-fit:contain}
+#sheetBg #matPicker small{font-weight:600;font-size:12px}
+#sheetBg #matPicker .stockbar{width:80%;height:5px;margin:0;background:#07172359}
+#sheetBg .commit-strip{background:#0b2231;border:1px solid #385768;padding:8px 10px;color:#e7eff3;font-size:13px}
+#sheetBg .commit-strip small{display:block;margin-top:4px;font-size:12px}
+#sheetBg .commit-strip svg{vertical-align:middle;color:#ffb632}
+#sheetBg .order-controls{display:grid;gap:10px;margin:10px 0}
+#sheetBg .order-controls .numstep{justify-content:center}
+#sheetBg .order-controls .numstep button{height:44px;width:50px;border-radius:11px}
+#sheetBg .order-controls .numstep .val{font-size:26px}
+#sheetBg .order-controls .seg button{min-height:43px;font-size:13px}
+#sheetBg .order-foot{display:block}
+#sheetBg .price-line{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#sheetBg .price-line span{width:100%;color:#fff3d6}
+#sheetBg .price-line b{display:block;font-size:15px}
+#sheetBg .order-foot button{width:100%;margin-top:9px;min-height:46px;background:#ffb632;color:#102838;font-size:16px;text-shadow:none;box-shadow:0 2px 0 #975b14;border:1px solid #ffdc96}
+#sheetBg .delivery-row .acts{flex:0 0 auto;max-width:38%}
+#sheetBg #idleTeam{margin:0 0 6px}
+#sheetBg:not(.settingsOpen) button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+@media(max-width:350px){#sheetBg .mg-tabs svg{display:none}#sheetBg .delivery-row img{display:none}}
+/* Planejamento móvel */
+#planBg .plan-sheet{background:#102838;color:#fff3d6}
+#planBg .plan-sheet:before{background:linear-gradient(160deg,#23445577,transparent 34%)}
+#planBg .plan-head{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-inline:11px}
+#planBg #planTitle{order:-1;font-size:clamp(17px,5vw,22px);text-shadow:none}
+#planBg #planKicker{font-size:12px;letter-spacing:0;text-transform:none;color:#c1dce2;display:flex;align-items:center;gap:4px;margin:0}
+#planBg .plan-steps{width:100%;margin:0}
+#planBg .plan-step,#planBg .btn,#planBg .planTool,#planBg .candidatePicker,#planBg .big-step button{display:flex;align-items:center;justify-content:center;gap:5px;border-radius:10px;min-height:42px;line-height:1.15}
+#planBg .plan-step{background:#102838;color:#a9c5ce;font-size:12px;flex:1;padding:3px}
+#planBg .plan-step:nth-child(2){flex:1.4}
+#planBg .plan-step.done{color:#56d6a0}
+#planBg .plan-step.on,#planBg #planNext:not(:disabled),#planBg [data-load][aria-pressed=true]{background:#ffb632;color:#102838;border-color:#ffd67c;text-shadow:none;box-shadow:0 3px 0 #a96516}
+#planBg #planBody{gap:7px;padding:6px 10px 18px}
+#planBg .plLine,#planBg summary,#planBg .plLine small{display:flex;align-items:center;gap:6px}
+#planBg .plLine{font-size:16px;font-weight:800;min-height:26px}
+#planBg .plLine>svg{color:#ffb632}
+#planBg .plLine small,#planBg .plLine button{margin-left:auto;font-size:12px}
+#planBg .plLine small{color:#bdd6df}
+#planBg details{font-size:13px;background:#0c2231;border-radius:9px;padding:0 9px;color:#cae2e8}
+#planBg summary{min-height:40px;font-weight:700;cursor:pointer;list-style:none}
+#planBg summary::-webkit-details-marker{display:none}
+#planBg summary svg:last-child{margin-left:auto}
+#planBg details[open] summary svg:last-child{transform:rotate(180deg)}
+#planBg details p{padding:3px 2px 8px;line-height:1.38}
+#planBg #planBody .eng-card,#planBg #planBody .supplier,#planBg .mat-tab,#planBg .crew-card{background:#234455;border:1px solid #47697a;border-radius:11px;box-shadow:0 2px 0 #091e2b;position:relative}
+#planBg #planBody .selected{background:#194d45;border-color:#56d6a0;box-shadow:inset 0 0 0 1px #56d6a0}
+#planBg #planBody .selected:after{position:absolute;right:3px;top:3px;content:"✓";color:#102838;background:#56d6a0;border-radius:50%;font:800 12px/16px system-ui;width:16px;text-align:center}
+#planBg #planBody .plBase .eng-card{padding:7px 2px;font-size:14px}
+#planBg .plBase strong,#planBg .plForecast b{color:#ffce76}
+#planBg .plBase small{font-size:12px;color:#ddedf3}
+#planBg #planBody .eng-card .cbonus{font-size:12px;min-height:30px}
+#planBg #planBody .eng-card .csal{font-size:12px;font-weight:800}
+#planBg #planBody .crew-grid{grid-template-columns:1fr}
+#planBg .crew-card{display:flex;flex-direction:row;align-items:center;gap:7px;padding:5px 8px;text-align:left}
+#planBg .plCrew{flex:1;min-width:0;font-size:14px}
+#planBg .plCrew small{display:block;font-size:12px;color:#c0d8df}
+#planBg #planBody .big-step{width:auto;gap:5px}
+#planBg #planBody .big-step button{width:43px}
+#planBg .supplier-group2{background:transparent;border:none;padding:0;box-shadow:none}
+#planBg .supplier-group2 details{margin-top:5px}
+#planBg #planBody .supplier{align-items:center;text-align:center}
+#planBg #planBody .supplier .sname{padding-inline:7px;display:grid;place-items:center;color:#fff}
+#planBg #planBody .supplier .meta b{margin-bottom:0}
+#planBg #volumePlan small,#planBg .plForecast>span,#planBg .plWarn{display:block;font-size:12px;margin-top:3px}
+#planBg .plForecast .plWarn{color:#ffb398}
+#planBg .mat-tab img{max-height:35px}
+#planBg .plan-foot{background:#0c2231}
+#planBg #planMini{font-size:12px}
+#planBg .btn:active,#planBg .plan-step:active,#planBg .planTool:active,#planBg .eng-card:active{transform:translateY(2px)}
+@media(max-width:350px){#planBg .plan-step svg,#planBg #planKicker svg{display:none}#planBg .plLine small{font-size:11px}#planBg #planBody .supplier .sname{font-size:11px}}
+/* Início, seleção de obra e ajustes */
+#titleBg{padding:0 22px calc(32px + env(safe-area-inset-bottom));gap:12px}
+#titleBg.art{background:linear-gradient(180deg,transparent 32%,#10283861 56%,#102838 98%),var(--abertura) center 28%/cover no-repeat}
+#titleBg .title-logo{margin-bottom:8px}
+#titleBg .navIcon,#atlas .navIcon,#atlas .companyNav button,#atlas .cityCard,#contract summary,#tab-sandbox .sboxLabel{
+  color:#fff3d6;background:#234455;border:1px solid #507282;border-radius:12px;box-shadow:inset 0 1px #ffffff14,0 3px #071c28}
+#titleBg .btn,#contract #planContract{display:flex;justify-content:center;align-items:center;gap:10px;background:#ffb632;color:#102838;border-radius:14px;border:1px solid #ffd882;box-shadow:inset 0 2px #ffe297,0 4px #a26018;font-weight:900;text-shadow:none;min-height:52px}
+#titleBg .btn:active,#contract #planContract:active{transform:translateY(2px)}
+#titleBg #resumeRun{margin:0;background:#56d6a0;border-color:#8af8c7;box-shadow:0 4px #22765b;justify-content:space-between;padding:10px 14px;font-size:17px}
+#titleBg #resumeRun small{font-size:13px;text-align:right}
+#titleBg #resumeRun:not([hidden])+#btnTitleStart{background:#234455;border-color:#507282;box-shadow:0 3px #071c28;color:#fff3d6;font-size:16px}
+#atlas{background:#102838;color:#fff3d6}
+#atlas .atlasHead{padding:calc(9px + env(safe-area-inset-top)) 12px 10px}
+#atlas .atlasHead h2{font-size:21px;font-weight:900}
+#atlas .atlasHead small{font-size:11px;letter-spacing:3px;color:#ffb632}
+#atlas .navIcon{height:44px;width:44px}
+#atlas #world{overflow-y:auto;touch-action:pan-y}
+#atlas .chart{min-height:clamp(157px,49vw,280px);background:radial-gradient(#234455,#102838);border-color:#6b8c9960}
+#atlas #sea.fit #earth .cityPin{width:40px;height:40px}
+#atlas #sea.fit #earth .cityPin b{width:29px;height:29px;box-shadow:0 2px 4px #07162088;font-size:12px;border-width:2px}
+#atlas #sea.fit #earth .cityPin[data-project="0"] b{transform:translate(55%,0)}
+#atlas #earth .cityPin:active{transform:translate(-50%,-50%)}
+#atlas #earth .cityPin.starter b{outline:3px solid #56d6a0;outline-offset:2px}
+#atlas #earth .cityPin:disabled b{background:#234455;color:#adc3d2;border-color:#678190}
+#atlas .mapFoot{padding:10px 12px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #50728266}
+#atlas .companyNav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:0 0 13px}
+#atlas .companyNav button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font-size:12px;padding:6px 3px;font-weight:800;min-height:53px}
+#atlas .companyNav svg,#atlas .navIcon svg{color:#ffb632}
+#atlas #mapCampaign[aria-pressed=true]{border-color:#56d6a0;background:#16453f;color:#b9ffdb}
+#atlas .campaignToggle{width:34px;height:18px;border-radius:18px;background:#122a38;display:flex;align-items:center;padding:3px}
+#atlas .campaignToggle::after{content:"";width:12px;height:12px;border-radius:50%;background:#99b5c4}
+#atlas [aria-pressed=true] .campaignToggle::after{margin-left:auto;background:#56d6a0}
+#atlas #starterHint{display:flex;align-items:center;gap:6px;background:transparent;color:#ffce7b;padding:0;margin:0 0 6px;font-weight:800;font-size:13px}
+#atlas #projectList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:none;overflow:visible}
+#atlas .cityCard{position:relative;display:grid;grid-template-columns:32% minmax(0,1fr);gap:7px;margin:0;padding:0;overflow:hidden;min-height:clamp(67px,10.9dvh,100px);line-height:1.15}
+#atlas .cityCard img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:0}
+#atlas .cityCard .cityInfo{padding:5px 3px 5px 0;color:#c6dce5;font-size:12px;display:grid;gap:4px}
+#atlas .cityCard strong{font-size:clamp(13px,3.9vw,18px);color:#fff3d6}
+#atlas .cityCard .cityNo{position:absolute;top:4px;left:4px;padding:4px;font-variant-numeric:tabular-nums;background:#102838ec;border-radius:6px;color:#ffd27a;font-size:12px}
+#atlas .cityCard .best{display:flex;align-items:center;gap:2px;flex-wrap:wrap;color:#ffd27a;letter-spacing:0;font-size:12px}
+#atlas .cityCard .best:empty{display:none}
+#atlas .cityCard.starter{border:2px solid #ffb632;background:#294d60}
+#atlas .cityCard:disabled{opacity:.78}
+#atlas .cityCard:disabled img{filter:grayscale(1)}
+#atlas #contract{padding:0 12px;touch-action:pan-y}
+#contract .projectShot{min-height:clamp(154px,29dvh,300px);margin:0;border-radius:16px;isolation:isolate}
+#contract .projectShot img{object-position:center 44%}
+#contract .projectShot:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 44%,#071c28e8);pointer-events:none}
+#contract .projectShot span{display:flex;align-items:center;gap:5px;background:#102838ee;color:#fff3d6;top:10px;left:10px;padding:6px 9px;font-size:13px}
+#contract .projectShot header{position:absolute;z-index:1;bottom:12px;left:14px;right:6px;text-shadow:0 2px 5px #071827}
+#contract .projectShot h2{color:white;font-size:clamp(22px,6vw,28px);margin-top:4px}
+#contract .projectShot small{color:#ffda90;font-size:12px;letter-spacing:.75px}
+#contract .brief{padding:10px 0 0}
+#contract .budget,#contract #totals{display:grid;grid-template-columns:1.12fr .8fr 1fr;gap:6px;margin:0;padding:0;border:0}
+#contract .budget div,#contract #totals div{background:#193747;border-radius:10px;color:#bfd6de;font-size:12px;text-align:center;padding:8px 2px;line-height:1.22}
+#contract .budget b,#contract #totals b{display:block;color:#fff3d6;font-size:clamp(13px,3.7vw,17px);margin:4px 0 0}
+#contract .budget svg,#contract #totals svg{vertical-align:-3px;color:#ffb632}
+#contract #totals{margin-top:6px}
+#contract #totals div{background:none}
+#contract #totals svg{color:#8cd5dd}
+#contract .brief .goal{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:10px;background:#16453f;padding:10px;color:#ebfff4;font-weight:700;font-size:13px;line-height:1.3;margin:7px 0}
+#contract .goal b{display:flex;align-items:center;gap:5px;color:#75f7b6;white-space:nowrap}
+#contract summary{list-style:none;cursor:pointer;display:flex;gap:9px;align-items:center;font-size:14px;font-weight:800;padding:10px 12px;min-height:44px}
+#contract summary::-webkit-details-marker{display:none}
+#contract summary svg:last-child{margin-left:auto}
+#contract details[open] summary svg:last-child{transform:rotate(90deg)}
+#contract .brief p{font-size:14px;margin:10px 0}
+#contract .contractAction{position:sticky;bottom:0;z-index:2;background:#102838;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+#contract #weekTarget{font-size:14px;font-weight:800;color:#ffce7b;line-height:1.3}
+#contract #weekTarget:empty{display:none}
+#tab-sandbox .sboxLabel{margin-bottom:10px;padding:12px;cursor:pointer}
+#tab-sandbox .sboxLabel input{order:2;appearance:none;width:46px;height:26px;border-radius:16px;background:#102838;padding:3px;border:1px solid #658693;margin-left:auto}
+#tab-sandbox .sboxLabel input::before{content:"";display:block;height:18px;width:18px;background:#afc9d5;border-radius:50%}
+#tab-sandbox .sboxLabel input:checked{border-color:#56d6a0}
+#tab-sandbox .sboxLabel input:checked::before{margin-left:auto;background:#56d6a0}
+#tab-sandbox .sboxLabel small{font-size:13px;margin-top:2px}
+#tab-sandbox #sandboxTools button{min-height:44px}
+#tab-sandbox #graphicsMode{background:#234455!important;color:#fff3d6!important;border:1px solid #507282;padding:8px!important}
+@media(max-height:650px){#atlas .cityCard{min-height:63px}#atlas .mapFoot{padding-top:6px}#atlas .companyNav{margin-bottom:9px}#contract .projectShot{min-height:152px}#contract .budget div,#contract #totals div{padding:5px 2px}}
 </style>
 <style>
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:filter .12s,transform .12s}
@@ -952,6 +1136,80 @@ button:disabled{opacity:.54}
 .badges span{font-size:12px;background:#081f35;color:#b3c4d2;border-radius:8px;padding:6px}
 #projectList{max-height:min(38dvh,calc(100dvh - 52vw - 250px));min-height:86px}
 @media(max-height:690px){.mapFoot{padding:4px 10px 8px}.companyNav{margin:3px 0}#starterHint{padding:4px 8px;font-size:12px;margin-bottom:4px}}
+</style><style>
+/* Canteiro: dados ao toque, comandos sempre no mesmo lugar. */
+.ui-ico{display:inline-block;vertical-align:middle;flex-shrink:0;pointer-events:none}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#stage .hud-overlay .hud-pills{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:4px}
+#stage .hud-pills .pill-hud,#stage .hud-pills .gear-btn{margin:0;padding:3px 4px;min-width:0;min-height:45px;justify-content:center;text-align:center;border-radius:11px;color:#fff;background:linear-gradient(#274554,#102838);border:1px solid #52707f;box-shadow:0 2px 0 #0c2434}
+#stage #btnGear{width:44px}
+#stage .hud-pills .coin,#hudBurn,#stage .day-pill .cal,#stage .day-pill small,.hud-pills .sun-track{display:none}
+#stage #hudCash{font-size:clamp(14px,4.7vw,20px);font-variant-numeric:tabular-nums;white-space:nowrap}
+#stage #hudCash:not(.low){color:#92ecc0}
+#stage .day-main .dline{font-size:clamp(13px,3.9vw,17px)}
+#stage .clock-pill .time{font-size:14px}#hudSunIco{color:#ffbc54}
+#stage #weather{font-size:clamp(10px,2.8vw,12px)}
+#stage #objectiveBox{position:relative;width:100%;margin:6px 0 0;min-height:40px;background:#fff3d6;color:#402912;display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:4px;padding:4px 9px 8px;border-radius:9px;overflow:hidden;box-shadow:0 2px 3px #112b3d46}
+#stage #stageText{order:-1;font-size:clamp(11px,3.15vw,14px);margin-right:auto}
+#stage #goalIcon{color:#96510c}
+#stage #objectiveText{flex:0 1 auto;font-size:clamp(11px,3vw,13px);text-align:right;letter-spacing:-.16px}
+#stage #objectiveBox .stagebar{position:absolute;bottom:0;left:0;width:100%;height:5px;border-radius:0}
+#stage .quickBar{display:flex;gap:5px;margin-top:6px;align-items:center;flex-wrap:wrap}
+#stage .quickBar button:not([hidden]){margin:0;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;font-size:12px;padding:6px 9px;color:#fff;background:#102838f5;border:1px solid #537482;border-radius:10px;box-shadow:0 2px 0 #061a28}
+#stage .quickBar #idleHud{order:3;color:#ffe1b4}
+#stage .quickBar #boardOpen{order:-1;color:#9ee6fa}
+#stage .quickBar #boardOpen.pending{color:#ffcc71;border-color:#ffb632}
+#stage .quickBar #boardOpen b{background:#ffb632;color:#233443;padding:2px 5px;border-radius:6px}
+#stage .quickBar #shiftLink .ui-ico{color:#ffb632}
+#stage .quickBar button[hidden],#stage #siteStatus[hidden]{display:none}
+#stage #siteStatus{padding:5px 9px;margin:5px 0 0;min-height:30px}
+#stage .scene-alert{font-size:12px;padding:6px 9px;border-radius:10px}
+#stage .toast-pill{font-size:12px;padding:8px 12px;border-radius:10px}
+#stage #siteDock .char-card{min-height:44px;align-items:center;gap:1px 6px;border-radius:12px}
+#stage #siteDock .char-card .cbonus{font-size:11px}
+#stage #siteDock .manageTeam{min-width:44px;border-radius:12px;background:#213e50;color:#ffcf79;border:1px solid #7d8378}
+#stage #siteDock .dock-btn{min-height:54px;border-radius:12px;padding:4px 2px;gap:3px}
+#stage #siteDock .dock-btn svg{background:none;box-shadow:none;padding:0;color:#8ad7ef;width:24px;height:24px}
+#stage #siteDock .dock-btn:nth-child(2) svg{color:#ffc15b}
+#stage #siteDock .dock-btn:nth-child(3) svg{color:#79e4af}
+#stage #btnSpeed{color:#fff;background:#203f52}#stage #btnSpeed.on{background:#155c70;color:#ffce75}
+#stage #btnPause.on svg{fill:currentColor}
+#stage .b-decision{background:#fff3d6;border-radius:17px;max-height:76dvh}
+#stage .b-decision h4{display:flex;align-items:center;gap:8px;padding:13px 16px;background:#173545;color:#fff;font-size:18px}
+#stage .b-decision h4 svg{color:#ffc464}
+#stage .b-decision .row{gap:7px}
+#stage .b-decision .row .btn{font-size:14px;min-height:44px;border-radius:10px}
+#stage .b-decision .row .btn:not(.light,.ghost,.red){background:#ffb632;color:#382303;text-shadow:none;box-shadow:0 2px 0 #b26c0f}
+.siteLedger>div{display:flex;align-items:center;gap:8px;padding:8px 1px;border-bottom:1px solid #66809442;font-size:14px}
+.siteLedger b{margin-left:auto}.siteLedger details{font-size:13px}.siteLedger summary{padding:10px 0;cursor:pointer;font-weight:700}
+#boardPanel{background:linear-gradient(155deg,#224557,#102838 64%);gap:10px;border-radius:18px;padding:14px}
+#boardPanel .bank{margin-left:auto;font-size:15px}
+#boardPanel .boardHelp{width:42px;height:42px;background:#ffffff10;border:1px solid #77909b;color:#fff;border-radius:12px}
+#boardPanel .boardRules{font-size:13px;color:#d4e4eb;line-height:1.4}
+#boardPanel .map{max-height:32dvh;grid-template-columns:20px repeat(3,minmax(0,1fr))}
+#boardPanel .square{min-height:44px;background:#0a1f2c}
+#boardPanel .square.focus{background:#493d2c}#boardPanel .square.ready{background:#27546a}
+#boardPanel .rewardBar{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:#d6edfa}
+#boardPanel .rewardBar span{display:flex;align-items:center;gap:4px}
+#boardPanel .rewardBar b,#boardPanel .rewardBar svg{color:#ffcb74}
+#boardPanel .boardTitle{font-size:15px}#boardPanel .boardTitle span{font-size:12px}
+#boardPanel p{min-height:0;font-size:13px;margin:6px 0 10px}
+#boardPanel .order{background:#204558;min-height:82px;gap:3px;padding:8px}
+#boardPanel .order[aria-pressed=true]{background:#315a6e}
+#boardPanel .order small{font-size:12px}
+#boardPanel .boardFoot{display:flex;gap:8px}
+#boardPanel .boardFoot button{margin:0;border-radius:10px;min-height:46px;font-size:14px}
+#boardPanel #commitOrder{flex:1;padding:5px}
+#boardPanel #commitOrder:enabled{background:#ffb632;color:#352009;text-shadow:none;box-shadow:0 3px #bb7318}
+#boardPanel #deferBoard{background:#214359;color:#fff;border:1px solid #688b9b;box-shadow:none}
+@media(max-width:370px){
+ #stage .quickBar button:not([hidden]){font-size:11px;gap:3px;padding:6px}
+ #boardPanel .rewardBar,#boardPanel .order small{font-size:11px}
+ #stage .quickBar #idleHud svg{display:none}
+ #stage #siteDock .dock-controls{gap:4px}
+ #stage #siteDock .dock-btn{font-size:11px}
+}
+@media(max-height:710px){#boardPanel{padding:10px;gap:7px}#boardPanel .map{max-height:29dvh}#boardPanel .order{min-height:69px;padding:5px}#stage .quickBar button:not([hidden]){min-height:36px}}
 </style></head>
 <body>
 <div id="backdrop"></div>
@@ -970,13 +1228,13 @@ button:disabled{opacity:.54}
 
   <div class="hud-overlay">
     <div class="hud-pills">
-      <div class="pill-hud cash-pill">
+      <button id="cashSummary" class="pill-hud cash-pill" aria-label="Caixa e resumo da obra">
         <span class="coin">R$</span>
         <div class="cash-main">
           <div class="value" id="hudCash">R$ 38.000</div>
           <div class="sub" id="hudBurn">planeje antes de começar</div>
         </div>
-      </div>
+      </button>
       <div class="pill-hud clock-pill">
         <div>
           <div class="time"><span id="hudSunIco">☀️</span> <span id="hudClock">07:00</span></div>
@@ -994,17 +1252,18 @@ button:disabled{opacity:.54}
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg>
       </button>
     </div>
-    <div class="objective-chip" id="objectiveBox">
-      <span aria-hidden="true">🎯</span>
+    <button class="objective-chip" id="objectiveBox" aria-label="Progresso e metas da obra">
+      <span id="goalIcon" aria-hidden="true"></span>
       <span id="objectiveText">Estrutura do 1º até o dia 2 · +R$ 2.000</span>
       <div class="stagebar" title="Progresso da etapa atual"><i id="stageFill"></i></div>
       <span id="stageText" style="font-weight:800;white-space:nowrap">—</span>
-    </div>
+    </button>
     <div id="absentHud" class="absent" hidden></div>
     <div id="inspectionStamp" hidden role="status"></div>
-    <div id="siteStatus" hidden></div>
+    <button id="siteStatus" hidden></button>
+    <div class="quickBar">
     <button id="idleHud" hidden></button><button id="shiftLink" hidden></button>
-    <button id="boardOpen" hidden>▦ Tabuleiro</button>
+    <button id="boardOpen" hidden>Cartas</button></div>
     <div class="toast-pill" id="toastPill" role="status"></div>
     <div class="alert-slot" id="alertSlot" aria-live="polite" aria-live="polite"></div>
   </div>
@@ -1016,7 +1275,6 @@ button:disabled{opacity:.54}
       <h1>PRUMO</h1>
     </div>
     <button class="navIcon homeSettings" data-settings aria-label="Configurações">⚙︎</button>
-    <p class="title-tag">Escolha uma obra, monte a equipe e entregue no prazo.</p>
     <small id="saveNotice" role="status" hidden></small>
     <button class="btn" id="resumeRun" hidden></button>
     <button class="btn big" id="btnTitleStart">Entrar no jogo</button>
@@ -1042,23 +1300,32 @@ button:disabled{opacity:.54}
       </div>
       <footer class="mapFoot">
         <div id="mapSaveNotice" role="status" hidden></div>
-        <div class="companyNav"><button id="weekBtn">Desafio semanal</button><button id="companyBtn">Minha construtora</button></div>
-        <div id="starterHint" hidden>Campanha sugerida · Comece em Passo Fundo ou escolha outra cidade.</div>
-        <button id="mapCampaign" type="button" aria-pressed="false">Campanha em sequência</button>
+        <div class="companyNav">
+          <button id="weekBtn" aria-label="Desafio semanal">Semanal</button>
+          <button id="companyBtn" aria-label="Minha construtora">Construtora</button>
+          <button id="mapCampaign" type="button" aria-pressed="false"><span class="campaignToggle" aria-hidden="true"></span>Campanha</button>
+        </div>
+        <div id="starterHint" hidden>Comece em Passo Fundo</div>
         <div id="projectList"></div>
       </footer>
     </div>
     <article id="contract" hidden>
-      <div class="projectShot"><img alt="Vista do residencial de três andares concluído no jogo" src="arte/passo-fundo.webp"><span>OBRA 01</span></div>
-      <div class="brief">
-        <small>PASSO FUNDO &nbsp; / &nbsp; RS &nbsp; · &nbsp; BRASIL</small>
-        <h2>Residencial Araucária</h2>
-        <p>Construa e entregue os três andares com todas as inspeções aprovadas, sem deixar o caixa zerar.</p>
-        <div id="missionPreview"></div>
-        <div class="budget"><div>Caixa inicial<b id="missionCash"></b></div><div>Prazo<b id="missionDays"></b></div><div>Dificuldade<b>Inicial</b></div></div>
-        <div id="totals"></div><p class="goal"><b>★ Bônus de <span id="missionBonus"></span></b><br>Conclua a estrutura do 1º andar até o fim do dia 2.</p>
-        <button class="btn big" id="planContract">Planejar obra</button>
+      <div class="projectShot">
+        <img alt="" src="arte/passo-fundo.webp"><span></span>
+        <header><small></small><h2></h2></header>
       </div>
+      <div class="brief">
+        <div id="weekTarget"></div>
+        <div class="budget"><div>Caixa<b id="missionCash"></b></div><div>Prazo<b id="missionDays"></b></div><div id="missionLevel"></div></div>
+        <div id="totals"></div>
+        <p class="goal"><span>Estrutura do 1º até o dia 2</span><b id="missionBonus"></b></p>
+        <details id="missionDetails">
+          <summary id="missionToggle">Regras e tabuleiro</summary>
+          <p id="missionTip"></p>
+          <div id="missionPreview"></div>
+        </details>
+      </div>
+      <div class="contractAction"><button class="btn big" id="planContract">Planejar obra</button></div>
     </article>
   </section>
   <div class="night-tag" id="nightTag">🌙 Fim de expediente — a obra dorme</div>
@@ -1070,7 +1337,7 @@ button:disabled{opacity:.54}
       <button class="dock-btn" data-dock="entregas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.8 21 7.5v9L12 21.2 3 16.5v-9Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9.2"/></svg>Materiais</button>
       <button class="dock-btn" data-dock="contratos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Contratos</button>
       <button class="round-btn" id="btnPause" aria-label="Pausar ou continuar">▶</button>
-      <button class="round-btn" id="btnSpeed" aria-label="Velocidade do relógio"><span>⏩</span><small id="speedLabel">x1</small></button>
+      <button class="round-btn" id="btnSpeed" aria-label="Velocidade do relógio"><span id="speedIcon"></span><small id="speedLabel">x1</small></button>
     </div>
   </div>
 </div>
@@ -1084,55 +1351,77 @@ button:disabled{opacity:.54}
 <!-- Folha de menus sobre a cena -->
 <div class="sheet-bg" id="sheetBg">
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu da obra">
-    <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
+    <div class="sheet-head"><h3 id="sheetTitle">Equipe</h3><span id="mgCash" hidden></span><button class="sheet-close" id="sheetClose" aria-label="Fechar menu">✕</button></div>
     <div class="sheet-body">
       <section id="tab-equipe">
-        <details id="standing"><summary>Ordens permanentes · nesta obra</summary>
-          <label>Aluguel a cada manhã<select id="machineOrder">
-            <option value="off">Sem reserva automática</option>
-            <option value="auto">Por frente · R$ 75 ou 145</option>
-            <option value="late">Bomba na reta final · R$ 75</option><option value="pump">Bomba · R$ 75</option>
-            <option value="crane">Segunda grua · R$ 145</option>
-          </select></label>
-          <small>Por frente usa a grua na alvenaria e a bomba na estrutura ou reta final. Mantém uma diária em caixa. Só a opção de reta final pode antecipar uma carga de concreto, com pagamento na entrega.</small>
-          <label><input type="checkbox" id="reviewOrder">Revisar em dia de fiscalização · R$ 60</label>
-          <label><input type="checkbox" id="moveOrder">Remanejar ociosos · grátis</label>
-          <label>Frentes internas (instalações/acabamento)<select id="internalOrder">
-            <option value="off">Depois da alvenaria · cauda serial</option>
-            <option value="equilibrado">Em paralelo · equilibrado</option>
-            <option value="finish">Acabamento primeiro · +80% acab., −15% alvenaria</option>
-          </select></label>
-          <small>R$ 250 + R$ 350 por andar, volta como medição ao concluir cada frente. Desligada, a cauda queima folha no fim.</small>
-          <small>Até +30% de ritmo. Voltam assim que a frente reabre. A folha continua igual.</small>
-        </details>
-        <div id="dayPlan"><b id="planHeading"></b><button id="promoPlan">Oferta de blocos</button><button id="focusPlan">Prioridade de hoje · R$ 30</button><button id="nextPlan">Planejar amanhã</button></div><div id="idleTeam"></div><button class="btn small" hidden id="moveTeam">Remanejar equipe</button>
-        <div id="absentTeam" class="absent" hidden></div>
-        <div class="terms"><b>Alugar até o fim do turno</b>
-          <div class="companyNav"><button id="pumpBtn">Bomba · R$ 75<small>+60% na estrutura</small><small id="pumpState"></small></button>
-          <button id="craneBtn">2ª grua · R$ 145<small><span id="craneBoost">+110% alvenaria · +25% estrutura</span></small><small id="craneState"></small></button></div>
-          <small><span id="rentMath"></span> Um aluguel por turno, pago agora, sem estorno. A grua exige 2 pedreiros e pode abrir outra alvenaria a 60% do ritmo. Carga antecipada mantém cobrança e risco de atraso.</small>
+        <nav class="mg-tabs" aria-label="Gestão da equipe">
+          <button data-team-pane="staff" aria-pressed="true">Pessoal</button>
+          <button data-team-pane="shift" aria-pressed="false">Turno</button>
+          <button data-team-pane="orders" aria-pressed="false">Ordens</button>
+        </nav>
+        <div id="pane-staff">
+          <div id="idleTeam" hidden></div>
+          <button class="btn small" hidden id="moveTeam">Remanejar equipe</button>
+          <div id="absentTeam" class="absent" hidden></div>
+          <div class="cards" id="crewCards"></div>
+          <details class="mg-help"><summary>Regras de contratação</summary>
+            Até 12 por função, incluindo reforços. A mobilização não tem reembolso. Dispensar custa meia diária. A equipe parada também recebe.
+          </details>
         </div>
-        <div class="cards" id="crewCards"></div>
-        <div class="card" style="margin-top:10px">
-          <div class="grow">
-            <div class="name">Hora extra hoje?</div>
-            <div class="desc">Expediente até as 20h · +50% das diárias agora · amanhã, <b style="color:var(--yellow)"><span id="riskPct">12%</span> de chance de evento</b></div>
+        <div id="pane-shift" hidden>
+          <div class="terms">
+            <b>Aluguel até o fim do turno</b>
+            <div class="companyNav">
+              <button id="pumpBtn"><span data-mg-icon="concrete"></span>Bomba · R$ 75<small>+60% na estrutura</small><small id="pumpState"></small></button>
+              <button id="craneBtn"><span data-mg-icon="building"></span>2ª grua · R$ 145<small id="craneBoost"></small><small id="craneState"></small></button>
+            </div>
+            <small>Pagamento imediato · sem estorno</small>
+            <details class="mg-help"><summary>Quando vale alugar?</summary>
+              <span id="rentMath"></span> Um aluguel por turno. Com dois pedreiros, a grua pode abrir outra alvenaria a 60% do ritmo. Cargas antecipadas podem atrasar.
+            </details>
           </div>
-          <button class="btn small" id="btnOvertime">Autorizar</button>
+          <button id="btnSafety" class="btn ghost">Revisar turno</button>
+          <div class="card">
+            <div class="grow"><div class="name">Até as 20h</div><div class="desc">+50% das diárias agora<br>Risco amanhã <b id="riskPct"></b></div></div>
+            <button class="btn small" style="max-width:49%;white-space:normal;height:auto;min-height:46px" id="btnOvertime">Hora extra</button>
+          </div>
+          <details class="mg-help"><summary>Segurança do turno</summary>
+            Revise antes das 12h e antes da hora extra. No turno normal, um incidente afasta um servente até o meio-dia seguinte. A hora extra substitui esse risco.
+          </details>
         </div>
-        <div class="desc">No turno normal, um incidente afasta um servente até o meio-dia seguinte. A hora extra substitui esse risco.</div>
-        <button id="btnSafety" class="btn ghost">DDS e revisão do turno · R$ 60</button>
-        <p class="hint">Faça a revisão antes das 12h e antes de autorizar hora extra. Ela vale até o fim do turno.</p>
-        <p class="hint" style="margin-top:9px">Até 12 por função, contando reforços. Cancelar um reforço não devolve a mobilização. Dispensar custa meia diária. Quem está parado recebe diária.</p>
+        <div id="pane-orders" hidden>
+          <div id="dayPlan"><b id="planHeading"></b><button id="promoPlan">Oferta de blocos</button><button id="focusPlan">Priorizar · R$ 30</button><button id="nextPlan">Amanhã</button></div>
+          <div id="standing">
+            <b>Todos os dias</b>
+            <label>Reservar pela manhã<select id="machineOrder">
+              <option value="off">Sem reserva</option><option value="auto">Por frente · R$ 75 ou 145</option>
+              <option value="late">Bomba na reta final · R$ 75</option><option value="pump">Bomba · R$ 75</option>
+              <option value="crane">2ª grua · R$ 145</option>
+            </select></label>
+            <label class="mg-switch"><input type="checkbox" id="reviewOrder">Revisar na fiscalização · R$ 60</label>
+            <label class="mg-switch"><input type="checkbox" id="moveOrder">Remanejar ociosos · grátis</label>
+            <label>Instalações e acabamento<select id="internalOrder">
+              <option value="off">Ritmo reduzido</option>
+              <option value="equilibrado">Em paralelo</option>
+              <option value="finish">Priorizar acabamento</option>
+            </select></label>
+            <small id="internalEffect"></small>
+            <details class="mg-help"><summary>Custos e regras</summary>
+              <p>Por frente reserva grua na alvenaria ou bomba na estrutura e na reta final, preservando uma diária. Só a opção de reta final antecipa concreto, pago na entrega.</p>
+              <p>Remanejar dá até +30% de ritmo, sem reduzir a folha. A equipe retorna quando a frente reabre.</p>
+              <p>Instalações custam R$ 250 e acabamento R$ 350 por andar. O valor volta ao concluir cada etapa.</p>
+            </details>
+          </div>
+        </div>
       </section>
       <section id="tab-entregas" hidden>
         <div class="seg" id="entregasSeg">
-          <button data-sub="materiais" class="on">Pedir por material</button>
-          <button data-sub="agenda">Agenda e compromissos</button>
+          <button data-sub="materiais" class="on">Pedir</button>
+          <button data-sub="agenda">Contratos</button>
         </div>
         <div id="sub-materiais" style="margin-top:8px">
           <div class="commit-strip" id="commitStrip"></div>
-          <div class="cards" id="matCards"></div>
+          <nav id="matPicker" aria-label="Material"></nav><div class="cards" id="matCards"></div>
         </div>
         <div id="sub-agenda" style="margin-top:10px" hidden>
           <div class="commit-strip" id="commitStripAgenda" style="margin-bottom:9px"></div>
@@ -1143,7 +1432,7 @@ button:disabled{opacity:.54}
       </section>
       <section id="tab-personagens" hidden>
         <div class="cards" id="charCards"></div>
-        <p class="hint" style="margin-top:9px">Bônus específicos e legíveis, contrato semanal. Só cabe <b>um engenheiro</b> por obra — na segunda-feira (dia 8) abre a renovação pra trocar pelo bônus da etapa.</p>
+        <p class="hint" style="margin-top:9px">Um engenheiro por obra. Troca na renovação do dia 8.</p>
       </section>
       <section id="tab-sandbox" hidden>
         <div id="graphicsPanel" hidden style="margin-bottom:14px">
@@ -1155,8 +1444,8 @@ button:disabled{opacity:.54}
           </select>
           <span class="hint" id="graphicsInfo" aria-live="polite"></span>
         </div>
-        <label class="sboxLabel"><input id="campaignFlag" type="checkbox"><span><b>Campanha em sequência</b><small>Entregue uma obra para liberar a próxima. Desative para escolher qualquer cidade.</small></span></label>
-        <label class="sboxLabel"><input id="sandboxFlag" type="checkbox"><span><b>Modo sandbox</b><small>Libera dinheiro de teste, eventos manuais e resgate quando o caixa zerar.</small></span></label>
+        <label class="sboxLabel"><input id="campaignFlag" type="checkbox"><span><b>Campanha</b><small>Cada entrega libera a próxima cidade.</small></span></label>
+        <label class="sboxLabel"><input id="sandboxFlag" type="checkbox"><span><b>Sandbox</b><small>Dinheiro e eventos de teste, sem recordes.</small></span></label>
         <div class="sandbox-grid" id="sandboxTools" hidden>
           <button class="btn ghost" id="sbCash">+ R$ 10.000</button>
           <button class="btn ghost" id="sbDeliver">Forçar 3 entregas</button>
@@ -1185,7 +1474,7 @@ button:disabled{opacity:.54}
   <div class="plan-sheet">
     <header class="plan-head">
       <div class="kicker" id="planKicker">Prédio de 3 andares · caixa de R$ 38.000 · prazo de 8 dias</div>
-      <h2 id="planTitle">Quem toca a obra?</h2>
+      <h2 id="planTitle">Montar equipe</h2>
       <nav class="plan-steps" id="planSteps" aria-label="Passos do planejamento"></nav>
     </header>
     <main class="plan-body" id="planBody"></main>
@@ -1207,6 +1496,99 @@ button:disabled{opacity:.54}
 </div>
 
 <script>
+/* Lucide SVG
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const UI_ICONS={
+  "crew": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><path d=\"M16 3.128a4 4 0 0 1 0 7.744\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>",
+  "box": "<path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/>",
+  "truck": "<path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\"/><path d=\"M15 18H9\"/><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14\"/><circle cx=\"17\" cy=\"18\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/>",
+  "contract": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>",
+  "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>",
+  "coin": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8\"/><path d=\"M12 18V6\"/>",
+  "calendar": "<path d=\"M8 2v4\"/><path d=\"M16 2v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18\"/><path d=\"M8 14h.01\"/><path d=\"M12 14h.01\"/><path d=\"M16 14h.01\"/><path d=\"M8 18h.01\"/><path d=\"M12 18h.01\"/><path d=\"M16 18h.01\"/>",
+  "check": "<path d=\"M20 6 9 17l-5-5\"/>",
+  "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
+  "minus": "<path d=\"M5 12h14\"/>",
+  "arrow": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>",
+  "back": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>",
+  "info": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 16v-4\"/><path d=\"M12 8h.01\"/>",
+  "close": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>",
+  "play": "<path d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>",
+  "pause": "<rect x=\"14\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/><rect x=\"5\" y=\"3\" width=\"5\" height=\"18\" rx=\"1\"/>",
+  "gear": "<path d=\"M10 5H3\"/><path d=\"M12 19H3\"/><path d=\"M14 3v4\"/><path d=\"M16 17v4\"/><path d=\"M21 12h-9\"/><path d=\"M21 19h-5\"/><path d=\"M21 5h-7\"/><path d=\"M8 10v4\"/><path d=\"M8 12H3\"/>",
+  "board": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>",
+  "building": "<path d=\"M10 12h4\"/><path d=\"M10 8h4\"/><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\"/><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\"/><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\"/>",
+  "helmet": "<path d=\"M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5\"/><path d=\"M14 6a6 6 0 0 1 6 6v3\"/><path d=\"M4 15v-3a6 6 0 0 1 6-6\"/><rect x=\"2\" y=\"15\" width=\"20\" height=\"4\" rx=\"1\"/>",
+  "warning": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/>",
+  "star": "<path d=\"M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z\"/>",
+  "bolt": "<path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"/>",
+  "tools": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\"/>",
+  "crate": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\"/><path d=\"M12 22V12\"/><polyline points=\"3.29 7 12 12 20.71 7\"/><path d=\"m7.5 4.27 9 5.15\"/>",
+  "concrete": "<ellipse cx=\"12\" cy=\"5\" rx=\"9\" ry=\"3\"/><path d=\"M3 5v14a9 3 0 0 0 18 0V5\"/>",
+  "steel": "<path d=\"M7 10H6a4 4 0 0 1-4-4 1 1 0 0 1 1-1h4\"/><path d=\"M7 5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1 7 7 0 0 1-7 7H8a1 1 0 0 1-1-1z\"/><path d=\"M9 12v5\"/><path d=\"M15 12v5\"/><path d=\"M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3 1 1 0 0 1-1 1H6a1 1 0 0 1-1-1\"/>",
+  "bricks": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M12 9v6\"/><path d=\"M16 15v6\"/><path d=\"M16 3v6\"/><path d=\"M3 15h18\"/><path d=\"M3 9h18\"/><path d=\"M8 15v6\"/><path d=\"M8 3v6\"/>",
+  "chart": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\"/><path d=\"M18 17V9\"/><path d=\"M13 17V5\"/><path d=\"M8 17v-3\"/>",
+  "pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+  "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/>",
+  "rain": "<path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\"/><path d=\"M16 14v6\"/><path d=\"M8 14v6\"/><path d=\"M12 16v6\"/>",
+  "snow": "<path d=\"m10 20-1.25-2.5L6 18\"/><path d=\"M10 4 8.75 6.5 6 6\"/><path d=\"m14 20 1.25-2.5L18 18\"/><path d=\"m14 4 1.25 2.5L18 6\"/><path d=\"m17 21-3-6h-4\"/><path d=\"m17 3-3 6 1.5 3\"/><path d=\"M2 12h6.5L10 9\"/><path d=\"m20 10-1.5 2 1.5 2\"/><path d=\"M22 12h-6.5L14 15\"/><path d=\"m4 10 1.5 2L4 14\"/><path d=\"m7 21 3-6-1.5-3\"/><path d=\"m7 3 3 6h4\"/>",
+  "chevron": "<path d=\"m9 18 6-6-6-6\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20\"/><path d=\"M2 12h20\"/>",
+  "trophy": "<path d=\"M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978\"/><path d=\"M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978\"/><path d=\"M18 9h1.5a1 1 0 0 0 0-5H18\"/><path d=\"M4 22h16\"/><path d=\"M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z\"/><path d=\"M6 9H4.5a1 1 0 0 1 0-5H6\"/>",
+  "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>",
+  "repeat": "<path d=\"m2 9 3-3 3 3\"/><path d=\"M13 18H7a2 2 0 0 1-2-2V6\"/><path d=\"m22 15-3 3-3-3\"/><path d=\"M11 6h6a2 2 0 0 1 2 2v10\"/>",
+  "speed": "<path d=\"M12 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 12 18z\"/><path d=\"M2 6a2 2 0 0 1 3.414-1.414l6 6a2 2 0 0 1 0 2.828l-6 6A2 2 0 0 1 2 18z\"/>",
+  "moon": "<path d=\"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401\"/>",
+  "target": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><circle cx=\"12\" cy=\"12\" r=\"6\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>"
+};
+function uiIcon(name,size=20){
+  return '<svg class="ui-ico" aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(UI_ICONS[name]||UI_ICONS.info)+'</svg>';
+}
+
 const $=id=>document.getElementById(id);
 const fmt=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
 const fmtUnit=v=>Math.abs(v-Math.round(v))>0.001?"R$ "+v.toFixed(2).replace(".",","):fmt(v);
@@ -1420,7 +1802,7 @@ const P={step:0,agendaMat:"concreto",agenda:{concreto:{},ferro:{},blocos:{}},ord
 /* Pedidos durante a obra: estado INDEPENDENTE por material. */
 const G={orders:{concreto:{trucks:1,cadence:0},ferro:{trucks:1,cadence:0},blocos:{trucks:1,cadence:0}}};
 const PLAN_STEPS=["Equipe","Fornecedores","Agenda"];
-const PLAN_TITLES=["Quem toca a obra?","De quem você compra?","Agenda de entregas"];
+const PLAN_TITLES=["Montar equipe","Fornecedores","Entregas"];
 
 const engineer=()=>Object.keys(CHARACTERS).find(k=>CHARACTERS[k].slot==="engenheiro"&&S.chars[k].active)||null;
 const deadline=()=>BASE_DEADLINE+(S.chars.jorge.active?CHARACTERS.jorge.power:0)+S.deadlineBonus;
@@ -1615,7 +1997,7 @@ function toast(title,body){
   if(menuAberto()){queuedToast=[title,body];return;}
   el.innerHTML="<span><b>"+title+"</b> · "+body+"</span>";
   el.classList.add("show");
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),5200);
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);
 }
 function flushToast(){if(queuedToast&&!menuAberto()){const q=queuedToast;queuedToast=null;toast(q[0],q[1]);}}
 /* Decisão: pausa o relógio IMEDIATAMENTE e só retoma após a escolha.
@@ -1643,10 +2025,9 @@ function showNextDecision(){
   }
   $("toastPill").classList.remove("show");S.decisionOpen=true;S.paused=true;syncPauseBtn();S.stats.events++;
   if(typeof closeSheet==="function")closeSheet();
-  const d=showBalloon(q.id,"b-decision","<h4>"+q.title+"</h4><p>"+q.body+"</p>"+
+  const d=showBalloon(q.id,"b-decision",'<h4>'+uiIcon("pause",17)+q.title+(decisionQueue.length?" <small>+"+decisionQueue.length+"</small>":"")+"</h4><p>"+q.body+"</p>"+
     '<div class="row">'+q.buttons.map((b,i)=>'<button class="btn small '+(b.cls||"")+'" data-dec="'+i+'"'+(b.disabled?" disabled":"")+">"+b.label+"</button>").join("")+"</div>"+
-    '<p style="margin:8px 0 0;font-size:12px;color:#7a8aa0">⏸ Relógio parado até você decidir.'+
-    (decisionQueue.length?" Mais "+decisionQueue.length+" aviso(s) na fila.":"")+"</p>");
+    '<span class="srOnly">Relógio pausado</span>');
   d.querySelectorAll("[data-dec]").forEach(btn=>{
     btn.onclick=()=>{
       hideBalloon(q.id);
@@ -2156,15 +2537,14 @@ function commitStripHTML(){
   const next=S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status))
     .sort((a,b)=>a.dueDay-b.dueDay)[0];
   const boletos=S.boletos.reduce((s,b)=>s+b.amount,0);
-  if(total<=0)return "💰 <b>Nenhum compromisso futuro</b> ainda vai cobrar do caixa.";
-  return "💰 <b>Compromissos: "+fmt(total)+"</b> ainda vão sair do caixa"+
-    (next?" · próxima dia "+next.dueDay+" ("+MATERIALS[next.mat].name.toLowerCase()+", "+fmt(next.costDue||0)+")":"")+
-    (boletos>0?" · boletos "+fmt(boletos):"")+".";
+  const line=next?"Dia "+next.dueDay+" · "+MATERIALS[next.mat].name+" · "+fmt(next.costDue||0):"";
+  return uiIcon("coin",17)+" A pagar <b>"+fmt(total)+"</b>"+
+    (boletos>0?" · boletos "+fmt(boletos):"")+(line?"<small>"+line+"</small>":"");
 }
 function deliveriesHTML(grouped=false){
   const future=S.deliveries.filter(d=>["agendada","atrasada"].includes(d.status)&&Boolean(d.groupDay)===grouped)
     .sort((a,b)=>a.dueDay-b.dueDay||a.id-b.id);
-  if(!future.length)return '<div class="empty">Nenhuma entrega na agenda.<br>Peça por material na aba ao lado — cada caminhão entra aqui como item próprio.</div>';
+  if(!future.length)return '<div class="empty">Nenhuma entrega agendada.</div>';
   const shown=grouped?future:future.filter((d,i)=>i<4||d.status==="atrasada");
   return shown.map(d=>{
     const m=MATERIALS[d.mat];
@@ -2245,8 +2625,8 @@ function consequenceHTML(){
   else{sobra=fmt(proj.final);sobraCls=proj.final<0?"bad":proj.final<2000?"warn":"good";}
   let risco,riscoCls="good";
   const shortage=Object.keys(MATERIALS).find(k=>S.stock[k]+scheduledQty(k)<remainingNeed(k));
-  if(!eng){risco="sem engenheiro, inspeção trava";riscoCls="bad";}
-  else if(!crewOk){risco="falta gente pra alguma frente";riscoCls="bad";}
+  if(!eng){risco="Falta engenheiro";riscoCls="bad";}
+  else if(!crewOk){risco="Equipe incompleta";riscoCls="bad";}
   else if(Object.keys(MATERIALS).some(k=>!supplierChosen(k))){risco="escolha os fornecedores";riscoCls="warn";}
   else if(tot.trucks===0){risco="estoque inicial acaba no meio";riscoCls="warn";}
   else if(!isFinite(f.totalDays)){risco="complete a equipe";riscoCls="warn";}
@@ -2255,7 +2635,7 @@ function consequenceHTML(){
   else if(proj.final<=0){risco="saldo insuficiente";riscoCls="bad";}
   else if(proj.vale.cash<1500){risco="caixa aperta no dia "+proj.vale.day+" ("+fmt(proj.vale.cash)+")";riscoCls=proj.vale.cash<0?"bad":"warn";}
   else if(isFinite(f.totalDays)&&f.totalDays>deadline()){risco="ritmo passa do prazo de "+deadline()+"d";riscoCls="warn";}
-  else risco="plano respira";
+  else risco="Dentro da meta";
   return '<div class="consequence">'+
     '<div class="cons-chip"><div class="lab">Termina</div><div class="val '+terminaCls+'">'+termina+"</div></div>"+
     '<div class="cons-chip"><div class="lab">Sem cartas</div><div class="val '+sobraCls+'">'+sobra+"</div></div>"+
@@ -2292,17 +2672,17 @@ function volumeHTML(){
     const trips=agendaTrucks(k);
     return sum+quoteLoads(k,trips).total-quoteLoads(k,trips,undefined,true).total;
   },0);
-  return '<button id="volumePlan" aria-pressed="'+!!S.volume+'">'+(S.volume?"✓ Lote ativo":"Comprar em lote")+' · −'+lotDiscount()+'%'+(savings&&lotReady()?' ('+fmt(savings)+')':'')+'</button>'+
-    '<div class="planNote">'+(S.volume&&!lotReady()?'<b>Desconto pendente.</b> ':'')+'Mínimo de 3 cargas na agenda inicial. Entrada de 40% a 60% conforme o fornecedor. No quadro, só a carta Caixa paga. Trios ainda contam para a estrela.</div>';
+  return '<button id="volumePlan" aria-pressed="'+!!S.volume+'">'+uiIcon(S.volume?"check":"crate",18)+' Lote −'+lotDiscount()+'%'+(savings&&lotReady()?' · '+fmt(savings):'')+
+    '<small>'+(S.volume&&!lotReady()?'Faltam '+(3-planTotals().trucks)+' cargas':'3+ cargas · entrada 40–60%')+' · só Caixa paga</small></button>';
 }
 function cardForecastHTML(){
   const p=projectedFinal();
   if(p.final===null||Object.keys(MATERIALS).some(k=>S.stock[k]+scheduledQty(k)<remainingNeed(k)))return "";
   const scenario=boardScenario(p.final);
-  return '<div class="planNote outlook">'+(p.final<=0?'<b style="color:#ffae8c">Sem bônus falta caixa. Reveja a agenda.</b><br>':'')+
-    (p.fees?'<b style="color:#ffcf73">Depósito cheio · ~'+fmt(p.fees)+' em remarcações incluídas.</b><br>':'')+
-    'Com boas cartas · <b>'+fmt(scenario.final)+'</b> (+'+fmt(scenario.bonus)+')<br>'+
-    (S.volume?FLOORS+' cartas Caixa. Sem prêmios de alvos e trios.</div>':FLOORS+' Caixa, '+Math.floor(FLOORS/2)+' alvos e '+starLines()+' trios. Exemplo sem ganho de velocidade. Bônus entram ao concluir etapas.</div>');
+  return '<div class="plForecast">'+(p.final<=0?'<b class="plWarn">Falta caixa sem bônus</b>':'')+
+    (p.fees?'<span>Remarcações incluídas · '+fmt(p.fees)+'</span>':'')+
+    '<details><summary>'+uiIcon("board",17)+' Com boas cartas <b>'+fmt(scenario.final)+'</b>'+uiIcon("chevron",15)+'</summary>'+
+    '<p>+'+fmt(scenario.bonus)+' · '+FLOORS+' cartas Caixa'+(S.volume?'. Trios só contam para estrelas.':', '+Math.floor(FLOORS/2)+' alvos e '+starLines()+' trios. Sem ganho de velocidade.')+'</p></details></div>';
 }
 function boardPreview(lot=false){
   return '<div class="boardPreview"><div><b>▦ Tabuleiro</b><span>» Ritmo</span><span>$ Caixa</span><span>↗ Frete</span></div>'+
@@ -2310,7 +2690,7 @@ function boardPreview(lot=false){
 }
 function planStepHTML(step){
   if(step===0){
-    const picker=k=>'<label class="candidatePicker">'+CHARACTERS[k].name+'<span aria-hidden="true">⌄</span><select data-candidate="'+k+'" aria-label="Comparar '+({jorge:"engenharia de prazo",pedro:"mestres de obras",luiz:"engenharia de concreto"})[k]+'">'+
+    const picker=k=>'<label class="candidatePicker">Trocar '+uiIcon("chevron",14)+'<select data-candidate="'+k+'" aria-label="Comparar '+({jorge:"engenharia de prazo",pedro:"mestres de obras",luiz:"engenharia de concreto"})[k]+'">'+
       candidates[k].map(([id,name,salary,power,extra])=>{
         const perk=k==="jorge"?"+"+power+" dias · renovação −"+extra+"%":k==="pedro"?"−"+power+" serv. · alvenaria +"+extra+"%":"concreto −"+power+"%";
         return '<option value="'+id+'"'+(CHARACTERS[k].id===id?' selected':'')+'>'+name+" · "+fmt(salary)+" · "+perk+'</option>';
@@ -2324,33 +2704,33 @@ function planStepHTML(step){
         '<img src="'+CHAR_IMG[k]+'" alt="'+c.name+'">'+
         '<span class="cname">'+c.name+(career().people[c.id]?" ★":"")+'</span><span class="crole">'+role+"</span>"+
         '<span class="cbonus">'+bonus+"</span>"+
-        '<span class="csal">'+fmt(c.salary)+" · 7 dias<br>Dia 8+ · "+fmt(renewal(k))+loyalty(k)+"<br>"+(active?"na obra ✓":"Selecionar")+"</span></button>";
+        '<span class="csal">'+fmt(c.salary)+'/7d</span></button>';
     };
     const crewCards=Object.keys(CREW).map(k=>{
       const c=CREW[k],n=S.crew[k];
       return '<div class="crew-card"><div class="crew-ico" style="background:'+c.color+'33;border:1.5px solid '+c.color+'">'+crewIcon(k)+"</div>"+
-        '<div class="name">'+c.name+'</div><div class="desc">'+CREW_SHORT[k]+"<br>"+fmt(c.daily)+"/dia cada"+
-        (n>0?" · <b style=\"color:#fff\">"+fmt(c.daily*n)+"/dia</b>":"")+'</div>'+
+        '<div class="plCrew"><b>'+c.name+'</b><small>'+fmt(c.daily)+'/dia'+(n>0?' · '+fmt(c.daily*n):'')+'</small></div>'+
         '<div class="big-step"><button data-plan-crew="'+k+':-1" aria-label="Menos '+c.name+'">−</button>'+
         '<span class="val">'+n+'</span>'+
         '<button class="plus" data-plan-crew="'+k+':1" aria-label="Mais '+c.name+'">+</button></div></div>';
     }).join("");
     const totalPeople=S.crew.servente+S.crew.pedreiro+S.crew.armador+
       Object.keys(CHARACTERS).filter(k=>S.chars[k].active).length;
-    const rainHint=project.climate==="rain"?"chuva todo dia":project.climate==="snow"?"neve constante":"chuva forte prevista: dia "+S.forecastDay;
-    const foundCards='<div class="planNote"><b>1 · Fundação</b> · '+rainHint+'. Custo volta como medição ao concluir.</div><div class="eng-row">'+
-      Object.entries(FOUNDATIONS).map(([k,f])=>'<button class="eng-card'+(S.foundation?.type===k?" selected":"")+'" aria-pressed="'+(S.foundation?.type===k)+'" data-foundation="'+k+'"><span class="cname">'+f.name+'</span><span class="cbonus">'+fmt(f.base+f.per*FLOORS)+' · '+f.days.toFixed(2).replace(".",",")+' dia</span><span class="csal">'+f.desc+'</span></button>').join("")+"</div>";
-    return '<div class="plan-alt-row"><button class="btn ghost" id="planBasic">Plano rápido</button><button class="btn ghost" id="planClear">Limpar tudo</button></div>'+foundCards+reactionHTML()+consequenceHTML()+
-      '<div class="eng-row">'+charCard("jorge")+charCard("pedro")+charCard("luiz")+"</div>"+
-      '<div class="planNote">Compare candidatos por função. Toque no retrato para contratar.</div>'+
-      '<div class="eng-row">'+["jorge","pedro","luiz"].map(picker).join("")+"</div>"+
-      '<button class="planTool" id="sizeCrew">Dimensionar equipe · '+Object.values(suggestedCrew()).reduce((a,b)=>a+b,0)+' trabalhadores</button>'+
-      '<div class="crew-grid">'+crewCards+"</div>"+
-      '<div class="crew-summary">Equipe: '+totalPeople+' · Equipe + grua: '+fmt(dailyBurn())+'/dia. Pedreiros reservados só recebem ao abrir a alvenaria.</div>';
+    const rainHint=project.climate==="rain"?"Chuva diária":project.climate==="snow"?"Neve diária":S.forecastDay?"Chuva · dia "+S.forecastDay:"";
+    const leads=["jorge","luiz","pedro"];
+    const foundCards='<div class="plLine">'+uiIcon("building")+' Fundação <small>'+ (rainHint?uiIcon(project.climate==="snow"?"snow":"rain",15)+rainHint:"")+'</small></div><div class="eng-row plBase">'+
+      Object.entries(FOUNDATIONS).map(([k,f])=>'<button class="eng-card'+(S.foundation?.type===k?" selected":"")+'" aria-pressed="'+(S.foundation?.type===k)+'" data-foundation="'+k+'"><b>'+f.name.split(" ")[0]+'</b><strong>'+fmt(f.base+f.per*FLOORS)+'</strong><small>'+f.days.toFixed(2).replace(".",",")+' dia</small><small>'+(k==="radier"?"−4% · chuva":k==="sapata"?"Ritmo normal":"+6% de ritmo")+'</small></button>').join("")+"</div>";
+    return '<div class="plan-alt-row"><button class="btn ghost" id="planBasic">'+uiIcon("bolt",18)+' Plano rápido</button><button class="btn ghost" id="planClear">'+uiIcon("close",16)+' Limpar</button></div>'+foundCards+
+      '<details><summary>'+uiIcon("info",16)+' Medição e retrabalho '+uiIcon("chevron",15)+'</summary><p>O custo volta na medição. Crédito na estrutura do 1º andar e retrabalho na vistoria</p>'+
+      Object.values(FOUNDATIONS).map(f=>'<p><b>'+f.name+'</b> · '+Math.round(f.credit*100)+'% · '+(f.rework>0?"+":"")+fmt(f.rework)+'</p>').join("")+'<p>Chuva atrasa o radier sem cobertura.</p></details>'+
+      '<div class="plLine">'+uiIcon("helmet")+' Liderança <small>1 engenheiro · mestre opcional</small></div>'+
+      '<div class="eng-row">'+leads.map(charCard).join("")+'</div><div class="eng-row">'+leads.map(picker).join("")+'</div>'+
+      '<details><summary>'+uiIcon("calendar",16)+' Diárias a partir do dia 8 '+uiIcon("chevron",15)+'</summary>'+leads.map(k=>'<p>'+CHARACTERS[k].name+' · '+fmt(renewal(k))+loyalty(k)+'</p>').join("")+'</details>'+
+      '<div class="plLine">'+uiIcon("crew")+' Equipe <button class="planTool" id="sizeCrew">'+uiIcon("bolt",16)+' Sugerir '+Object.values(suggestedCrew()).reduce((a,b)=>a+b,0)+'</button></div>'+
+      '<div class="crew-grid">'+crewCards+'</div><div class="crew-summary">'+totalPeople+' pessoas · com grua '+fmt(dailyBurn())+'/dia<br>Pedreiros recebem a partir da alvenaria.</div>'+consequenceHTML();
   }
   if(step===1){
-    return consequenceHTML()+
-      '<div class="planNote">Compare o total e a entrada. Cada carga tem um pagamento na entrega e outro 4 dias depois. O risco de atraso é por viagem.</div>'+
+    return '<div class="plLine">'+uiIcon("contract",18)+' Preço total <small>Risco de atraso por viagem</small></div>'+
       Object.keys(MATERIALS).map(mat=>{
         const m=MATERIALS[mat];
         const trips=agendaTrucks(mat)||Math.ceil((m.perFloor*FLOORS-m.start)/m.orderQty);
@@ -2363,13 +2743,14 @@ function planStepHTML(step){
             const q=quoteLoads(mat,trips,sup.key,S.volume);
             const relColor=sup.rel>=93?"var(--green)":sup.rel>=85?"var(--yellow)":"var(--red)";
             return '<button class="supplier'+(sel?" selected":"")+'" aria-pressed="'+sel+'" data-plan-supplier="'+mat+":"+sup.key+'">'+
-              '<div class="persona">'+PERSONAS[i]+(sel?" ✓":"")+"</div>"+
+              
               '<div class="sname">'+sup.name+"</div>"+
               '<div class="price">'+fmt(q.total)+'</div>'+
-              '<div class="meta">Entrada <b>'+fmt(q.upfront)+'</b>Por carga <b>'+fmt(q.perDelivery)+'</b>Após 4 dias <b>'+fmt(q.perBoleto)+'</b></div>'+
+              '<div class="meta">Entrada<br><b>'+fmt(q.upfront)+'</b></div>'+
               '<div class="riskLine" style="color:'+relColor+'">'+(100-sup.rel)+'% de atraso</div></button>';
-          }).join("")+"</div></div>";
-      }).join("");
+          }).join("")+'</div><details><summary>'+uiIcon("calendar",16)+' Por carga e boleto '+uiIcon("chevron",15)+'</summary>'+
+          SUPPLIERS[mat].map((sup,i)=>{const q=quoteLoads(mat,trips,sup.key,S.volume);return '<p><b>'+sup.name+'</b> · '+PERSONAS[i]+'<br>'+fmt(q.perDelivery)+' na entrega · '+fmt(q.perBoleto)+' em 4 dias</p>';}).join("")+'</details></div>';
+      }).join("")+consequenceHTML();
   }
   /* Agenda: toque nos dias, por material */
   const mat=P.agendaMat,m=MATERIALS[mat];
@@ -2381,7 +2762,7 @@ function planStepHTML(step){
       '<img src="'+TRUCK_IMG[k]+'" alt="'+mm.truck+'">'+
       '<span class="mname">'+mm.name+"</span>"+
       '<span class="mcount">'+trucks+(trucks===1?" carga · ":" cargas · ")+(trucks*mm.orderQty)+" "+mm.unit+"</span>"+
-      '<span class="mneed">estoque+agenda '+Math.floor(have)+"/"+need+" "+mm.unit+"</span>"+
+      '<span class="mneed">'+Math.floor(have)+"/"+need+" "+mm.unit+"</span>"+
       '<span class="coverbar"><i class="'+(pct<70?"low":pct<100?"mid":"")+'" style="width:'+pct+'%"></i></span></button>';
   }).join("");
   const cells=Array.from({length:Math.max(10,deadline())},(_,i)=>{
@@ -2390,25 +2771,23 @@ function planStepHTML(step){
     const others=ord.length>1||ord.some(k=>k!==mat)?ord.map(k=>'<span class="dother'+(k===mat?" me":"")+'" style="background:'+MATERIALS[k].color+'" title="'+MATERIALS[k].name+'"></span>').join(""):"";
     return '<button class="day-cell'+(count?" has":"")+'" data-agenda-day="'+day+'" aria-label="Dia '+day+": "+count+" caminhão(ões) de "+m.name.toLowerCase()+'">'+
       '<span class="dnum">'+day+'</span><span class="dwd">'+weekday(day)+"</span>"+
-      '<span class="dtrucks">'+(count?Array.from({length:count},()=>'<img src="'+TRUCK_IMG[mat]+'" alt="" style="width:42%;height:22px;object-fit:contain">').join(""):'<span style="color:var(--muted);font-size:12px;font-weight:700">livre</span>')+"</span>"+
+      '<span class="dtrucks">'+(count?Array.from({length:count},()=>'<img src="'+TRUCK_IMG[mat]+'" alt="" style="width:42%;height:22px;object-fit:contain">').join(""):uiIcon("plus",15))+"</span>"+
       '<span class="dothers">'+others+"</span></button>";
   }).join("");
   const tot=planTotals();
   const salaries=Object.keys(CHARACTERS).filter(k=>S.chars[k].active).reduce((s,k)=>s+CHARACTERS[k].salary,0);
   const missing=Object.keys(MATERIALS).filter(k=>!agendaTrucks(k));
   return consequenceHTML()+volumeHTML()+cardForecastHTML()+
-    '<div class="planNote">'+Object.keys(CHARACTERS).filter(k=>S.chars[k].active).map(k=>CHARACTERS[k].name).join(" + ")+(S.crew.pedreiro?" · "+S.crew.pedreiro+" pedreiros na abertura da alvenaria":" · Sem pedreiros")+'</div>'+
     (missing.length?'<button class="planTool" id="fillMissing">Distribuir cargas · '+missing.length+(missing.length===1?' material sem agenda':' materiais sem agenda')+'</button>':'')+
     '<div class="mat-tabs">'+tabs+"</div>"+
     '<div class="loadTools"><button class="planTool" id="spread">Redistribuir '+m.name.toLowerCase()+'</button>'+
     [0,1,2].map(n=>'<button class="planTool" data-load="'+n+'" aria-pressed="'+(n===(P.load??1))+'">'+(n?n+'×':'Apagar')+'</button>').join("")+'</div>'+
-    '<div class="planNote">Escolha a quantidade e toque nos dias. A ordem das cores indica a fila.</div>'+
-    '<div class="day-grid">'+cells+"</div>"+
-    '<div class="planNote">Projeção sem cartas, com descargas estimadas, boletos'+(S.forecastDay?' e reserva de '+fmt(coverPrice())+' para chuva':'')+'. Filas, atrasos, perdas e taxas podem alterar o saldo.</div>'+
-    '<div class="agenda-summary">'+(tot.trucks?
-      "<b>"+tot.trucks+" caminhões</b> programados · na largada saem <b>"+fmt(tot.upfront+salaries)+"</b> (entradas + salários) · depois, <b>"+
-      fmt(tot.onDelivery+tot.boletos)+"</b> em entregas e boletos. Depósito lotado remarca com taxa.":
-      "Nenhuma entrega programada: o estoque inicial acaba no meio e o emergencial custa <b>+18%</b>.")+"</div>";
+    '<div class="day-grid">'+cells+'</div>'+
+    '<details><summary>'+uiIcon("coin",18)+' Custos e fila '+uiIcon("chevron",15)+'</summary>'+
+    '<p>Saída inicial <b>'+fmt(tot.upfront+salaries+foundationCost())+'</b> · fundação, entradas e salários.</p>'+
+    '<p>Entregas e boletos <b>'+fmt(tot.onDelivery+tot.boletos)+'</b>. Emergencial +18%.</p>'+
+    '<p>Toque no dia para aplicar a quantidade. As cores mostram a fila. Depósito cheio gera taxa.</p>'+
+    '<p>Projeção com descarga estimada e boletos'+(S.forecastDay?' · reserva de chuva '+fmt(coverPrice()):'')+'. Atrasos e perdas podem mudar o saldo.</p></details>';
 }
 function planStepValid(step){
   if(step===0)return !!S.foundation?.type&&!!engineer()&&CREW_REQUIRED.every(k=>S.crew[k]>0);
@@ -2428,14 +2807,19 @@ function selectTerms(stage){
 }
 function renderPlan(){
   $("planTitle").textContent=PLAN_TITLES[P.step];
-  $("planKicker").textContent="Decisão "+(P.step+1)+"/3 · "+FLOORS+" andares · prazo "+deadline()+"d";
+  $("planKicker").innerHTML=uiIcon("pin",15)+esc(project.city)+" · "+FLOORS+" andares "+uiIcon("clock",15)+deadline()+"d";
   $("planSteps").innerHTML=PLAN_STEPS.map((label,i)=>
     '<button class="plan-step'+(i===P.step?" on":planStepValid(i)?" done":"")+'" data-plan-step="'+i+'">'+
-    '<span class="n">'+(planStepValid(i)&&i!==P.step?"✓":i+1)+"</span>"+label+"</button>").join("");
+    uiIcon(planStepValid(i)&&i!==P.step?"check":["crew","truck","calendar"][i],17)+label+"</button>").join("");
   document.querySelectorAll("[data-plan-step]").forEach(el=>el.onclick=()=>{P.step=Number(el.dataset.planStep);renderPlan();});
-  if($("planBody").dataset.step!==String(P.step))$("planBody").scrollTop=0;
+  const sameStep=$("planBody").dataset.step===String(P.step);
+  const openRows=sameStep?Array.from($("planBody").querySelectorAll("details"),d=>d.open):[];
+  const oldTop=sameStep?$("planBody").scrollTop:0;
   $("planBody").dataset.step=P.step;
-  $("planBody").innerHTML=(S.week?'<div class="resultTip">Desafio semanal · '+weeklyGoal(S.week)+'</div>':"")+boardPreview(S.volume)+(P.step>0?newYorkTerms():"")+(P.step===1?volumeHTML():"")+planStepHTML(P.step);
+  $("planBody").innerHTML=(S.week?'<div class="resultTip">Desafio semanal · '+weeklyGoal(S.week)+'</div>':"")+(P.step>0?newYorkTerms():"")+(P.step===1?volumeHTML():"")+planStepHTML(P.step)+
+    '<details><summary>'+uiIcon("board",17)+' Regras do tabuleiro '+uiIcon("chevron",16)+'</summary>'+boardPreview(S.volume)+'</details>';
+  $("planBody").querySelectorAll("details").forEach((d,i)=>d.open=!!openRows[i]);
+  $("planBody").scrollTop=oldTop;
   document.querySelectorAll("[data-terms]").forEach(el=>el.onclick=()=>selectTerms(el.dataset.terms==="1"));
   document.querySelectorAll("[data-candidate]").forEach(el=>el.onchange=()=>{
     const key=el.dataset.candidate;
@@ -2453,7 +2837,7 @@ function renderPlan(){
   };
   const tot=planTotals();
   const available=initialCash()-tot.upfront-foundationCost()-Object.keys(CHARACTERS).reduce((v,k)=>v+(S.chars[k].active?CHARACTERS[k].salary:0),0);
-  $("planMini").innerHTML='<div>Após a entrada <b>'+fmt(available)+'</b></div><div>Até alvenaria <b>'+fmt(dailyBurn()-S.crew.pedreiro*CREW.pedreiro.daily)+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
+  $("planMini").innerHTML='<div>Caixa inicial <b>'+fmt(available)+'</b></div><div>Diária inicial <b>'+fmt(dailyBurn()-S.crew.pedreiro*CREW.pedreiro.daily)+'</b></div><div>Entregas <b>'+tot.trucks+' viagens</b></div>';
   $("planMini").classList.toggle("danger",available<=0);
   document.querySelectorAll("[data-plan-crew]").forEach(btn=>{const [k,d]=btn.dataset.planCrew.split(":");btn.disabled=d<0?S.crew[k]<=0:S.crew[k]>=CREW_LIMIT;});
   $("planBack").textContent=P.step===0?"Missão":"Voltar";
@@ -2462,20 +2846,21 @@ function renderPlan(){
   if(P.step===0){
     if(!S.foundation?.type){next.textContent="Escolha a fundação";next.disabled=true;next.className="btn";}
     else if(!engineer()){next.textContent="Escolha o engenheiro";next.disabled=true;next.className="btn";}
-    else if(!CREW_REQUIRED.every(k=>S.crew[k]>0)){next.textContent="Contrate armador e servente";next.disabled=true;next.className="btn";}
-    else{next.textContent="Continuar: Fornecedores";next.className="btn";}
+    else if(!CREW_REQUIRED.every(k=>S.crew[k]>0)){next.textContent="Falta equipe";next.disabled=true;next.className="btn";}
+    else{next.textContent="Fornecedores";next.className="btn";}
   }else if(P.step===1){
     const chosen=Object.keys(MATERIALS).filter(k=>supplierChosen(k)).length;
-    if(chosen<3){next.textContent="Escolha fornecedores "+chosen+"/3";next.disabled=true;next.className="btn";}
-    else{next.textContent="Continuar: Agenda";next.className="btn";}
+    if(chosen<3){next.textContent="Fornecedores "+chosen+"/3";next.disabled=true;next.className="btn";}
+    else{next.textContent="Agenda";next.className="btn";}
   }else{
     if(!planStepValid(0)){next.textContent="Falta equipe/engenheiro";next.disabled=true;next.className="btn";}
     else if(!planStepValid(1)){next.textContent="Falta fornecedor";next.disabled=true;next.className="btn";}
     else if(S.volume&&tot.trucks<3){next.disabled=true;next.textContent="Lote exige 3 cargas";next.className="btn";}
     else if(available<=0){next.disabled=true;next.textContent="Reduza as entradas";next.className="btn";}
-    else if(tot.trucks===0){next.textContent="▶ Começar sem entregas";next.className="btn";}
-    else{next.textContent="▶ Começar a obra";next.className="btn green";}
+    else if(tot.trucks===0){next.textContent="Sem entregas";next.className="btn";}
+    else{next.textContent="Começar obra";next.className="btn green";}
   }
+  if(!next.disabled)next.innerHTML=next.textContent+uiIcon(P.step===2?"play":"arrow",18);
   document.querySelectorAll("[data-foundation]").forEach(el=>el.onclick=()=>{
     S.foundation={type:el.dataset.foundation,prog:0,done:false};
     const f=FOUNDATIONS[el.dataset.foundation];
@@ -2580,8 +2965,7 @@ function startObra(replaceSave=false){
   syncPauseBtn();updateOvertimeBtn();refreshAll();
   boardCheck();
   dirty=true;if(storageAvailable)saveRun();
-  const currentRun=S;setTimeout(()=>{if(S===currentRun&&!S.board?.open&&S.started&&!S.finished&&!S.decisionOpen)
-    toast("Dica","toque nas pilhas do depósito pra pedir material · arraste e pince pra ver a obra de perto · ❚❚ pausa o relógio");},900);
+
 }
 function crewIcon(k){
   const col=CREW[k].color;
@@ -5025,15 +5409,18 @@ function renderDock(){
       '<span class="cname">'+c.name+'</span><span class="crole">'+c.role+"</span>"+
       '<span class="cbonus">'+c.short+"</span></button>";
   }).join("");
-  el.insertAdjacentHTML("beforeend",'<button class="manageTeam" aria-label="Gerenciar profissionais">＋<small>Gestão</small></button>');
+  el.insertAdjacentHTML("beforeend",'<button class="manageTeam" aria-label="Gerenciar profissionais">'+uiIcon("plus",18)+'<small>Gestão</small></button>');
   el.querySelector(".manageTeam").onclick=()=>goTab("personagens");
   el.querySelectorAll("[data-dock-char]").forEach(b=>b.onclick=()=>{goTab("personagens");$("charbtn-"+b.dataset.dockChar)?.closest(".card")?.scrollIntoView({block:"nearest"});});
 }
 let sheetOpen=null;
-const SHEET_TITLES={equipe:"Equipe do canteiro",entregas:"Materiais e entregas",personagens:"Personagens",sandbox:"Configurações"};
+const SHEET_TITLES={equipe:"Canteiro",entregas:"Materiais",personagens:"Gestão",sandbox:"Configurações"};
 function goTab(name,sub){
   if(S.decisionOpen)return;
   sheetOpen=name;
+  $("mgCash").hidden=name==="sandbox"||!S.started;
+  if(name==="equipe")selectTeamPane(sub||"staff");
+  $("sheetBg").querySelector(".sheet-body").scrollTop=0;
   $("sheetBg").classList.toggle("settingsOpen",name==="sandbox");
   $("sheetTitle").textContent=SHEET_TITLES[name]||name;
   ["equipe","entregas","personagens","sandbox"].forEach(id=>{$("tab-"+id).hidden=id!==name;});
@@ -5063,16 +5450,42 @@ function setEntregasSub(sub){
 }
 document.querySelectorAll("#entregasSeg button").forEach(b=>b.onclick=()=>setEntregasSub(b.dataset.sub));
 
+function selectTeamPane(pane){
+  document.querySelectorAll("[data-team-pane]").forEach(b=>{
+    const selected=b.dataset.teamPane===pane;
+    b.setAttribute("aria-pressed",String(selected));
+    $("pane-"+b.dataset.teamPane).hidden=!selected;
+  });
+}
+let selectedMaterial="concreto";
+function selectMaterial(key){
+  selectedMaterial=key;
+  document.querySelectorAll("#matPicker button").forEach(b=>{
+    const selected=b.dataset.material===key;
+    b.setAttribute("aria-pressed",String(selected));
+    $("order-"+b.dataset.material).hidden=!selected;
+  });
+}
 function buildCards(){
+  document.querySelectorAll("[data-team-pane]").forEach((b,i)=>{
+    b.innerHTML=uiIcon(["crew","clock","repeat"][i],17)+["Pessoal","Turno","Ordens"][i];
+    b.onclick=()=>selectTeamPane(b.dataset.teamPane);
+  });
+  document.querySelectorAll("[data-mg-icon]").forEach(el=>el.innerHTML=uiIcon(el.dataset.mgIcon,26));
+  document.querySelectorAll("#entregasSeg button").forEach((b,i)=>b.innerHTML=uiIcon(i?"calendar":"truck",18)+(i?"Contratos":"Pedir"));
+  $("matPicker").innerHTML=Object.keys(MATERIALS).map(k=>
+    '<button data-material="'+k+'"><img alt="" src="'+TRUCK_IMG[k]+'">'+MATERIALS[k].name+'<small id="pickerQty-'+k+'"></small><span class="stockbar"><i id="pickerBar-'+k+'" style="background:'+MATERIALS[k].color+'"></i></span></button>'
+  ).join("");
+  document.querySelectorAll("#matPicker button").forEach(b=>b.onclick=()=>selectMaterial(b.dataset.material));
   $("crewCards").innerHTML=Object.keys(CREW).map(k=>{
     const c=CREW[k];
     return `<div class="card personnel">
-      <div class="crew-line"><strong>${c.name}</strong><b id="crew-${k}"></b></div>
+      <div class="crew-line"><strong>${uiIcon(k==="pedreiro"?"bricks":k==="servente"?"crate":"steel",18)}${c.name}</strong><b id="crew-${k}"></b></div>
       <div class="crew-rate" id="rate-${k}"></div>
       <div class="desc" id="crewstatus-${k}"></div>
       <div class="crew-actions">
-        <button data-fire="${k}" aria-label="Dispensar ${c.singular}">− Dispensar<small>${fmt(c.daily/2)}</small></button>
-        <button data-hire="${k}" aria-label="Contratar ${c.singular}">+ Contratar<small id="arrival-${k}"></small></button>
+        <button data-fire="${k}" aria-label="Dispensar ${c.singular}">${uiIcon("minus",15)} Dispensar<small>${fmt(c.daily/2)}</small></button>
+        <button data-hire="${k}" aria-label="Contratar ${c.singular}">${uiIcon("plus",15)} Contratar<small id="arrival-${k}"></small></button>
       </div>
       <button class="crew-cancel" data-cancel-crew="${k}" hidden></button>
     </div>`;
@@ -5095,7 +5508,7 @@ function buildCards(){
         '<span class="val" id="ordercount-'+k+'">1</span>'+
         '<button class="plus" data-order-trucks="'+k+':1" aria-label="Mais caminhões de '+m.name.toLowerCase()+'">+</button></div>'+
         '<div class="seg" id="ordercad-'+k+'">'+
-          '<button data-order-cad="'+k+':0">Hoje</button>'+
+          '<button data-order-cad="'+k+':0">Hoje +18%</button>'+
           '<button data-order-cad="'+k+':1">1/dia</button>'+
           '<button data-order-cad="'+k+':2">1/2 dias</button>'+
         "</div></div>"+
@@ -5103,6 +5516,7 @@ function buildCards(){
       '<button class="btn small" data-order-place="'+k+'">Pedir</button></div>'+
       "</div>";
   }).join("");
+  selectMaterial(selectedMaterial);
   document.querySelectorAll("[data-order-trucks]").forEach(b=>b.onclick=()=>{
     const [k,d]=b.dataset.orderTrucks.split(":");
     G.orders[k].trucks=clamp(G.orders[k].trucks+Number(d),1,10);
@@ -5133,7 +5547,7 @@ function renderAgenda(){
   const late=$("lateGroup");
   const count=S.deliveries.filter(d=>d.groupDay&&d.status==="atrasada").length;
   late.hidden=!count;
-  late.innerHTML=count?'<div class="planNote"><b>Atrasos reagendados · '+count+'</b><br>Aguarde sem taxa ou substitua uma carga por vez. Emergencial custa 18% a mais e cancela a carga original.</div>'+deliveriesHTML(true):"";
+  late.innerHTML=count?'<div class="planNote"><b>Atrasos reagendados · '+count+'</b><br>Esperar é grátis. Emergencial substitui a carga por +18%.</div>'+deliveriesHTML(true):"";
   $("deliveryList").innerHTML=deliveriesHTML();
   document.querySelectorAll("[data-replace-late]").forEach(el=>{
     el.onclick=()=>replaceLateLoad(S.deliveries.find(d=>d.id===Number(el.dataset.replaceLate)));
@@ -5147,6 +5561,8 @@ function renderAgenda(){
 }
 function refreshAll(){refreshHUD();renderAgenda();renderDock();}
 function refreshCards(){
+  $("mgCash").textContent=fmt(S.cash);
+  $("idleTeam").hidden=$("idleHud").hidden;
   const idle=idleInfo();
   Object.keys(CREW).forEach(k=>{
     const el=$("crew-"+k);if(!el)return;
@@ -5166,16 +5582,16 @@ function refreshCards(){
     let pace;
     if(k==="servente"){
       const need=supportNeeded();
-      pace=need&&S.phase==="dia"?"Apoio "+Math.round(supportFactor()*100)+"% · base "+need+" servente(s)":"Aguardando frente";
+      pace=need&&S.phase==="dia"?"Apoio "+Math.round(supportFactor()*100)+"% · ideal "+need:"Aguardando frente";
     }else{
       const stage=k==="pedreiro"?"alvenaria":"estrutura",r=frontRate(stage);
       pace=S.phase!=="dia"?"Fora do expediente":r.floor===null?"Aguardando "+stage:
-        (stage==="estrutura"?"Estrutura":"Alvenaria")+" · "+(100*r.rate/11).toFixed(1).replace(".",",")+"% do andar/h";
+        (stage==="estrutura"?"Estrutura":"Alvenaria")+" · "+(100*r.rate/11).toFixed(1).replace(".",",")+"%/h";
     }
     $("rate-"+k).textContent=pace;
-    const info=[fmt(CREW[k].daily)+"/pessoa por dia"];
+    const info=[fmt(CREW[k].daily)+"/dia por pessoa"];
     if(S.sentHome[k]===S.day)info.push("remanejados hoje");
-    else if(idle.idle[k])info.push(idle.idle[k]+" parado(s)");
+    else if(idle.idle[k])info.push(idle.idle[k]+(idle.idle[k]===1?" parado":" parados"));
     for(const slot of arrivals)info.push("+"+slot.qty+" "+arrivalTime(slot));
     if(n&&!canAfford(CREW[k].daily/2))info.push("sem caixa para rescisão");
     $("crewstatus-"+k).textContent=info.join(" · ");
@@ -5186,29 +5602,32 @@ function refreshCards(){
   Object.keys(MATERIALS).forEach(k=>{
     const m=MATERIALS[k],bar=$("bar-"+k);if(!bar)return;
     bar.style.width=clamp(S.stock[k]/capacity(k)*100,0,100)+"%";
+    $("pickerQty-"+k).textContent=Math.floor(S.stock[k])+" / "+capacity(k)+" "+m.unit;
+    $("pickerBar-"+k).style.width=bar.style.width;
     $("stock-"+k).textContent="estoque "+Math.floor(S.stock[k])+"/"+capacity(k)+" "+m.unit;
     const scheduled=scheduledQty(k);
     const falta=Math.max(0,Math.ceil(remainingNeed(k,false)-S.stock[k]-scheduled-1e-8));
     $("need-"+k).textContent=falta>0?("faltam ~"+falta+" "+m.unit+" (estoque+agenda)"):
       (scheduled>0?Math.round(scheduled)+" "+m.unit+" a caminho":"obra abastecida");
     $("supplier-"+k).textContent=supplierChosen(k)
-      ?supplierOf(k).name+" · "+fmtUnit(unitPrice(k))+"/"+m.unit+" · confiabilidade "+supplierOf(k).rel+"%"
+      ?supplierOf(k).name+" · "+fmtUnit(unitPrice(k))+"/"+m.unit+" · confiança "+supplierOf(k).rel+"%"
       :"fornecedor escolhido no planejamento";
     /* pedido individual deste material */
     const o=G.orders[k],calc=orderCalc(k);
-    $("ordercount-"+k).textContent=o.trucks;
+    $("ordercount-"+k).textContent=o.trucks+" × "+m.orderQty+" "+m.unit;
+    document.querySelector('[data-order-trucks="'+k+':-1"]').disabled=o.trucks<=1;
+    document.querySelector('[data-order-trucks="'+k+':1"]').disabled=o.trucks>=10;
     document.querySelectorAll("#ordercad-"+k+" button").forEach(b=>
       b.classList.toggle("on",Number(b.dataset.orderCad.split(":")[1])===o.cadence));
     const affordable=canAfford(calc.payNow);
     $("orderprice-"+k).innerHTML=
-      "<b>"+o.trucks+"× "+m.truck+"</b> · "+calc.arrival+(calc.emergency?" (+18%)":"")+"<br>"+
-      "total <b>"+fmt(calc.total)+"</b> · agora <b>"+fmt(calc.payNow)+"</b>"+
-      (calc.future>0?" · depois <b>"+fmt(calc.future)+"</b>":"")+
-      (affordable?"":"<br><b style=\"color:var(--red)\">sem caixa para esse pedido</b>");
+      "<span>"+o.trucks+"× "+m.truck+" · "+calc.arrival+(calc.emergency?" (+18%)":"")+"</span>"+
+      "<div>Total<b>"+fmt(calc.total)+"</b></div><div>Agora<b>"+fmt(calc.payNow)+"</b></div>"+
+      (calc.future>0?"<div>Depois<b>"+fmt(calc.future)+"</b></div>":"");
     const placeBtn=document.querySelector('[data-order-place="'+k+'"]');
     if(placeBtn){
       placeBtn.disabled=!affordable||!S.started;
-      placeBtn.textContent=affordable?("Pedir "+o.trucks+"× "+m.truck):"Sem caixa";
+      placeBtn.textContent=affordable?("Pedir "+(o.trucks*m.orderQty)+" "+m.unit+" · "+fmt(calc.payNow)+" agora"):"Sem caixa";
     }
   });
   Object.keys(CHARACTERS).forEach(k=>{
@@ -5233,7 +5652,7 @@ function idleSummary(){
   const names=Object.entries(idle).filter(([,n])=>n).map(([k,n])=>n+" "+(n===1?CREW[k].singular:CREW[k].name.toLowerCase()));
   return "<b>Parados hoje: "+fmt(S.idleToday)+"</b> · "+(rate?fmt(rate)+"/dia<br>"+names.join(" · "):"sem equipe parada");
 }
-$("shiftLink").onclick=()=>{goTab("equipe");$("standing").open=true;$("standing").scrollIntoView({block:"nearest"});};
+$("shiftLink").onclick=()=>{goTab("equipe","orders");};
 for(const [id,key] of [["machineOrder","machine"],["reviewOrder","review"],["moveOrder","move"],["internalOrder","internal"]]){
   $(id).onchange=()=>{
     if(!S.started||S.finished||S.decisionOpen||S.board?.open)return;
@@ -5245,10 +5664,43 @@ for(const [id,key] of [["machineOrder","machine"],["reviewOrder","review"],["mov
 $("nextPlan").onclick=()=>{if(S.phase==="dia"&&!S.decisionOpen)planTomorrow();};
 $("focusPlan").onclick=()=>{if(S.phase==="dia"&&!S.decisionOpen)focusShift();};
 $("promoPlan").onclick=()=>{if(S.promoDay===S.day&&!S.decisionOpen){S.promoDay=null;offerPromo();}};
+function iconLabel(el,name,label){
+  if(el.dataset.quick===name+label)return;
+  el.dataset.quick=name+label;
+  el.innerHTML=uiIcon(name,17)+"<span>"+label+"</span>";
+}
+function siteProgress(){
+  const fr=fronts(), rows=[];
+  if(fr.foundation!==null)rows.push(["Fundação",S.foundation.prog]);
+  for(const [key,label] of [["struct","Estrutura"],["mason","Alvenaria"],["insp","Inspeção"],["inst","Instalações"],["finish","Acabamento"]]){
+    const floor=fr[key];if(floor!==null)rows.push([label+" · "+(floor+1)+"º",S.floors[floor][key]||0]);
+  }
+  if(fr.final!==null)rows.push(["Vistoria final",S.final.prog]);
+  return rows;
+}
+let siteNotes=[];
+function showSiteSummary(){
+  if(!S.started||S.finished||menuAberto())return;
+  const lines=[["coin","Caixa",fmt(S.cash)],["crew","Diárias e grua",fmt(dailyBurn())],["contract","Compromissos",fmt(commitments())],["pause","Ociosidade hoje",fmt(S.idleToday)],["tools","Retrabalho previsto",fmt(reworkEstimate())]];
+  const rows=siteProgress().map(([name,p])=>["building",name,displayPercent(p)+"%"]);
+  openModal("Dia "+S.day+" de "+deadline(),'<div class="siteLedger">'+lines.concat(rows).map(([icon,name,val])=>'<div>'+uiIcon(icon,17)+name+'<b>'+val+'</b></div>').join("")+
+    '<p>'+$("objectiveText").textContent+'</p>'+siteNotes.map(s=>'<p>'+s+'</p>').join("")+
+    '<details><summary>Controles</summary>Toque no estoque para comprar. Arraste para mover, use dois dedos para girar ou ampliar e toque duas vezes para centralizar.</details></div>',
+    [{label:"Voltar à obra"}]);
+}
+$("objectiveBox").onclick=showSiteSummary;
+$("cashSummary").onclick=showSiteSummary;
+$("siteStatus").onclick=showSiteSummary;
 function renderOrders(){
   const link=$("shiftLink"),action=shiftAction();
-  link.hidden=!action;link.textContent=action;
+  link.hidden=!action;
+  if(action){
+    const sale=S.promoDay===S.day;
+    iconLabel(link,sale?"bricks":S.hour>=17?"calendar":"gear",sale?"Oferta":S.hour>=17&&S.plannedDay!==S.day?"Amanhã":"Ordens");
+    link.setAttribute("aria-label",action);
+  }
   if(sheetOpen!=="equipe"||!S.started)return;
+  $("internalEffect").textContent=({off:"50% do ritmo das frentes internas",equilibrado:"100% do ritmo das frentes internas",finish:"+80% acabamento · −15% alvenaria"})[orders().internal];
   const io=$("internalOrder");if(io&&io.value!==orders().internal)io.value=orders().internal;
   const p=orders();
   if($("machineOrder").value!==p.machine)$("machineOrder").value=p.machine;
@@ -5280,7 +5732,7 @@ function refreshHUD(){
   if(shiftLimited())notices.push("Só até 18h");
   const status=$("siteStatus");
   status.hidden=!S.started||S.finished||!notices.length;
-  status.textContent=notices.slice(0,2).join(" · ")+(notices.length>2?" · +"+(notices.length-2):"");
+  siteNotes=notices;status.textContent=notices.length?notices[0]+(notices.length>1?"  +"+(notices.length-1):""):"";
   for(const k of Object.keys(RENTAL)){
     const reason=rentReason(k);
     if(k==="crane")$("craneBoost").textContent=FLOORS===3?"+30% alvenaria · +10% estrutura":"+110% alvenaria · +25% estrutura";
@@ -5289,14 +5741,17 @@ function refreshHUD(){
     const windowHint=k==="pump"&&S.floors.at(-2).struct>=1?"Reta final · ":"";
     $(k+"State").textContent=rented()===k?"Em uso":reason||windowHint+(load?"Alugar e antecipar "+MATERIALS[load.mat].name.toLowerCase()+" · "+fmt(load.costDue||0)+" na entrega":"Alugar sem carga");
   }
-  if(S.started&&sheetOpen==="equipe")$("rentMath").textContent="Se poupar uma diária, ganho estimado de "+fmt(dailyBurn()-75)+" com a bomba ou "+fmt(dailyBurn()-145)+" com a grua. Sem antecipar a entrega, o aluguel pesa no caixa.";
+  if(S.started&&sheetOpen==="equipe")$("rentMath").textContent="Economia se ganhar um dia · "+fmt(dailyBurn()-75)+" com a bomba ou "+fmt(dailyBurn()-145)+" com a grua.";
   renderOrders();
   const idleTag=$("idleHud");
   idleTag.hidden=!S.started||S.finished||S.freePlay||!(idleInfo().rate>0||S.idleToday>40);
   if(!idleTag.hidden){
     const summary=idleSummary();
     if(idleTag.dataset.summary!==summary){
-      idleTag.dataset.summary=summary;idleTag.innerHTML=summary;
+      idleTag.dataset.summary=summary;
+      const idle=idleInfo();
+      iconLabel(idleTag,"pause",idle.people?idle.people+" · "+fmt(idle.rate)+"/d":fmt(S.idleToday)+" hoje");
+      idleTag.setAttribute("aria-label",summary.replace(/<[^>]+>/g," "));
       $("idleTeam").innerHTML=summary;
     }
   }
@@ -5309,8 +5764,8 @@ function refreshHUD(){
   $("boardOpen").hidden=!S.board||S.finished||S.freePlay;
   if(S.board){
     const pend=S.board.open?0:availableCells().length;
-    $("boardOpen").textContent=pend?"▦ Tabuleiro · "+pend+" carta(s) esperando (bônus)":
-      "▦ Tabuleiro  ·  "+S.board.paid.filter(Boolean).length+"/"+S.board.cards.length+"  ·  +"+fmt(S.board.earned);
+    iconLabel($("boardOpen"),"board","Cartas"+(pend?" <b>"+pend+"</b>":""));
+    $("boardOpen").setAttribute("aria-label","Tabuleiro, "+pend+" disponíveis, bônus "+fmt(S.board.earned));
     $("boardOpen").classList.toggle("pending",pend>0);
   }
   const cashEl=$("hudCash");
@@ -5335,29 +5790,21 @@ function refreshHUD(){
   $("weather").classList.toggle("wet",S.snowing||S.raining||S.rainTomorrow);
   $("hudDeadline").style.color=S.started&&S.day>deadline()?"var(--red)":"";
   $("dayFill").style.width=clamp(S.started?(S.day-1+(S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1)))/deadline()*100:0,0,100)+"%";
-  $("hudSunIco").textContent=S.phase==="noite"?"🌙":S.snowing?"❄️":S.raining?"🌧️":S.hour<8.5?"🌅":S.hour>16.8?"🌇":"☀️";
+  const sky=S.phase==="noite"?"moon":S.snowing?"snow":S.raining?"rain":"sun";
+  if($("hudSunIco").dataset.icon!==sky){$("hudSunIco").dataset.icon=sky;$("hudSunIco").innerHTML=uiIcon(sky,15);}
   const t=!S.started?0.06:S.phase==="noite"?1:clamp((S.hour-DAY_START)/dayLengthHours(),0,1);
   const dot=$("sunDot");
   dot.style.left=(6+t*88)+"%";
   dot.style.top="50%";
   dot.style.opacity=S.phase==="noite"?0.25:1;
-  const obj=$("objectiveBox");
-  if(S.objective.done){obj.className="objective-chip done";$("objectiveText").textContent="Mini-objetivo cumprido: +"+fmt(OBJECTIVE_BONUS);}
-  else if(S.objective.failed){obj.className="objective-chip";$("objectiveText").textContent="Mini-objetivo perdido";}
-  else{obj.className="objective-chip";$("objectiveText").textContent="Estrutura do 1º até o dia 2 · +"+fmt(OBJECTIVE_BONUS);}
-  const fr=fronts();
-  if(S.started&&(fr.struct!==null||fr.mason!==null||fr.insp!==null)){
-    const parts=[];
-    if(fr.struct!==null)parts.push("Estr. "+(fr.struct+1)+"º "+displayPercent(S.floors[fr.struct].struct)+"%");
-    if(fr.mason!==null)parts.push("Alv. "+(fr.mason+1)+"º "+displayPercent(S.floors[fr.mason].mason)+"%");
-    if(fr.insp!==null)parts.push("Insp. "+(fr.insp+1)+"º "+displayPercent(S.floors[fr.insp].insp)+"%");
-    const mainP=fr.struct!==null?S.floors[fr.struct].struct:fr.mason!==null?S.floors[fr.mason].mason:S.floors[fr.insp].insp;
-    $("stageFill").style.width=(mainP*100)+"%";
-    $("stageText").textContent=parts.join(" · ");
-  }else{
-    $("stageFill").style.width=S.freePlay?"100%":"0%";
-    $("stageText").textContent=S.freePlay?"obra entregue":(!S.started?"aguardando o plano":"—");
-  }
+  const obj=$("objectiveBox"),goal=S.objective;
+  obj.classList.toggle("done",!!goal.done);
+  $("objectiveText").textContent=goal.done?"Meta +"+fmt(OBJECTIVE_BONUS):goal.failed?"Meta encerrada":"Estrutura 1º até D2 · +"+fmt(OBJECTIVE_BONUS);
+  if(!$("goalIcon").firstChild)$("goalIcon").innerHTML=uiIcon("target",16);
+  const rows=siteProgress(),[title,progress]=rows[0]||[S.freePlay||S.final?.done?"Entregue":"Obra",S.final?.done?1:0];
+  $("stageFill").style.width=(progress*100)+"%";
+  $("stageText").textContent=title+"  "+displayPercent(progress)+"%";
+  obj.setAttribute("aria-label",$("stageText").textContent+". "+$("objectiveText").textContent+". Ver resumo");
   Object.keys(MATERIALS).forEach(k=>{
     const m=MATERIALS[k],tag=$("tag-"+k);if(!tag)return;
     tag.querySelector("span:last-child").textContent=Math.floor(S.stock[k])+"/"+capacity(k)+(k==="concreto"?" m³":"");
@@ -5399,8 +5846,7 @@ function currentAlert(){
   /* 1) caixa apertado */
   if(S.cash<dailyBurn()*2&&(!reason||reason==="pouco-servente")){
     return {kind:"bad",sig:"cash"+Math.floor(S.cash/500),
-      html:"⚠️ <b>Caixa apertado:</b> "+fmt(S.cash)+" · queima "+fmt(dailyBurn())+"/dia"+
-        (commitments()>0?" · compromissos "+fmt(commitments()):""),
+      html:"<b>Caixa baixo</b> · "+fmt(dailyBurn())+"/dia",
       action:null};
   }
   if(S.cash>dailyBurn()*3)S.warnedCash=false;
@@ -5424,14 +5870,12 @@ function currentAlert(){
       const inc=incomingToday(k);
       if(inc.n>0){
         return {kind:"info",sig:"vem"+k+inc.onSite+"-"+inc.later,
-          html:"🚚 <b>"+m.name+" a caminho:</b> "+(inc.onSite?inc.onSite+" caminhão(ões) na fila da obra":inc.later+" entrega(s) hoje")+
-            ". "+st.name+" do "+(front.floor+1)+"º retoma assim que entrar material.",action:null};
+          html:"<b>"+m.name+"</b> · "+(inc.onSite?inc.onSite+" na fila":inc.later+" hoje"),action:null};
       }
       if(lastIdleShown!==reason){lastIdleShown=reason;
         log("Gargalo: falta "+m.name.toLowerCase()+" — "+st.name.toLowerCase()+" parada, "+fmt(idle.rate)+"/dia em ociosidade.","bad");}
       return {kind:"warn",sig:"falta"+k+(next?next.dueDay:0),
-        html:"⚠️ <b>Falta "+m.name.toLowerCase()+"</b> — "+st.name.toLowerCase()+" do "+(front.floor+1)+"º parada, equipe custando "+fmt(idle.rate)+"/dia"+
-          (next?". Próxima entrega dia "+next.dueDay:". Nada programado")+".",
+        html:"<b>Sem "+m.name.toLowerCase()+"</b> · "+(next?"chega D"+next.dueDay:"sem entrega"),
         action:{label:"Materiais",fn:()=>goTab("entregas","materiais")}};
     }
     if(st&&(reason==="sem-equipe"||reason==="sem-servente"||reason==="sem-engenheiro"||reason==="pouco-servente")){
@@ -5444,12 +5888,7 @@ function currentAlert(){
                 fn:()=>goTab(reason==="sem-engenheiro"?"personagens":"equipe")}};
     }
   }else lastIdleShown="";
-  /* 3) equipe parada custando */
-  if(S.phase==="dia"&&idle.rate>=700&&S.hour>=10){
-    return {kind:"info",sig:"idle"+idle.people,
-      html:"👷 <b>Equipe parada:</b> "+idle.people+" pessoa(s) · "+fmt(idle.rate)+"/dia · hoje já foram "+fmt(S.idleToday)+".",
-      action:{label:"Ver equipe",fn:()=>goTab("equipe")}};
-  }
+  // O custo de ociosidade já tem atalho próprio.
   return null;
 }
 /* Todo aviso que pede uma escolha vira decisão: o relógio para na hora,
@@ -5558,9 +5997,10 @@ function overtimeDecision(){
 
 /* ---------------- Controles ---------------- */
 function syncPauseBtn(){
+  if(!$("speedIcon").firstChild)$("speedIcon").innerHTML=uiIcon("speed",21);
   $("siteDock").inert=!!S.decisionOpen;
   $("btnPause").setAttribute("aria-label",S.paused?"Retomar obra":"Pausar obra");
-  $("btnPause").textContent=S.paused?"▶":"❚❚";
+  $("btnPause").innerHTML=uiIcon(S.paused?"play":"pause",26);
   $("btnPause").className="round-btn"+(S.paused?" on":"");
 }
 $("btnPause").onclick=()=>{
@@ -5601,7 +6041,7 @@ function updateOvertimeBtn(){
   const b=$("btnOvertime");if(!b)return;
   if(shiftLimited()){b.textContent="Só até 18h";b.disabled=true;}
   else if(S.overtime){b.textContent="Autorizada ✓";b.disabled=true;}
-  else{b.textContent="Autorizar";b.disabled=false;}
+  else{b.textContent="Hora extra · "+fmt(Math.round((dailyBurn()-CRANE_RENT)*.5));b.disabled=false;}
 }
 function authorizeOvertime(){
   if(!S.started){toast("A obra ainda não começou","Termine o planejamento e dê o play primeiro.");return;}
@@ -5788,8 +6228,8 @@ function playTactic(id,type,deliveryId){
   return true;
 }
 function showBoard(){
-  S.actionDay=S.day;
   if(!S.board||S.freePlay||S.finished||menuAberto()&&!S.board.open)return;
+  S.actionDay=S.day;
   const b=S.board;b.deferredCells=null;
   if(!b.open){b.resume=!S.paused;b.open=true;S.paused=true;syncPauseBtn();}
   b.focus=availableCells()[0]??-1;
@@ -5817,6 +6257,7 @@ function boardCheck(){
 function drawBoard(){
   const b=S.board,ready=availableCells(),id=b.focus,selected=b.pick;
   const done=b.paid.filter(Boolean).length;
+  const cardIcon=k=>uiIcon(["bolt","coin","truck"][k],20);
   const clue=k=>b.targets[k]===undefined?"":'<em style="color:'+TACTICS[b.targets[k]].color+'">★ '+TACTICS[b.targets[k]].name+'</em>';
   const gainEarly=boardGain(b.focus,b.pick);const previewCells=new Set(gainEarly.trincas.flat());
   const doneCells=new Set(b.trios.filter(line=>line.every(k=>b.paid[k])&&new Set(line.map(k=>b.cards[k])).size===3).flat());
@@ -5825,14 +6266,15 @@ function drawBoard(){
       const k=floor*3+col,type=b.cards[k],active=ready.includes(k),t=TACTICS[type];
       const progress=displayPercent(S.floors[floor][BOARD_KEYS[col]]);
       return '<button data-cell="'+k+'" aria-label="'+(floor+1)+'º '+name+'" class="square '+(k===id?'focus':active?'ready':t?'used':'locked')+(previewCells.has(k)?' linePreview':'')+(doneCells.has(k)?' lineDone':'')+'" '+(active?'':'disabled')+' style="--ink:'+(t?.color||'#fff')+'">'+
-        (t?'<strong>'+t.icon+' '+t.name+(b.targets[k]===type?' ★':'')+'</strong><small>'+(b.paid[k]?'✓ Concluída':progress+'%')+'</small>':
-          '<strong>'+(active?(k===id?'Selecionada':'Disponível'):'• • •')+'</strong>'+clue(k))+'</button>';
+        (t?'<strong>'+t.name+(b.targets[k]===type?' ★':'')+'</strong><small>'+(b.paid[k]?'✓':progress+'%')+'</small>':
+          '<strong>'+(active?(k===id?uiIcon('check',16):uiIcon('plus',16)):'')+'</strong>'+clue(k))+'</button>';
     }).join("");
     return '<b class="storey">'+(floor+1)+'º</b>'+row;
   }).join("");
+  const cardEffects=["+22%","+"+fmt(PAY.cash),freights().length?"+5% e 1 carga":"+5%"];
   const cards=TACTICS.map((t,k)=>{
     const n=remainingCards(k);
-    return '<button class="order" style="--ink:'+t.color+'" data-tactic="'+k+'" aria-pressed="'+(selected===k)+'" '+(!n?'disabled':'')+'><span><b>'+t.icon+'</b> ×'+n+'</span><strong>'+t.name+'</strong><small>'+t.effect+'</small></button>';
+    return '<button class="order" style="--ink:'+t.color+'" data-tactic="'+k+'" aria-pressed="'+(selected===k)+'" '+(!n?'disabled':'')+'><span><b>'+cardIcon(k)+'</b> ×'+n+'</span><strong>'+t.name+'</strong><small>'+cardEffects[k]+'</small></button>';
   }).join("");
   const gain=gainEarly;const extra=gain.total;
   const shipment=selected===2?freights():[];
@@ -5842,43 +6284,49 @@ function drawBoard(){
   const masonry=frontRate("alvenaria");
   const reach=masonry.floor===null?1:S.floors[masonry.floor].mason+S.stock.blocos/MATERIALS.blocos.perFloor;
   const detail=id<0?(reach<1&&masonry.rate>0?
-    "Sem nova entrega, a alvenaria do "+(masonry.floor+1)+"º vai até "+displayPercent(reach)+"% com os blocos atuais.":
-    "3ª estrela exige "+starLines()+" combinações, "+starScore().toLocaleString("pt-BR")+" pontos e nenhum empréstimo."):
-    selected===null?(b.seen?'Carta é bônus opcional — a etapa anda sem ela. A escolha é definitiva.':'Tabuleiro é bônus: a obra anda sem carta. 3 cartas diferentes em linha = +'+fmt(PAY.line)+'; ★ é a carta indicada da casa, +'+fmt(PAY.target)+'.'):
-    (selected===0?'Ritmo +22% nesta etapa, já valendo. ':selected===2?(opts?'Antecipe uma carga ou mantenha a agenda. +5% de ritmo. ':'Sem carga futura. Você mantém o ganho de +5%. '):'Caixa paga na conclusão. ')+
-    'Ao concluir: '+(gain.casa?'Caixa +'+fmt(gain.casa)+' · ':'')+(gain.alvo?'★ alvo +'+fmt(gain.alvo)+' · ':'')+(gain.trinca?'trinca +'+fmt(gain.trinca)+' (paga quando as 3 casas concluírem) · ':'')+(extra?'até +'+fmt(extra):'sem prêmio em R$, só o efeito');
+    "Blocos até "+displayPercent(reach)+"% da alvenaria do "+(masonry.floor+1)+"º":
+    "3ª estrela · "+starLines()+" trios, "+starScore().toLocaleString("pt-BR")+" pts, sem empréstimo"):
+    selected===null?"Bônus opcional · escolha definitiva":
+    [selected===0?"Ritmo +22%":selected===2?"Ritmo +5%":"",gain.casa?"Caixa +"+fmt(gain.casa):"",gain.alvo?"Alvo +"+fmt(gain.alvo):"",gain.trinca?"Trio +"+fmt(gain.trinca):""].filter(Boolean).join(" · ");
   $("boardPanel").innerHTML=`
-    <header><div><small>PRUMO &nbsp; / &nbsp; DIA ${S.day} DE ${deadline()}</small><h2>Plano de obra</h2></div><div class="bank">${fmt(S.cash)}<small>+ ${fmt(b.earned)} em bônus</small></div></header>
+    <header><div><small>DIA ${S.day} / ${deadline()}</small><h2>Tabuleiro</h2></div><div class="bank">${fmt(S.cash)}<small>+${fmt(b.earned)} em bônus</small></div>
+    <button class="boardHelp" aria-label="Regras das cartas" aria-expanded="false">${uiIcon("info",22)}</button></header>
+    <div class="boardRules" hidden>Toque numa casa livre e escolha uma carta. A obra avança sem cartas. A estrela indica a carta recomendada. Combine três diferentes em linha ou coluna. Os bônus entram ao concluir as etapas.${S.volume?" Com lote, só a carta Caixa paga.":""}</div>
     <div class="map"><span></span>${BOARD_NAMES.map(n=>'<b>'+n+'</b>').join("")}${squares}</div>
-    <div class="rules"><div><b>${b.lines}/${b.trios.length}</b> 3 diferentes em sequência na horizontal ou vertical <strong>${S.volume?"Lote · sem prêmio":fmt(PAY.line)}</strong></div><div><b>★ ${b.hits}/${FLOORS}</b> Use a carta indicada <strong>${S.volume?"Sem prêmio":fmt(PAY.target)}</strong></div></div>
+    <div class="rewardBar"><span>${uiIcon("board",15)} Trios ${b.lines}/${b.trios.length} <b>${S.volume?"—":"+"+fmt(PAY.line)}</b></span><span>${uiIcon("star",15)} Alvos ${b.hits}/${FLOORS} <b>${S.volume?"—":"+"+fmt(PAY.target)}</b></span></div>
     <section class="boardAction">
-    <div class="boardTitle"><strong>${title}</strong><span>${done}/${b.cards.length} concluídas</span></div>
-    ${b.lastPlay?'<div class="boardPreview"><b>'+b.lastPlay+'</b></div>':''}
-    <p aria-live="polite">${detail}</p>
-    ${id<0?'': '<div class="hand">'+cards+'</div>'}
-    ${opts?'<select aria-label="Antecipar entrega" id="freightPick"><option value="0">Manter entregas programadas</option>'+opts+'</select>':''}
-    <div class="boardStock">${stock}</div>
+    <div class="boardTitle"><strong>${title}</strong><span>${done}/${b.cards.length}</span></div>
+    <p aria-live="polite">${detail}${extra?" · ao concluir":""}</p>
+    ${id<0?'':'<div class="hand">'+cards+'</div>'}
+    ${opts?'<select aria-label="Antecipar entrega" id="freightPick"><option value="0">Manter agenda</option>'+opts+'</select>':''}
+    ${selected===2?'<div class="boardStock">'+stock+'</div>':''}
     </section>
-    <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar ao canteiro":selected===null?"Escolha uma carta":'Usar '+TACTICS[selected].name+(extra?' · até +'+fmt(extra):ready.length>1?' · próxima casa':'')}</button>
-    ${id>=0?'<button class="btn ghost" id="deferBoard">Agora não · deixar no badge</button>':''}`;
+    <div class="boardFoot">
+    ${id>=0?'<button class="btn ghost" id="deferBoard">Depois</button>':''}
+    <button class="btn" id="commitOrder" ${id>=0&&selected===null?"disabled":""}>${id<0?"Voltar à obra":selected===null?"Escolha a carta":'Usar '+TACTICS[selected].name+(extra?' · +'+fmt(extra):'')}</button></div>`;
+  const help=$("boardPanel").querySelector(".boardHelp");
+  help.onclick=()=>{
+    const rules=$("boardPanel").querySelector(".boardRules");
+    rules.hidden=!rules.hidden;help.setAttribute("aria-expanded",String(!rules.hidden));
+  };
   const grid=$("boardPanel").querySelector(".map"),focus=grid.querySelector(".focus");
   grid.scrollTop=focus?focus.getBoundingClientRect().top-grid.getBoundingClientRect().top-grid.clientHeight/2+focus.offsetHeight/2:grid.scrollHeight;
   $("boardPanel").querySelectorAll("[data-cell]").forEach(el=>el.onclick=()=>{b.focus=+el.dataset.cell;b.pick=null;b.delivery=0;drawBoard()});
   $("boardPanel").querySelectorAll("[data-tactic]").forEach(el=>el.onclick=()=>{b.pick=+el.dataset.tactic;b.delivery=0;drawBoard()});
   if($("freightPick"))$("freightPick").onchange=e=>b.delivery=+e.target.value;
-  if($("deferBoard"))$("deferBoard").onclick=()=>{dirty=true;closeBoard(true);toast("Tabuleiro adiado","O badge pulsante guarda as cartas; a obra segue sem elas");};
+  if($("deferBoard"))$("deferBoard").onclick=()=>{dirty=true;closeBoard(true);};
   $("commitOrder").onclick=()=>{
     if(id>=0){
       const g=boardGain(id,selected);
       if(!playTactic(id,selected,b.delivery))return;
       b.seen=true;
-      b.lastPlay=TACTICS[selected].name+" aplicado no "+(Math.floor(id/3)+1)+"º · "+BOARD_NAMES[id%3]+
-        (selected===0?" · ritmo +22% já valendo":selected===2?" · ritmo +5%":"")+
-        (g.total?" · potencial +"+fmt(g.total)+" ao concluir":"");
+      b.lastPlay=TACTICS[selected].name+" · "+(Math.floor(id/3)+1)+"º · "+BOARD_NAMES[id%3]+
+        (selected===0?" · +22%":selected===2?" · ritmo +5%":"")+
+        (g.total?" · até +"+fmt(g.total):"");
       dirty=true;
     }
     if(availableCells().length)showBoard();
-    else{const msg=b.lastPlay;b.lastPlay=null;closeBoard();if(msg)toast("Carta aplicada",msg);}
+    else{const msg=b.lastPlay;b.lastPlay=null;closeBoard();if(msg)toast("Carta",msg);}
   };
 }
 $("boardOpen").onclick=showBoard;
@@ -5916,7 +6364,7 @@ function frameMap(){
   earth.style.height=fit?"auto":Math.max(440,sea.clientWidth/2,sea.clientHeight)+"px";
   sea.scrollLeft=earth.offsetWidth*.3845-sea.clientWidth/2;
   sea.scrollTop=earth.offsetHeight*.51-sea.clientHeight/2;
-  $("worldZoom").textContent=fit?"+":"−";
+  $("worldZoom").innerHTML=uiIcon(fit?"plus":"minus");
   $("worldZoom").setAttribute("aria-label",fit?"Centrar nas obras":"Mostrar mundo inteiro");
 }
 function showAtlas(mission=false){
@@ -5932,32 +6380,39 @@ function showAtlas(mission=false){
     const article=$("contract");
     article.querySelector("img").src=project.image;
     article.querySelector("img").alt=project.name+" concluído";
-    article.querySelector(".projectShot span").textContent="OBRA 0"+(PROJECTS.indexOf(project)+1)+" · PROJETO FINAL";
+    article.querySelector(".projectShot span").innerHTML=uiIcon("building",16)+FLOORS+" andares";
     article.querySelector("small").textContent=(project.city+" · "+project.region).toUpperCase();
     article.querySelector("h2").textContent=project.name;
-    article.querySelector(".brief p").textContent="Entregue os "+FLOORS+" andares inspecionados com saldo positivo. "+project.tip+(FLOORS>=5?" O caixa base entrega a obra; mini-objetivo e tabuleiro são bônus de sobra.":"");
-    article.querySelector(".budget div:last-child b").textContent=project.level;
+    $("missionDetails").open=false;
+    $("missionTip").textContent="Entregue a obra com saldo positivo e vistoria aprovada. "+project.tip+
+      (project===PROJECTS[2]?" Escolha o pagamento na agenda.":"");
+    const weather=project.climate==="snow"?"snow":project.climate==="rain"?"rain":null;
+    $("missionLevel").innerHTML=uiIcon(weather||"chart",15)+(weather?" Clima":" Nível")+"<b>"+project.level+"</b>";
     const [c,f,b]=project.needs;
-    $("totals").textContent=c*FLOORS+" m³ de concreto · "+f*FLOORS+" de ferro · "+b*FLOORS+" blocos";
-    $("missionPreview").innerHTML=(S.week?'<div class="resultTip">'+weeklyGoal(S.week)+'</div>':"")+boardPreview();
+    $("totals").innerHTML=[["concrete","Concreto",c*FLOORS+" m³"],["steel","Ferro",f*FLOORS],["bricks","Blocos",b*FLOORS]]
+      .map(([icon,name,qty])=>"<div>"+uiIcon(icon,16)+" "+name+"<b>"+qty+"</b></div>").join("");
+    $("weekTarget").textContent=S.week?weeklyGoal(S.week):"";
+    $("missionPreview").innerHTML=boardPreview();
     $("missionCash").textContent=fmt(initialCash());
-    if(project===PROJECTS[2])article.querySelector(".brief p").textContent+=" Escolha a forma de pagamento na agenda.";
     $("missionDays").textContent=BASE_DEADLINE+" dias";
-    $("missionBonus").textContent=fmt(OBJECTIVE_BONUS);
+    $("missionBonus").innerHTML=uiIcon("star",16)+"+"+fmt(OBJECTIVE_BONUS);
     $("contract").scrollTop=0;
   }else{
     $("mapCampaign").setAttribute("aria-pressed",String(campaignEnabled));
-    $("mapCampaign").textContent="Campanha em sequência · "+(sandboxEnabled?"Sandbox libera todas":campaignEnabled?"Ativada":"Desativada");
+    $("mapCampaign").setAttribute("aria-label",sandboxEnabled?"Campanha. Sandbox libera todas as cidades":"Campanha em sequência");
+    $("mapCampaign").innerHTML='<span class="campaignToggle" aria-hidden="true"></span>'+"Campanha";
+
     const records=readRecords();
     const starter=!Object.keys(records).length&&!campaignEnabled&&!sandboxEnabled&&!savedRun();
-    $("starterHint").hidden=!starter;
+    $("starterHint").hidden=!starter&&!sandboxEnabled;
+    $("starterHint").innerHTML=sandboxEnabled?uiIcon("tools",16)+"Sandbox · Todas as cidades livres":uiIcon("star",16)+"Comece em Passo Fundo";
     document.querySelectorAll("[data-project]").forEach(btn=>{
       const i=Number(btn.dataset.project),best=records[PROJECTS[i].city];
       const locked=campaignEnabled&&!sandboxEnabled&&i>0&&!records[PROJECTS[i-1].city]&&!best;
       btn.disabled=locked;
       btn.classList.toggle("starter",starter&&i===0);
       const label=btn.querySelector(".best");
-      if(label)label.textContent=starter&&i===0?"★ Primeira obra sugerida":locked?"Entregue "+PROJECTS[i-1].city:best?"★".repeat(best.stars)+" · "+fmt(best.cash):"";
+      if(label)label.innerHTML=locked?"Após "+PROJECTS[i-1].city:best?uiIcon("star",12).repeat(best.stars)+" "+fmt(best.cash):"";
     });
     frameMap();
   }
@@ -5976,7 +6431,13 @@ function endOptions(extra){
   return sandboxEnabled?[extra,...options]:options;
 }
 $("btnTitleStart").onclick=()=>showAtlas();
-$("projectList").innerHTML=PROJECTS.map((p,i)=>'<button class="cityCard" data-project="'+i+'"><img alt="" src="'+p.image+'"><span><strong>'+p.city+'</strong><br>'+p.level+' · '+p.floors+' andares · '+p.days+' dias<small class="best"></small></span><b>›</b></button>').join("");
+document.querySelectorAll("#titleBg [data-settings],#atlas [data-settings]").forEach(b=>b.innerHTML=uiIcon("gear",23));
+$("mapBack").innerHTML=uiIcon("back",23);
+$("planContract").innerHTML="Planejar obra "+uiIcon("arrow",22);
+$("weekBtn").innerHTML=uiIcon("trophy",20)+"Semanal";
+$("companyBtn").innerHTML=uiIcon("building",20)+"Construtora";
+$("missionToggle").innerHTML=uiIcon("board",19)+" Regras e tabuleiro "+uiIcon("chevron",17);
+$("projectList").innerHTML=PROJECTS.map((p,i)=>'<button class="cityCard" data-project="'+i+'"><img alt="" src="'+p.image+'"><b class="cityNo">0'+(i+1)+'</b><span class="cityInfo"><strong>'+p.city+'</strong><span>'+p.floors+' andares</span><span>'+p.level+'</span><small class="best"></small></span></button>').join("");
 document.querySelectorAll("[data-project]").forEach(btn=>btn.onclick=()=>chooseProject(Number(btn.dataset.project)));
 $("planContract").onclick=()=>openPlanning();
 $("mapBack").onclick=()=>{
@@ -6217,7 +6678,8 @@ function updateResume(){
   const r=savedRun(),b=$("resumeRun");
   $("saveNotice").hidden=!saveWarning;$("saveNotice").textContent=saveWarning;
   b.hidden=!r;
-  if(r)b.textContent="Continuar · "+PROJECTS[r.city].city+" · Dia "+r.state.day;
+  if(r)b.innerHTML=uiIcon("play",21)+" Continuar <small>"+PROJECTS[r.city].city+" · Dia "+r.state.day+"</small>";
+  $("btnTitleStart").innerHTML=r?uiIcon("globe",20)+" Mapa de obras":uiIcon("play",22)+" Entrar no jogo";
 }
 $("resumeRun").onclick=resumeRun;
 window.addEventListener("pagehide",saveRun);
@@ -6244,7 +6706,7 @@ function openPlanning(){
 document.querySelectorAll("[data-stock-tag]").forEach(b=>b.onclick=()=>{
   if(!S.started){toast("Planejamento primeiro","Os pedidos abrem quando a obra começar.");return;}
   goTab("entregas","materiais");
-  const card=$("order-"+b.dataset.stockTag);if(card)card.scrollIntoView({block:"nearest",behavior:"smooth"});
+  selectMaterial(b.dataset.stockTag);
 });
 if(window.ResizeObserver)new ResizeObserver(()=>measureChrome()).observe(document.querySelector(".dock"));
 log("Novo contrato: caixa de "+fmt(START_CASH)+", prédio de "+FLOORS+" andares, prazo de "+BASE_DEADLINE+" dias. Nada pré-configurado: equipe, fornecedores e agenda são suas decisões.");
