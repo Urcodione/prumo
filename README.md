@@ -2,12 +2,13 @@
 
 **Seis cidades, uma grua e um prazo para entregar as chaves.** Em PRUMO, você administra uma obra em tempo real. Vale antecipar a carreta de aço se a baia está ocupada? Pagar a cobertura antes da próxima chuva ou usar o dinheiro para contratar mais pedreiros?
 
-<p align="center">
-  <img src="docs/imagens/mapa.webp" width="23%" alt="Mapa de contratos nas seis cidades">
-  <img src="docs/imagens/cidades-319.webp" width="23%" alt="As seis cidades com bairros próprios">
-  <img src="docs/imagens/quadro.webp" width="23%" alt="Cartas de produção, caixa e frete no plano de obra">
-  <img src="docs/imagens/cidades-318.webp" width="23%" alt="Bairros, canteiro e controles de obra">
-</p>
+## Controles na 3.22
+
+![Mapa, missão, agenda, obra, cartas e compra de blocos](docs/imagens/controles-322.webp)
+
+- Toque no **caixa** ou no **progresso** para conferir gastos, compromissos e frentes de trabalho.
+- Toque no **estoque** do canteiro para escolher a carga e conferir o preço antes de pedir.
+- Abra **Cartas** para jogar ou **Ordens** para definir a rotina da equipe.
 
 Protótipo jogável para celular em modo retrato. A cena usa Three.js e WebGL 2, com uma alternativa em 2D. As fachadas próprias de cada contrato aparecem em 3D. A versão em Godot está planejada.
 
@@ -27,16 +28,16 @@ O caixa base entrega o prédio com um plano razoável: mini-objetivo e tabuleiro
 
 Os caminhões refletem a paisagem no para-brisa e iluminam o chão à noite e na chuva. A roda inteira gira como uma peça só. A equipe ajusta a postura ao carregar material e desacelera o passo ao parar.
 
-## Como jogar a 3.21
+## Como jogar
 
-- No mapa, **Desafio semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
-- **Minha construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
-- Toque no atalho do turno para abrir **Equipe**. As ordens permanentes ficam salvas nesta obra. Reserve uma máquina por manhã, peça revisão em dias de fiscalização ou ative apoio automático. A reserva protege uma diária em caixa. A opção de reta final pode antecipar o concreto e sua cobrança.
+- No mapa, **Semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
+- **Construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.
+- As ordens permanentes ficam salvas nesta obra. Reserve uma máquina por manhã, peça revisão em dias de fiscalização ou ative apoio automático. A reserva protege uma diária em caixa. A opção de reta final pode antecipar o concreto e sua cobrança.
 - O fechamento das 17h reúne as ações do dia sem parar o relógio. No painel, escolha a prioridade, confira promoções e planeje amanhã. Uma reserva avulsa de equipamento tem preferência sobre a automática.
 - O remanejamento é gratuito. Quem está ocioso pode dar até 30% de ritmo à outra frente e volta assim que o material chega. O valor exibido representa tempo ocioso reaproveitado, sem redução da folha.
 - A medição só pede uma decisão com menos de duas diárias em caixa ou contrato por etapa. Receba 97% agora ou 100% na aprovação. Nos demais casos, o valor integral entra automaticamente na aprovação. O recibo separa preço de tabela, mão de obra estimada, saídas reais e ociosidade.
 - Em Nova York, o contrato por etapa reduz o caixa inicial em R$ 13.500 e paga mais R$ 2.900 por inspeção. Concluir os cinco andares rende R$ 1.000 a mais, se o caixa aguentar até lá.
-- Em **Equipe**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Em Passo Fundo, os bônus são +10% e +30%, respectivamente. Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
+- Em **Equipe → Turno**, a bomba custa R$ 75 (+60% na estrutura). A segunda grua custa R$ 145 (+25% na estrutura, +110% na alvenaria e descarga mais rápida de aço e blocos). Em Passo Fundo, os bônus são +10% e +30%, respectivamente. Exige dois pedreiros e permite abrir outra alvenaria com carta e estoque próprios da obra. O aluguel vale pelo turno, sem estorno. Antes das 15h o botão avisa se inclui antecipação de uma carga de amanhã. A bomba antecipa concreto a partir do segundo dia e a grua antecipa blocos.
 - A fiscalização verifica a revisão mesmo com aluguel ativo. Sem regularizar, há uma taxa de R$ 35, o ritmo de estrutura e alvenaria cai 10% no turno e ficam bloqueados novos aluguéis e pedidos de hora extra.
 - O cliente oferece de R$ 350 a R$ 1.950 na próxima aprovação. A alteração custa R$ 450, ocupa espaço para 100 blocos, desloca um pedreiro de apoio e reduz o ritmo da próxima vistoria em 65%.
 - Fiscalização, ruído após hora extra e mudança de planta trazem novas escolhas. Cada inspeção aprovada mostra quanto entrou no caixa.
@@ -56,7 +57,7 @@ O mapa mostra a melhor classificação e o maior saldo por cidade. No mapa ou em
 
 ### Durante e depois da obra
 
-**Parados hoje** mostra quanto das diárias já foi perdido e o custo diário da equipe que está sem frente agora. Toque no indicador para abrir Equipe. Dispensar alguém reduz o ritmo de perda sem devolver o custo acumulado. Pedreiros reservados só contam quando entram na obra.
+O indicador de ociosidade mostra o número de trabalhadores parados e seu custo diário. O caixa mostra a perda acumulada de hoje. Toque no indicador para abrir Equipe. Dispensar alguém reduz o ritmo de perda sem devolver o custo acumulado. Pedreiros reservados só contam quando entram na obra.
 
 Os três primeiros atrasos de fornecedor abrem decisões individuais. Depois, as cargas atrasadas passam para o dia seguinte sem taxa. Em **Agenda**, cada carga pode ser adiada, cancelada ou substituída por uma compra emergencial com adicional de 18%. A troca só ocorre se houver caixa.
 
