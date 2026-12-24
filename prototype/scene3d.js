@@ -464,17 +464,74 @@ const finishes={
   7:["#f2ebe2","#795040","#673e35"],
   12:["#f1d8a7","#ccab6c","#2c5866"]
 };
+// Pontos de referência no panorama original, antes do espelhamento.
+// Uma única camada estática, desenhada ao anoitecer. Sem leitura dos pixels
+// externos e sem adicionar luzes, malhas ou chamadas ao WebGL.
+function nightCity(slug,img){
+  const lights=document.createElement("canvas");
+  lights.width=920;lights.height=518;lights.setAttribute("aria-hidden","true");
+  lights.style.cssText="position:absolute;pointer-events:none;max-width:none;z-index:auto";
+  lights.style.transform=img.style.transform;
+  const c=lights.getContext("2d");
+  c.scale(2,2);
+  const glow=(x,y,r,color)=>{
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,color);g.addColorStop(1,"rgba(255,158,75,0)");
+    c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);
+  };
+  const lamp=(x,y,color="#ffe7a8")=>{
+    glow(x,y,3,"rgba(255,195,85,.54)");
+    c.fillStyle=color;c.fillRect(x-.52,y-.43,1.04,.86);
+  };
+  // x, y, colunas, andares, distância entre vãos e entre pisos
+  const blocks={
+    "passo-fundo":[[78,161,3,3,3,4],[94,157,7,7,5.6,5.9],[145,174,6,4,5,6],[182,175,5,5,4,5],[195,156,3,4,3,4],[247,147,6,7,4,4.6],[274,168,5,5,4,5],[303,155,3,4,4,4],[329,142,4,5,4,4],[386,141,4,4,4,4]],
+    lisboa:[[161,180,5,3,3,4],[188,185,3,3,4,5],[209,183,5,4,4,6],[240,186,3,4,5,6],[260,174,4,3,4,4],[298,171,7,3,4,6],[318,176,3,3,4,6],[362,182,4,4,5,6],[388,180,7,4,5,7],[405,141,5,3,5,6],[263,211,8,4,6,8],[116,202,3,2,5,6]],
+    hudson:[[2,148,5,8],[27,123,3,17],[50,124,3,12],[70,117,3,13],[83,128,3,14],[101,100,6,20],[105,81,3,6],[128,125,2,9],[150,120,4,12],[169,127,3,14],[190,119,2,15],[199,151,4,7],[215,127,2,12],[243,125,3,11],[259,118,2,9],[268,139,2,10],[288,130,2,11],[298,144,2,7]],
+    manaus:[[16,153,4,3],[66,140,2,3],[86,158,8,4,4,5],[118,158,3,3,4,5],[147,151,3,2],[195,173,5,3],[222,175,4,3],[268,195,4,3],[322,211,4,3],[106,200,4,3],[163,204,5,3],[224,211,5,3]],
+    sapporo:[[11,160,2,6],[36,125,4,14],[61,151,3,7],[120,165,2,4],[152,169,4,5],[184,161,4,6],[213,165,3,5],[236,175,4,3],[257,155,4,8],[283,167,5,5],[319,172,6,4],[354,150,3,9],[399,174,6,4]],
+    dubai:[[10,134,3,9],[30,126,2,11],[40,139,4,11],[53,135,2,10],[80,121,3,9],[110,91,3,19],[113,58,1,9],[137,137,3,6],[166,114,2,11],[190,113,2,16],[206,116,2,9],[237,127,3,5],[263,121,2,6],[296,118,2,7],[313,129,2,4],[380,170,5,4],[416,164,5,4]]
+  };
+  for(const [x,y,cols,rows,dx=3,dy=3] of blocks[slug]||[]){
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+      const k=hash(x*31+y*13+j*19+i);
+      if(k<.66)continue;
+      c.fillStyle=k>.94?"#bde5ff":k>.77?"#ffe4a6":"#ffac50";
+      c.globalAlpha=.42+k*.43;c.fillRect(x+i*dx,y+j*dy,dx*.43,dy*.42);
+    }
+  }
+  c.globalAlpha=1;
+  if(slug==="hudson"||slug==="dubai"){
+    const ny=slug==="hudson";
+    lamp(ny?110:113,ny?58:40,"#ff7150");
+    for(let i=0;i<42;i++){
+      const x=i*8+(ny?3:1),y=ny?179-x*.026:204-x*.18;
+      if(!ny&&x>270)break;
+      lamp(x,y);
+      for(let j=0;j<9;j++){
+        c.fillStyle="rgba(255,197,111,"+(.42*(1-j/9))+")";
+        c.fillRect(x-1+hash(i*9+j),y+1+j*.83,1+hash(i*j)*2,.43);
+      }
+    }
+    if(ny)for(let x=316;x<460;x+=5)lamp(x,152+(x-316)*.11);
+  }
+  if(slug==="lisboa")for(let x=0;x<165;x+=6)lamp(x,138-x*.018);
+  if(slug==="manaus")for(let x=144;x<236;x+=6)lamp(x,124+(x-144)*.052);
+  if(slug==="sapporo")for(const y of [82,105,112,144,171])lamp(96,y,"#ff7454");
+  img.after(lights);
+  return lights;
+}
 function cityView(night,warm){
   snowCover.value=S.snowing?1:0;
   const slug=G.prumoCityArt();
-  if(!slug){dyn.view?.remove();dyn.slug=null;dyn.far.visible=true;return;}
+  if(!slug){dyn.lights?.remove();dyn.lights=null;dyn.view?.remove();dyn.view=null;dyn.slug=null;dyn.far.visible=true;return;}
   if(dyn.slug!==slug){
     dyn.slug=slug;reflectCity(null);district(slug);
     dyn.far.visible=true;
-    dyn.view?.remove();
+    dyn.lights?.remove();dyn.lights=null;dyn.view?.remove();
     const img=dyn.view=new Image();
     img.alt="";img.hidden=true;img.className="prumo-horizon";
-    img.style.cssText="position:absolute;pointer-events:none;max-width:none;mask-image:linear-gradient(transparent,#000 8%);";
+    img.style.cssText="position:absolute;pointer-events:none;max-width:none;mask-image:linear-gradient(transparent,rgba(0,0,0,.12) 6%,rgba(0,0,0,.87) 21%,#000 28%);";
     img.onload=()=>{
       if(dyn.view!==img)return;
       reflectCity(img);img.hidden=false;dyn.far.visible=false;frame.freeze=null;
@@ -490,8 +547,19 @@ function cityView(night,warm){
   const bottom=Math.max(height*.62,horizon+height*(slug==="dubai" ? .29 : slug==="hudson" ? .24 : .19));
   const x=Math.round((W.w-width)*(slug==="lisboa" ? .03 : .5)+Math.sin(USER.yaw)*(width-W.w)*.46-USER.px*1.5);
   const el=dyn.view;
-  el.style.width=width+"px";el.style.height=height+"px";
-  el.style.left=Math.min(0,Math.max(W.w-width,x))+"px";el.style.top=Math.round(bottom-height)+"px";
+  if(night>.08&&!el.hidden&&!dyn.lights)dyn.lights=nightCity(slug,el);
+  const left=Math.min(0,Math.max(W.w-width,x)),top=Math.round(bottom-height);
+  const bounds=width+"/"+height+"/"+left+"/"+top;
+  if(el._bounds!==bounds||dyn.lights&&dyn.lights._bounds!==bounds){
+    for(const layer of [el,dyn.lights])if(layer){
+      layer._bounds=bounds;
+      Object.assign(layer.style,{width:width+"px",height:height+"px",left:left+"px",top:top+"px"});
+    }
+  }
+  if(dyn.lights){
+    const power=Math.round(Math.max(0,night-.1)*(S.raining?.69:.97)*40)/40;
+    if(dyn.lights._power!==power){dyn.lights._power=power;dyn.lights.style.opacity=String(power);}
+  }
   const sig=Math.round(night*25)+"/"+Math.round(warm*20)+"/"+(S.raining?1:0);
   if(el._sig!==sig){el._sig=sig;
     el.style.opacity=String(.95-night*.64-(S.raining ? .12 : 0));
@@ -818,6 +886,7 @@ function district(slug){
   const roofsBy={"passo-fundo":["#7a4a32","#8a5a3a","#6e4230"],lisboa:["#d17850","#c25e38","#e08a52"],manaus:["#4a7a52","#5a8a5e","#3e6a48"]};
   const roofs=snow?["#526273","#576978"]:roofsBy[slug]||["#d17850","#aa5337","#cc6745"];
   landscape(group,slug);
+  dyn.shadeDistrict(slug);
   lots[slug].forEach(([x,z,w,levels,angle],i)=>{
     const seed=i+10,first=group.children.length;
     const d=metro ? 2.15 : 1.79,flat=metro||desert;
@@ -899,6 +968,19 @@ function contactShadows(){
     for(let x=BLD.x0;x<=BLD.x1;x+=.7)patch(x,BLD.z1,1,.66,.44);
     for(let x=0;x<16;x+=1.25)patch(x,10.35,1,.38,.37);
     patch(DEPOT.silo.x,DEPOT.silo.z,1.28,1.17,.54);
+    // Os lotes ficam ao norte do canteiro. Reaproveite a textura e limpe
+    // somente essa faixa ao trocar de cidade, sem uma camada por fachada.
+    dyn.shadeDistrict=slug=>{
+      g.clearRect(-8,-8,32,12);
+      for(const [x,z,w,,angle] of lots[slug]){
+        g.save();g.translate(x,z);g.rotate(-angle);
+        const front=slug==="hudson"?1.075:.895;
+        patch(0,0,w*.84,front*1.69,.5);
+        for(let i=-w*.46;i<=w*.46;i+=.46)patch(i,front,.62,.34,.38);
+        g.restore();
+      }
+      shade.needsUpdate=true;
+    };
   });
   // O norte do mapa é o topo da textura no plano XZ.
   const layer=plane(-8,24,-8,24,new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}),.009);
@@ -1804,7 +1886,12 @@ function frame(now,realNow){
   frame.lastGame=now;
   fitCamera(dt);
   /* céu e luz */
-  const [top,bot]=skyColors(td);
+  let [top,bot]=skyColors(td);
+  // A névoa de precipitação se ajusta à noite junto com a luz do bairro.
+  if(td.night>0&&(S.raining||S.snowing)){
+    top=mix(top,"#102039",td.night*.75);
+    bot=mix(bot,S.snowing?"#354868":"#233449",td.night*.83);
+  }
   if(frame._sky!==top+bot){stage.style.background=`linear-gradient(180deg,${top} 0%,${bot} 62%)`;frame._sky=top+bot;}
   scene.fog.color.set(bot);
   scene.fog.near=camera.position.distanceTo(_v.set(7.6,1.6,8.2))-1.3;

@@ -113,11 +113,9 @@ function resize(){
   frame.frozen=null;CAM.ready=false;if(measureChrome)measureChrome();
 }
 function fit(dt,pivotY,gestureDt){
-  const top=(HUD_B||110)-22,bot=DOCK_T||V.h-150,band=Math.max(140,bot-top);
-  const cTop=Math.min(pivotY-20,330),cBot=2330;
-  /* cobre sempre a largura; se não couber na altura, a rua fica rente ao dock e o topo passa por trás do HUD */
-  let sc=Math.max(V.w/2160,Math.min(V.w/1950,band/(cBot-cTop)));
-  if(FLOORS>5)sc=Math.min(sc,band/(cBot-cTop+60));
+  const top=(HUD_B||110)+(builtFloors()>3?50:-22),bot=DOCK_T||V.h-150,band=Math.max(140,bot-top);
+  const cTop=Math.min(pivotY-20,-370),cBot=2330;
+  const sc=Math.min(V.w/1950,band/(cBot-cTop+60));
   let cy=Math.max((cTop+cBot)/2,cBot-band/(2*sc)+15);const cx=1080;
   if((cBot-cTop)*sc>band)cy=cBot-(bot-(top+bot)/2)/sc;
   if(!CAM.ready){CAM.sc=sc;CAM.cy=cy;CAM.ready=true;}
@@ -154,16 +152,26 @@ function place(el,x,y,text,html){
   el.style.display="";el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
 }
 function placeTagsArt(){
-  const set=(id,x,y)=>{const el=document.getElementById(id);if(!el)return;const [sx,sy]=T(x,y);
+  const set=(id,x,y)=>{const el=document.getElementById(id);if(!el)return;let [sx,sy]=T(x,y);
+    // Mesmo recuando para mostrar as torres, os três estoques continuam separados e tocáveis.
+    const half=el.offsetWidth/2+4;
+    sx=Math.max(half,Math.min(V.w-half,sx));
+    if(id==="tag-ferro")sy=Math.max(sy,T(SILO.x,SILO.y-930*SILO.s-6)[1]+29);
     const key=Math.round(sx)+","+Math.round(sy);if(el._k===key)return;el._k=key;el.style.left=sx+"px";el.style.top=sy+"px";};
   set("tag-concreto",SILO.x,SILO.y-930*SILO.s-6);
   set("tag-ferro",RACK.x+22,RACK.y-274);
   set("tag-blocos",PAL.x+PAL.dx/2+70,PAL.y+306);
-  for(let i=0;i<FLOORS;i++){
-    const el=document.getElementById("floor-"+i);if(!el)continue;el.style.display=S.started?"":"none";
+  // Ao afastar a câmera, dê preferência às frentes ativas. O zoom restaura as etiquetas intermediárias.
+  const occupied=[],front=new Set(Object.values(fronts()));
+  const placeFloor=i=>{
+    const el=document.getElementById("floor-"+i);if(!el||el.hidden)return;
     const [sx,sy]=T(BUILD.x-390,BUILD.y-192-i*FLOOR_STEP-110);
-    const x=Math.min(V.w-9,Math.max(el.offsetWidth+9,sx)),key=Math.round(x)+","+Math.round(sy);if(el._k===key)continue;el._k=key;el.style.left=x+"px";el.style.top=sy+"px";
-  }
+    if(!S.started||occupied.some(y=>Math.abs(y-sy)<26)){el.style.display="none";return;}
+    el.style.display="";occupied.push(sy);
+    const x=Math.min(V.w-9,Math.max(el.offsetWidth+9,sx)),key=Math.round(x)+","+Math.round(sy);if(el._k===key)return;el._k=key;el.style.left=x+"px";el.style.top=sy+"px";
+  };
+  for(let i=FLOORS-1;i>=0;i--)if(front.has(i))placeFloor(i);
+  for(let i=FLOORS-1;i>=0;i--)if(!front.has(i))placeFloor(i);
 }
 
 /* ------------------------------------------------------------------ */
@@ -238,7 +246,7 @@ function craneState(now){
     release:job&&t>=.59?1-phase(.62,.70):0};
 }
 function craneTop(){
-  return 295-Math.max(0,builtFloors()-1)*124;
+  return 295-Math.max(0,builtFloors()-1)*FLOOR_STEP;
 }
 function line(c,color,w,...pts){
   c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(...pts[0]);
@@ -475,6 +483,66 @@ function drawWorker(c,w){
   spr(c,IMG[name]?name:nm,96,248,w.x,w.y,SC_OBJ,w.dir<0,{sx:fi*fw,sy:0,sw:fw,sh:im.height});
 }
 
+// Uma única panorâmica ativa. O pacote local e a versão web compartilham os mesmos fundos do 3D.
+let cityKey="",panorama=null;
+function backdrop(){
+  const key=G.prumoCityArt();
+  if(key!==cityKey){
+    cityKey=key;panorama=null;
+    if(key){
+      const image=new Image(),path=ART+"cenario/"+key+".webp";
+      image.decoding="async";
+      image.onload=()=>{if(cityKey===key){panorama=image;frame.frozen=null;}};
+      image.src=G.PRUMO_SCENERY?.[path]||path;
+    }
+  }
+  return panorama;
+}
+function neighborhood(c,night,skyT,s){
+  const image=backdrop();
+  if(!image)return;
+  const width=Math.max(BG.w,V.w/s+2),x=(BG.w-width)/2,end=322,
+    height=width*image.height/image.width,y=end-height;
+  c.save();
+  c.fillStyle=skyT;c.fillRect(x,y-5000,width,5001);
+  c.drawImage(image,x,y,width,height);
+  if(night){
+    c.fillStyle="rgba(5,16,46,"+night*.81+")";
+    c.fillRect(x,y,width,height);
+  }
+  // A rua existente vira a separação entre o canteiro e o bairro.
+  const curb=c.createLinearGradient(0,end-55,0,end+42);
+  curb.addColorStop(0,"#15203500");curb.addColorStop(.6,"#18253488");curb.addColorStop(1,"#15203500");
+  c.fillStyle=curb;c.fillRect(x,end-55,width,97);
+  c.fillStyle=night>.5?"#4d596a":"#b3ad9e";c.fillRect(x,end-2,width,6);
+  c.fillStyle="#17253880";c.fillRect(x,end+4,width,7);
+  const fade=c.createLinearGradient(0,y,0,y+height*.36);
+  fade.addColorStop(0,skyT);fade.addColorStop(1,skyT+"00");
+  c.fillStyle=fade;c.fillRect(x,y-2,width,height*.36+2);
+  c.restore();
+}
+function siteWeather(c,night){
+  c.save();
+  if(S.snowing){
+    c.fillStyle="rgba(211,232,255,"+(.42-night*.26)+")";c.fillRect(-2400,315,6960,2800);
+    // A neve se acumula junto às cercas e fora da pista, preservando os portões.
+    c.fillStyle=night>.5?"#73849d":"#e7f1fa";
+    for(let i=0;i<52;i++){
+      const x=44+i*41;
+      c.beginPath();c.ellipse(x,478,60,10+25*hsh(i),0,0,TAU);c.fill();
+      if(Math.abs(x-GATES[0])>180&&Math.abs(x-GATES[1])>180){
+        c.beginPath();c.ellipse(x,1994,56,22+13*hsh(i+22),0,0,TAU);c.fill();
+      }
+    }
+  }else if(S.raining){
+    c.fillStyle="rgba(45,70,98,.36)";c.fillRect(-2400,-2000,6960,5400);
+    for(const [x,y,r] of [[880,2040,82],[1070,1515,92],[1680,1760,50],[230,2160,100],[1490,2300,180]]){
+      c.fillStyle="#2b415c44";c.beginPath();c.ellipse(x,y,r,r*.19,-.03,0,TAU);c.fill();
+      c.fillStyle="#adc9e950";c.beginPath();c.ellipse(x,y-4,r*.91,r*.13,-.03,0,TAU);c.fill();
+    }
+  }
+  c.restore();
+}
 function frame(now,realNow){
   if(realNow===undefined)realNow=now;
   const dt=_last?Math.min(.1,Math.max(0,realNow-_last)):.016;_last=realNow;
@@ -484,7 +552,7 @@ function frame(now,realNow){
   // Zoom e mudanças feitas no menu ainda invalidam a imagem.
   const frozen=S.started&&S.paused&&!S.finished;
   const signature=frozen?JSON.stringify([now,HUD_B,DOCK_T,USER.zoomT,USER.pxT,USER.pyT,
-    S.stock,S.crew,S.chars,S.sentHome,S.additive,S.raining,S.phase,S.hour,S.floors,S.trucks]):null;
+    project.city,S.stock,S.crew,S.chars,S.sentHome,S.additive,S.raining,S.snowing,S.phase,S.hour,S.floors,S.trucks]):null;
   if(frozen&&signature===frame.frozen&&Math.abs(USER.zoomT-USER.zoom)<.001&&
       Math.abs(USER.pxT-USER.px)+Math.abs(USER.pyT-USER.py)<.25)return;
   frame.frozen=signature;
@@ -499,6 +567,25 @@ function frame(now,realNow){
   const s=CAM.sc*USER.zoom,[ox,oy]=T(0,0);
   const world=(c)=>{c.setTransform(DPR*s,0,0,DPR*s,DPR*ox,DPR*oy);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";};
   world(ctx);
+  // Nas torres a câmera recua para caber a cobertura. Complete as laterais com as vias do quarteirão.
+  const side=Math.max(0,(V.w/s-BG.w)/2);
+  if(side>0){
+    ctx.save();
+    for(let i=0;i<2;i++){
+      ctx.save();if(i){ctx.translate(BG.w,0);ctx.scale(-1,1);}
+      ctx.fillStyle="#778c53";ctx.fillRect(-side,320,side+1,3600);ctx.beginPath();ctx.rect(-side,320,side+1,3600);ctx.clip();
+      ctx.fillStyle="#bdb29d";ctx.fillRect(-side,320,side+1,1800);
+      ctx.fillStyle="#585658";ctx.fillRect(-460,320,330,1830);ctx.fillRect(-side,2120,side+1,320);
+      ctx.fillStyle="#e9dec6";ctx.fillRect(-side,2440,side+1,130);
+      for(let j=0;j<10;j++){
+        ctx.fillRect(-295,350+j*180,9,80);ctx.fillRect(-130-j*180,2230,87,9);
+        spr(ctx,"objetos/arbusto-"+(1+j%2),200,392,-66,466+j*175,.36);
+      }
+      if(night>0){ctx.fillStyle="rgba(9,19,51,"+night*.79+")";ctx.fillRect(-side,320,side+1,3600);}
+      ctx.restore();
+    }
+    ctx.restore();
+  }
   /* cenário de dia e de noite, com transição */
   if(IMG["cenario/cenario-dia"])ctx.drawImage(IMG["cenario/cenario-dia"],0,0,BG.w,BG.h);
 
@@ -518,9 +605,8 @@ function frame(now,realNow){
   }
   if(night>0){ctx.fillStyle="rgba(9,19,51,"+night*.79+")";ctx.fillRect(0,2339,BG.w,1100);}
   ctx.restore();
-  if(S.raining){ctx.fillStyle="rgba(70,90,110,.28)";ctx.fillRect(0,0,BG.w,BG.h);}
-  /* emenda suave entre o céu e o topo do cenário */
-  const fg=ctx.createLinearGradient(0,-2,0,90);fg.addColorStop(0,skyB);fg.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=fg;ctx.fillRect(0,-2,BG.w,92);
+  neighborhood(ctx,night,skyT,s);
+  siteWeather(ctx,night);
   /* marcações no chão */
   // Faixas de rodagem, limite da baia e orientação do tráfego.
   ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
