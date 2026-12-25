@@ -4,10 +4,10 @@ const noop=()=>{},element={style:{},getContext:noop,addEventListener:noop,classL
 const document={getElementById:()=>element,querySelectorAll:()=>[],addEventListener:noop}
 vm.runInNewContext(src+`
 refreshAll=refreshHUD=renderPlan=log=toast=syncPauseBtn=updateOvertimeBtn=drawScene=closeSheet=()=>{};
-decisionBalloon=(id,title,body,buttons)=>{const pick=id==="rain"||id==="delay"||id==="renewal"?buttons[0]:buttons.at(-1);(pick.disabled?buttons.at(-1):pick).fn?.();return true};
+decisionBalloon=(id,title,body,buttons)=>{if(buttons.filter(b=>!b.disabled).length>1){S.actionDay=S.day;S.lastActionClock=(S.day-1)+(S.hour-7)/11;}const pick=id==="rain"||id==="delay"||id==="renewal"?buttons[0]:buttons.at(-1);(pick.disabled?buttons.at(-1):pick).fn?.();return true};
 let outcome="";
 openModal=title=>outcome=title;
-showBoard=()=>{S.board.open=true;S.paused=true};
+showBoard=()=>{S.actionDay=S.day;S.lastActionClock=(S.day-1)+(S.hour-7)/11;S.board.open=true;S.paused=true};
 const settle=settleCell,boost=boardMultiplier;
 console.log("Cidade | Estratégia | Vitórias no prazo e com saldo | Total entregue | Dia médio de encerramento | Saldo médio | Bônus médio | Entregues sem saldo");
 for(let level=0;level<PROJECTS.length;level++){

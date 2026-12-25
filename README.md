@@ -28,7 +28,14 @@ PRUMO é um jogo de gestão de obras em tempo real para celular. Você começa c
 3. Abra **Cartas** para acelerar uma etapa, antecipar um caminhão ou receber um bônus. Uma carta confirmada fica naquela casa.
 4. Entregue as chaves e compare o saldo com seu recorde. Para jogar em sequência, ative **Campanha** no mapa.
 
-Há uma vaga de salvamento local. Ao voltar, use **Continuar** no mesmo aparelho e navegador. A partida reabre pausada.
+Há uma vaga de salvamento local da obra; recordes, sementes por cidade, desafio semanal, campanha, equipe e qualidade gráfica ficam em chaves separadas do mesmo armazenamento. Ao voltar, use **Continuar** no mesmo aparelho e navegador. A partida reabre pausada. Limpar os dados do site apaga tudo isso.
+
+## Testar no celular (APK)
+
+Da 4.1 em diante, o workflow do repositório gera um APK WebView a cada
+push na `main` (artifact) e publica na release das tags `v4.1*`. O
+empacotador versionado fica em [`tools/android/`](tools/android/README.md).
+A 4.0 saiu só como pacote web, sem APK.
 
 ## Rodar localmente
 
@@ -38,7 +45,7 @@ Com Python 3, na raiz do projeto, execute
 python3 -m http.server 8000 --bind 127.0.0.1 --directory prototype
 ```
 
-Abra [o jogo](http://127.0.0.1:8000/) em uma janela vertical. A cena usa WebGL 2. Para comparar os modos, abra a [versão ilustrada](http://127.0.0.1:8000/?arte) ou o [modo 2D](http://127.0.0.1:8000/?2d). No Windows, use `py` se necessário.
+Abra [o jogo](http://127.0.0.1:8000/) em uma janela vertical. A cena padrão é 3D (WebGL 2; `?3d` é ignorado). Para comparar os modos, abra a [versão ilustrada](http://127.0.0.1:8000/?arte) ou o [modo 2D](http://127.0.0.1:8000/?2d). Se o 3D falhar, o jogo cai para arte/2D com aviso na tela. No Windows, use `py` se necessário.
 
 ### Testes
 

@@ -1,8 +1,8 @@
 # Prumo — design e regras
 
-## Campanha e tabuleiro na versão 3.11
+## Campanha e tabuleiro (3.11, vigente na 4.0; 4.1 em preparação)
 
-Cada cidade tem um orçamento, prazo, clima e demanda de materiais. A [tabela de contratos](../README.md#contratos) reúne os valores atuais. A campanha sequencial é opcional. Os recordes guardam separadamente estrelas e saldo de partidas sem sandbox ou empréstimo.
+Cada cidade tem um orçamento, prazo, clima e demanda de materiais. A [tabela de contratos](guia-de-jogo.md#contratos) reúne os valores atuais. A campanha sequencial é opcional. Os recordes guardam separadamente estrelas e saldo de partidas sem sandbox ou empréstimo.
 
 Cada andar tem estrutura, alvenaria e inspeção. Aberturas de frente pausam o relógio para escolha de Ritmo, Caixa ou Frete. Um trio horizontal ou vertical com três cartas distintas e cada alvo cumprido pagam na conclusão. A agenda compara uma base sem bônus a um exemplo explícito. O jogador continua responsável por estoque, equipe e caixa.
 
@@ -24,17 +24,24 @@ A simulação divide intervalos de até um segundo em passos de no máximo 50 ms
 
 ## Conceito
 
+> **Estado deste documento (4.0, 4.1 em preparação):** as seções acima
+> descrevem o jogo implementado. Daqui para baixo é o conceito original:
+> itens marcados como *(aspiracional)* ainda não existem no protótipo —
+> monetização com dinheiro real, pacotes pagos e a versão Godot são
+> intenções, não regras vigentes. Não implemente a partir deles sem
+> confirmar com o Felipe.
+
 - Jogo para celular, tipo city builder focado em **um prédio** que cresce andar por andar.
 - O jogador começa com um caixa e precisa comprar horas-máquina, pedreiros, engenheiro, fundação, ferro, concreto, guindastes e fechar contratos de fornecimento de material. Construir e administrar: **o dinheiro precisa dar certo**.
 - Cada "mapa" é um prédio diferente, com recursos, caixa inicial e prazos diferentes.
-- Monetização pensada desde o início: pacotes para alavancar ou não perder a fase (ex.: empréstimo ao zerar o caixa).
+- Monetização pensada desde o início *(aspiracional, não implementada)*: pacotes para alavancar ou não perder a fase (ex.: empréstimo ao zerar o caixa; hoje o empréstimo é ferramenta de teste/sandbox, sem dinheiro real).
 
 ## Decisões centrais
 
 - **Não é idle.** Fase mediana de ~15 minutos (maiores depois), pausável. A obra opera enquanto o jogador olha, decide e lida com eventos.
 - **Mão na massa:** o jogador controla quase tudo.
 - **Caixa depende do contrato da fase:** verba toda upfront ou pagamento por etapa. Em fase de verba fechada, mini-objetivos com bônus permitem aumentar a verba sem dinheiro real.
-- **Caixa zerou no meio da obra = perde a fase**, com oferta de empréstimo por dinheiro real para continuar; se não comprar, a fase finaliza. Sem crédito escondido: compra sem caixa não acontece e a derrota é imediata, com a fila de entregas congelada.
+- **Caixa zerou no meio da obra = perde a fase**, com oferta de empréstimo para continuar *(por dinheiro real é aspiracional; hoje é resgate de teste)*; se não aceitar, a fase finaliza. Sem crédito escondido: compra sem caixa não acontece e a derrota é imediata, com a fila de entregas congelada.
 - **Dia de obra 7h–18h** (~1 minuto no 1x). Sem hora extra autorizada, às 18h uma animação encerra o dia, passa a noite e amanhece. Hora extra gera % de evento aleatório no dia seguinte (acidente, perda de material).
 - **Segurança do trabalho** é sistema do jogo, não enfeite.
 - **Estoque com limite** por material, para existirem entrega, atraso, eventos e a animação dos caminhões. Numerozinho sutil sobre cada pilha, baixando na retirada e subindo na descarga.
@@ -60,5 +67,5 @@ Toda tarefa exige equipe certa, material, transporte/equipamento e etapa anterio
 
 ## Tecnologia
 
-- Protótipo nasce no navegador para validar o loop; **Godot é o canal definitivo**.
+- Protótipo nasce no navegador para validar o loop; **Godot é o canal definitivo** *(aspiracional: ainda não há versão Godot; o canal de teste atual é navegador/APK WebView, ver `tools/android/`)*.
 - Protótipo como sandbox de validação, sem limites artificiais: comprar várias coisas ao mesmo tempo, testar travas (ex.: contratar 2 engenheiros) e tentar quebrar a base como usuário.

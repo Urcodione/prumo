@@ -10,11 +10,13 @@ function setup(){
   const noop=()=>{};
   const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false}};
   const document={getElementById:()=>element,querySelectorAll:()=>[],addEventListener:noop};
-  const context=vm.createContext({assert,document,window:{addEventListener:noop},performance,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop});
+  let seed=123456789;const seededMath=Object.create(Math);
+  seededMath.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const context=vm.createContext({assert,document,window:{addEventListener:noop},performance,requestAnimationFrame:noop,setTimeout:noop,clearTimeout:noop,Math:seededMath});
   vm.runInContext(code.split("\nbuildSprites();")[0],context);
   return body=>vm.runInContext(`
     refreshAll=refreshHUD=renderPlan=log=toast=syncPauseBtn=updateOvertimeBtn=drawScene=()=>{};
-    S=freshState();S.cash=42000;S.started=true;S.phase="dia";S.paused=false;
+    S=freshState(123456789);S.cash=42000;S.started=true;S.phase="dia";S.paused=false;
     S.crew={armador:5,pedreiro:5,servente:4};S.floors[0].struct=1;
     ${body}`,context);
 }
