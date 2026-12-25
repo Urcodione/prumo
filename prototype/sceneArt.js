@@ -129,16 +129,16 @@ function clampUser(){USER.zoomT=Math.max(1,Math.min(2.8,USER.zoomT));
 function gestures(){
   const pts=new Map();let pinch0=null,moved=0,lastTap=0;
   cv.style.touchAction="none";
-  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  cv.addEventListener("pointerdown",e=>{if(S.decisionOpen)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
     if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),z:USER.zoomT};}});
-  cv.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  cv.addEventListener("pointermove",e=>{if(S.decisionOpen||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
     if(pts.size>=2&&pinch0){const [a,b]=[...pts.values()];USER.zoomT=pinch0.z*Math.hypot(a.x-b.x,a.y-b.y)/Math.max(20,pinch0.d);clampUser();return;}
     const s=CAM.sc*USER.zoom;USER.pxT-=dx/s;USER.pyT-=dy/s;clampUser();});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;
-    if(moved<6&&e.type==="pointerup"){const n=performance.now();if(n-lastTap<320){USER.zoomT=1;USER.pxT=USER.pyT=0;}lastTap=n;}};
+    if(!S.decisionOpen&&moved<6&&e.type==="pointerup"){const n=performance.now();if(n-lastTap<320){USER.zoomT=1;USER.pxT=USER.pyT=0;}lastTap=n;}};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-  cv.addEventListener("wheel",e=>{e.preventDefault();USER.zoomT*=Math.exp(-e.deltaY*.0012);clampUser();},{passive:false});
+  cv.addEventListener("wheel",e=>{if(S.decisionOpen)return;e.preventDefault();USER.zoomT*=Math.exp(-e.deltaY*.0012);clampUser();},{passive:false});
 }
 
 /* ------------------------------------------------------------------ */
@@ -551,8 +551,8 @@ function frame(now,realNow){
   // Não redesenhar duas telas inteiras enquanto uma decisão pausa o jogo.
   // Zoom e mudanças feitas no menu ainda invalidam a imagem.
   const frozen=S.started&&S.paused&&!S.finished;
-  const signature=frozen?JSON.stringify([now,HUD_B,DOCK_T,USER.zoomT,USER.pxT,USER.pyT,
-    project.city,S.stock,S.crew,S.chars,S.sentHome,S.additive,S.raining,S.snowing,S.phase,S.hour,S.floors,S.trucks]):null;
+  const signature=frozen?freezeSignature([now,project.city,USER.zoomT,USER.pxT,USER.pyT,
+    Object.values(S.sentHome||{}).join(",")].join(",")):null;
   if(frozen&&signature===frame.frozen&&Math.abs(USER.zoomT-USER.zoom)<.001&&
       Math.abs(USER.pxT-USER.px)+Math.abs(USER.pyT-USER.py)<.25)return;
   frame.frozen=signature;
@@ -654,7 +654,7 @@ function frame(now,realNow){
     .forEach(([n,x,y,sc])=>add(y,c=>spr(c,"objetos/"+n,200,392,x,y,sc)));
   if(S.started)add(RESTA.y0+20,c=>spr(c,"objetos/banco-e-galao",200,392,RESTA.x1-70,RESTA.y0+30,.5));
   add(1975,c=>{spr(c,"objetos/placa-obra",200,392,250,1975,.62);
-    c.save();c.fillStyle="#17304d";c.font="900 44px 'Barlow Condensed',Barlow,sans-serif";c.textAlign="center";c.fillText("OBRA",252,1810);c.fillText("PRUMO",252,1855);
+    c.save();c.fillStyle="#17304d";c.font="900 44px system-ui,sans-serif";c.textAlign="center";c.fillText("OBRA",252,1810);c.fillText("PRUMO",252,1855);
     c.fillStyle="#f26b1d";c.fillRect(185,1870,135,10);c.restore();});
   [GATES[0]-150,GATES[0]+150,GATES[1]-150,GATES[1]+150].forEach(x=>add(1925,c=>spr(c,"objetos/cone",200,392,x,1925,.22)));
   if(S.additive.accepted){const t=S.additive.done?1:cl01(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2);
@@ -691,8 +691,14 @@ function frame(now,realNow){
   placeTagsArt();
 }
 const DROPS=Array.from({length:140},(_,i)=>({x:hsh(i)*1,y:hsh(i*3),s:.7+hsh(i*7)*.6}));
-function rain(t){ctx.save();ctx.strokeStyle="rgba(210,228,245,.55)";ctx.lineWidth=1.2*DPR;ctx.beginPath();
-  DROPS.forEach(d=>{const x=d.x*cv.width,y=((d.y+t*1.6*d.s)%1)*cv.height;ctx.moveTo(x,y);ctx.lineTo(x-2*DPR,y+8*DPR);});ctx.stroke();
+function rain(t){ctx.save();
+  /* chuva é gota com respingo, nunca risco: 140 gotas (teto fixo) */
+  ctx.fillStyle="rgba(210,228,245,.72)";
+  DROPS.forEach(d=>{const x=d.x*cv.width,y=((d.y+t*1.6*d.s)%1)*cv.height,r=2.4*DPR*d.s;
+    ctx.beginPath();ctx.moveTo(x,y-r*2.1);
+    ctx.quadraticCurveTo(x+r,y-r*.2,x+r*.72,y+r*.55);
+    ctx.quadraticCurveTo(x,y+r*1.25,x-r*.72,y+r*.55);
+    ctx.quadraticCurveTo(x-r,y-r*.2,x,y-r*2.1);ctx.fill();});
   ctx.strokeStyle="rgba(195,222,248,.48)";ctx.lineWidth=DPR;
   for(let i=0;i<36;i++){
     const f=(t*2+hsh(i))%1,[x,y]=T(140+hsh(i+20)*1840,1450+hsh(i+64)*820);
@@ -725,6 +731,19 @@ function uiArt(){
 /* ------------------------------------------------------------------ */
 /* ligação com o jogo                                                  */
 /* ------------------------------------------------------------------ */
+/* Aviso na tela ao cair para arte/2D (escolha explícita ?arte/?2d não avisa).
+   Fica até tocar para fechar: toast some atrás da abertura. */
+function fallbackNotice(msg){
+  if(document.getElementById("sceneFallbackNotice"))return;
+  const el=document.createElement("button");el.id="sceneFallbackNotice";el.type="button";
+  el.textContent=msg+" · toque para fechar";
+  el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);z-index:95;"+
+    "top:calc(8px + env(safe-area-inset-top,0px));min-height:44px;max-width:94vw;"+
+    "background:#102838f2;color:#ffe3a6;border:1px solid #ffcf73;border-radius:12px;"+
+    "padding:8px 14px;font:700 13px system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+  el.onclick=()=>el.remove();
+  document.body.appendChild(el);
+}
 async function start(){
   if(/[?&]2d\b/.test(Q))return;
   stage=document.getElementById("stage");const old=document.getElementById("scene");
@@ -739,9 +758,8 @@ async function start(){
     .art-scene .char-card{grid-template-columns:32px 1fr;column-gap:5px;padding:5px 4px 5px 7px;border-radius:12px}
     .art-scene .char-card .portrait{width:32px;height:32px}
     .art-scene .char-card .cname{font-size:14px}
-    .art-scene .char-card .cbonus{font-size:10px;white-space:normal;line-height:1.1}
-    .art-scene .char-card.off .cbonus{font-size:0}
-    .art-scene .char-card.off .cbonus::before{content:"+ contratar";font-size:10px}
+    .art-scene .char-card .cbonus{font-size:11px;white-space:normal;line-height:1.1}
+    .art-scene .char-card.off .cbonus::before{content:"+ contratar · ";font-size:11px}
     .art-scene .dock-btn,.art-scene .pill-hud{border-radius:13px}
     /* Aço pintado, esmalte âmbar e marfim, mantendo as áreas de toque. */
     .art-scene .hud-pills .pill-hud,.art-scene #idleHud,.art-scene #boardOpen,
@@ -772,20 +790,23 @@ async function start(){
     .art-scene .stock-tag{border:1px solid #ffffff80;background:#10263bed;color:#fff;box-shadow:0 2px 4px #0b1a2e42}
     .art-scene .s3bar{height:8px;border-radius:4px;background:#0b1a2e}
     .art-scene .s3bar i{background:linear-gradient(90deg,#f26b1d,#ffcc4b)}
-    .art-scene .s3rest{background:#152b40;border-left:3px solid #f2ae1c;border-radius:5px;font-size:10px}
+    .art-scene .s3rest{background:#152b40;border-left:3px solid #f2ae1c;border-radius:5px;font-size:11.5px}
   `;
   document.head.appendChild(style);
   uiArt();
   try{buildCards&&buildCards();refreshAll&&refreshAll();}catch(e){console.warn(e);}
   document.documentElement.classList.add("art-scene");
-  if(!/[?&]arte\b/.test(Q)){
+  const explicitArt=/[?&]arte\b/.test(Q);
+  if(!explicitArt){
     try{
       await import("./scene3d.js");
       if(G.PRUMO3D)return;
     }catch(err){console.warn("Prumo: usando a cena ilustrada.",err);}
+    fallbackNotice("Cena simplificada: ilustrada (3D indisponível neste aparelho)");
   }
   await loadAll();
-  if(!IMG["cenario/cenario-dia"]){console.warn("Prumo: arte não carregou, seguindo com a cena 2D.");return;}
+  if(!IMG["cenario/cenario-dia"]){console.warn("Prumo: arte não carregou, seguindo com a cena 2D.");
+    fallbackNotice("Cena simplificada: 2D (arte não carregou)");return;}
   Object.keys(IMG).filter(n=>n.startsWith("caminhoes/")).forEach(measure);
   adaptRoute();
   old.style.display="none";old.after(cv);ctx=cv.getContext("2d");
@@ -795,4 +816,5 @@ async function start(){
   try{if(document.getElementById("planBg")?.classList.contains("show"))renderPlan&&renderPlan();}catch(e){}
   window.PRUMO_ART={IMG,CAM,USER};
 }
-start().catch(e=>console.warn("Prumo: cena ilustrada indisponível.",e));
+start().catch(e=>{console.warn("Prumo: cena ilustrada indisponível.",e);
+  if(!/[?&](arte|2d)\b/.test(Q))fallbackNotice("Cena simplificada: 2D");});

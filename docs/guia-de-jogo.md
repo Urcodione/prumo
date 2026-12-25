@@ -1,4 +1,4 @@
-# Guia de jogo · PRUMO 4.0
+# Guia de jogo · PRUMO 4.0 (4.1 em preparação)
 
 [Voltar ao início](../README.md)
 
@@ -57,7 +57,7 @@ Compare o preço total, a entrada e o risco de atraso por carga. O valor após q
 
 Na agenda, **Distribuir cargas** preenche apenas materiais sem agendamento. Para editar um material, escolha **1×**, **2×** ou **Apagar** e toque nos dias desejados. **Redistribuir** refaz apenas a programação do material selecionado.
 
-Arraste para mover a câmera e use a pinça ou a roda do mouse para aproximar. Em 3D, gire com dois dedos, botão direito ou Shift e arraste. Dois toques restauram a vista.
+Arraste para mover a câmera e use a pinça ou a roda do mouse para aproximar. Em 3D, gire com dois dedos (pinça reta não gira: há uma zona morta de 5°), botão direito ou Shift e arraste. Dois toques restauram a vista. Os mesmos gestos valem nos modos ilustrado e 2D. Com uma decisão aberta, a câmera congela até você responder. **Cartas**, **Ordens** e o indicador de parados ficam junto ao dock, ao alcance do polegar.
 
 ## Contratos
 
@@ -92,11 +92,38 @@ O baralho tem uma carta de cada tipo por andar. Todos os pisos compartilham esse
 | Caixa | Paga R$ 400 ao concluir a etapa. |
 | Frete | Acelera a etapa em 5% e permite antecipar uma carga futura para hoje. |
 
+Ao escolher a carta, o tabuleiro mostra o preview em dias: quantos dias
+Ritmo/Frete encurtam o que falta da etapa focada no ritmo atual (e, no
+Frete com carga escolhida, quantos dias ela chega antes).
+
 No contrato comum, cada sequência horizontal ou vertical de três cartas diferentes rende R$ 300 quando as etapas terminam. Cada alvo ★ atendido rende R$ 250. Cada combinação paga uma vez.
 
 ## Como testar no celular
 
-O sandbox exibe FPS e o renderizador em uso durante a obra. A resolução interna é limitada a duas vezes a dimensão em pixels CSS por eixo.
+Da 4.1 em diante há APK: o workflow do repositório gera o pacote a cada
+push na `main` (artifact) e publica na release das tags `v4.1*`; o
+empacotador fica em `tools/android/`. A 4.0 saiu só como pacote web.
+
+O sandbox exibe FPS, o renderizador em uso e, no 3D, draws e triângulos
+por quadro durante a obra. A resolução interna é limitada a duas vezes a
+dimensão em pixels CSS por eixo.
+
+### Qualidade gráfica e modos de cena
+
+Em **Configurações → Resolução 3D** (`prumo.graphics`, salvo no aparelho):
+
+- **Alta nitidez**: resolução cheia (orçamento de 3,8 Mpx).
+- **Equilibrada**: orçamento de 2,1 Mpx.
+- **Econômica (eco)**: orçamento de 1,15 Mpx, sem sombra suave e sem
+  antialias — o antialias desligado vale ao reabrir o jogo, porque o
+  contexto WebGL não muda de atributo no meio da sessão.
+
+Modos de cena por URL: o padrão é **3D** (`?3d` é aceito mas ignorado,
+porque 3D já é o padrão), `?arte` força a cena ilustrada e `?2d` força o
+desenho em código (sem retratos/ícones da arte). Se o 3D não estiver
+disponível, o jogo cai para a arte e, sem arte, para o 2D — com um aviso
+na tela dizendo que a cena foi simplificada. Chuva é gota com respingo e
+poças nos três modos.
 
 Deixe **Configurações → Sandbox** desligado para avaliar a dificuldade normal. O sandbox libera ferramentas de teste, resgate após falência e jogo livre. A preferência fica salva no aparelho quando o armazenamento local está disponível.
 
@@ -110,7 +137,7 @@ Na raiz do repositório, com Python 3 instalado, execute
 python3 -m http.server 8000 --bind 127.0.0.1 --directory prototype
 ```
 
-Abra [o jogo local](http://127.0.0.1:8000/). Para comparar os renderizadores, use [3D](http://127.0.0.1:8000/?3d), [arte ilustrada](http://127.0.0.1:8000/?arte) ou [2D](http://127.0.0.1:8000/?2d).
+Abra [o jogo local](http://127.0.0.1:8000/). O padrão é 3D (`?3d` é ignorado); para comparar, use [arte ilustrada](http://127.0.0.1:8000/?arte) ou [2D](http://127.0.0.1:8000/?2d).
 
 ### Testes e balanceamento
 

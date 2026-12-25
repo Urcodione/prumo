@@ -1,5 +1,58 @@
 # Histórico e playtests
 
+## 4.1 · Pacote pós-auditoria (em preparação)
+
+Pacote único a partir da auditoria profunda da 4.0 (sem P0; base sólida:
+caixa sem bônus entrega nas seis cidades), integrado das três frentes
+(economia/motor, tabuleiro/ritmo/save, UI/performance/docs) com os
+guardrails remedidos: caixa sem mini/cartas 120/120 nas seis cidades
+(Lisboa no prazo 106/120), estratégia do Felipe em Dubai 120/120 no
+dia 17, ritmo de Dubai dentro do teto. Economia: aditivo liquida na
+entrega, vistoria sem teto escondido, hora extra mostra o retrabalho,
+projeção honesta (~1%), agenda pelo consumo (Dubai dia 21→17; saldo
+folgado pós-agenda é decisão de PAY do Felipe, não recalibrado),
+fornecedor/fundação/interna sem resposta certa, mini-objetivo por
+cidade. Tabuleiro desligável, 3ª estrela com gradiente, lote pagando
+metade, save validado em profundidade com fuzz, guardas no motor.
+UI/performance/docs:
+piso de toque de 44px em todos os alvos, Cartas/Ordens/parados junto ao
+dock (polegar), HUD medido de verdade para a câmera não nascer sob os
+botões, chuva como gota com respingo nos três modos (3D, arte e 2D),
+sem `backdrop-filter` sobre o canvas, pausado sem `JSON.stringify` por
+quadro, fonte do sistema assumida (os nomes Barlow nunca carregavam),
+contraste AA nos botões laranja/verde, gesto de câmera também no `?2d`,
+decisão aberta congela a câmera, preview de Ritmo/Frete em dias, eco sem
+antialias/sombra suave, sandbox com draws/triângulos, aviso ao cair para
+arte/2D e caminho de teste no celular versionado (APK por workflow,
+`tools/android/`). Toque, FPS e beleza seguem sendo veredito no aparelho.
+
+## 4.0 · Seis cidades, da fundação à vistoria
+
+Fundação como primeira decisão, frentes internas em paralelo, vistoria
+final obrigatória com retrabalho em reais, seis cidades com climas e
+bairros próprios (Passo Fundo a Dubai, 12 andares), tabuleiro adiável no
+badge sem sobrepor compras e caixa base que entrega sem mini-objetivo nem
+cartas. Saiu só como pacote web, sem APK — corrigido na 4.1.
+
+## 3.22 · Controles de toque e menus de trabalho
+
+Atalhos de caixa/cartas/estoque sobre a cena, menus de gestão em tela
+única e alvos de toque revisados no aparelho.
+
+## 3.21 · Caixa base entrega o prédio
+
+Playtest no aparelho mostrou o caixa quebrando no fluxo mesmo com
+tabuleiro e mini-objetivo rendendo. Correção: o caixa base entrega a obra
+com plano razoável sem bônus (mini/tabuleiro são sobra no fim), cargas e
+agenda dimensionadas pelo consumo da equipe, tabuleiro como badge adiável
+com preview e reação visível ao ganho.
+
+## 3.17–3.20 · Rodadas gráficas
+
+Panoramas e neve de Sapporo, bairros e HUD integrados à cena, fachadas
+integradas, frota com faróis e equipe animada. Validadas sem regressão de
+economia/ritmo; animação, toque e FPS ficaram para o veredito no aparelho.
+
 ## Protótipo 3.16 · Ritmo sem dispensa obrigatória
 
 `node prototype/choices.cjs 24 0,1,2,3,4,5 ignorar,gestao` usa o plano rápido, primeira carta disponível por tipo, lote a partir de Nova York, cobertura e renovação. A política ignorar recusa opcionais. Gestão aplica apoio automático e reserva por frente, com bomba apenas na reta final em Dubai. As ordens ficam salvas até serem desligadas ou até a obra terminar.

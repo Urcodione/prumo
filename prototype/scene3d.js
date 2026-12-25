@@ -162,11 +162,11 @@ function buildTextures(){
   TEX.sign=canvasTex(512,160,(g,w,h)=>{
     g.fillStyle="#f6f3ea";g.fillRect(0,0,w,h);
     g.fillStyle="#17304d";g.fillRect(0,0,w,40);
-    g.fillStyle="#fff";g.font="800 26px Barlow,system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
+    g.fillStyle="#fff";g.font="800 26px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
     g.fillText("CONSTRUTORA",w/2,21);
-    g.fillStyle="#17304d";g.font="900 66px 'Barlow Condensed',Barlow,system-ui,sans-serif";g.fillText("OBRA PRUMO",w/2,92);
+    g.fillStyle="#17304d";g.font="900 66px system-ui,sans-serif";g.fillText("OBRA PRUMO",w/2,92);
     g.fillStyle="#f26b1d";g.fillRect(0,h-26,w,26);
-    g.fillStyle="#fff";g.font="700 18px Barlow,system-ui,sans-serif";g.fillText("RESIDENCIAL · 3 PAVIMENTOS · USO DE EPI OBRIGATÓRIO",w/2,h-13);
+    g.fillStyle="#fff";g.font="700 18px system-ui,sans-serif";g.fillText("RESIDENCIAL · 3 PAVIMENTOS · USO DE EPI OBRIGATÓRIO",w/2,h-13);
   });
   TEX.fence=canvasTex(64,64,(g,w,h)=>{
     g.clearRect(0,0,w,h);g.strokeStyle="rgba(230,236,240,.85)";g.lineWidth=2;
@@ -294,7 +294,10 @@ function init(){
   canvas.setAttribute("aria-label",old.getAttribute("aria-label")||"");
   canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;display:block";
   old.style.display="none";old.after(canvas);
-  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"});
+  let savedMode="high";try{savedMode=localStorage.getItem("prumo.graphics")||"high";}catch{}
+  /* Eco desliga o antialias já na criação (trocar depois vale ao reabrir,
+     o contexto WebGL não muda de atributo) e a sombra suave no resize. */
+  renderer=new THREE.WebGLRenderer({canvas,antialias:savedMode!=="eco",alpha:true,powerPreference:"high-performance"});
   if(!renderer.capabilities.isWebGL2&&!renderer.getContext())throw new Error("sem webgl");
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
@@ -337,8 +340,19 @@ function resize(){
   const dpr=Math.min(2,window.devicePixelRatio||1,Math.sqrt(PIXELS[mode]/(W.w*W.h)),
     mode==="eco"?1.65:Infinity,renderer.capabilities.maxTextureSize/Math.max(W.w,W.h));
   renderer.setDrawingBufferSize(W.w,W.h,dpr);
+  if(resize._mode!==mode){
+    resize._mode=mode;
+    const eco=mode==="eco";
+    renderer.shadowMap.type=eco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+    const mob=Math.min(innerWidth,innerHeight)<600,shadowPx=eco?512:(mob?1024:1536);
+    if(sun.shadow.mapSize.x!==shadowPx){sun.shadow.mapSize.set(shadowPx,shadowPx);
+      if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}
+    scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});
+  }
   const info=document.getElementById("graphicsInfo");
-  if(info)info.textContent=canvas.width+" × "+canvas.height+" px · Se travar, reduza a resolução.";
+  if(info)info.textContent=canvas.width+" × "+canvas.height+" px · "+(mode==="eco"
+    ?"Eco: sem sombra suave; o antialias desligado vale ao reabrir o jogo."
+    :"Se travar, reduza a resolução.");
   camera.aspect=W.w/W.h;camera.updateProjectionMatrix();CAMF.ready=false;
   if(measureChrome)measureChrome();
 }
@@ -356,22 +370,24 @@ function gestures(){
   const pts=new Map();let last=null,pinch0=null,moved=0,lastTap=0;
   canvas.style.touchAction="none";
   const worldPerPx=()=>2*CAMF.dist*USER.zoom*Math.tan(camera.fov*Math.PI/360)/W.h;
-  canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
+  canvas.addEventListener("pointerdown",e=>{if(S.decisionOpen)return;canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;
     if(pts.size===2){const [a,b]=[...pts.values()];pinch0={d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),z:USER.zoomT,a:Math.atan2(b.y-a.y,b.x-a.x),yaw:USER.yawT};}});
-  canvas.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
+  canvas.addEventListener("pointermove",e=>{if(S.decisionOpen||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
     if(pts.size>=2&&pinch0){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);USER.zoomT=pinch0.z*pinch0.d/Math.max(20,d);
-      const delta=Math.atan2(b.y-a.y,b.x-a.x)-pinch0.a;
-      USER.yawT=pinch0.yaw+Math.atan2(Math.sin(delta),Math.cos(delta));clampUser();return;}
+      const delta=Math.atan2(Math.sin(Math.atan2(b.y-a.y,b.x-a.x)-pinch0.a),Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-pinch0.a));
+      /* dead-zone de yaw: pinçar reto (<5°) não gira a rua sem querer */
+      const dead=.087,turn=Math.abs(delta)<=dead?0:delta-Math.sign(delta)*dead;
+      USER.yawT=pinch0.yaw+turn;clampUser();return;}
     if(e.shiftKey||e.buttons===2){USER.yawT-=dx*.006;clampUser();return;}
     const k=worldPerPx(),a=USER.yaw+streetAngle();
     USER.pxT-=k*(dx*Math.cos(a)+dy*1.35*Math.sin(a));
     USER.pzT-=k*(dy*1.35*Math.cos(a)-dx*Math.sin(a));clampUser();});
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null;
-    if(moved<6&&e.type==="pointerup"){const now=performance.now();if(now-lastTap<320){USER.zoomT=1;USER.pxT=USER.pzT=USER.yawT=0;}lastTap=now;}};
+    if(!S.decisionOpen&&moved<6&&e.type==="pointerup"){const now=performance.now();if(now-lastTap<320){USER.zoomT=1;USER.pxT=USER.pzT=USER.yawT=0;}lastTap=now;}};
   canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",up);
   canvas.addEventListener("contextmenu",e=>e.preventDefault());
-  canvas.addEventListener("wheel",e=>{e.preventDefault();USER.zoomT*=Math.exp(e.deltaY*.0012);clampUser();},{passive:false});
+  canvas.addEventListener("wheel",e=>{if(S.decisionOpen)return;e.preventDefault();USER.zoomT*=Math.exp(e.deltaY*.0012);clampUser();},{passive:false});
 }
 const CAM_DIR=new THREE.Vector3(-.18,.81,1).normalize();
 const _v=new THREE.Vector3();
@@ -1667,6 +1683,9 @@ function makeTruck(matKey){
    compartilham geometria, inclusive quando a equipe cresce. */
 const people=new Map(),walkState=new Map();
 const pupil=new THREE.Object3D(),pRig=new THREE.Object3D(),view=new THREE.Matrix4();
+const _pieceColors=new Map();
+function pieceColor(color){let c=_pieceColors.get(color);
+  if(!c){c=new THREE.Color(color);_pieceColors.set(color,c);}return c;}
 function piece(key,geo,color,pos,scale,rot=0){
   let batch=people.get(key);
   if(!batch){
@@ -1677,7 +1696,7 @@ function piece(key,geo,color,pos,scale,rot=0){
   }
   pupil.position.set(...pos);pupil.rotation.set(0,0,rot);pupil.scale.set(...scale);
   pupil.updateMatrix();view.multiplyMatrices(pRig.matrix,pupil.matrix);
-  batch.setMatrixAt(batch.count,view);batch.setColorAt(batch.count,new THREE.Color(color));batch.count++;
+  batch.setMatrixAt(batch.count,view);batch.setColorAt(batch.count,pieceColor(color));batch.count++;
 }
 const detail=()=>new THREE.SphereGeometry(.5,6,4);
 const cube=()=>new THREE.BoxGeometry(),round=()=>new THREE.SphereGeometry(.5,10,7);
@@ -1772,10 +1791,20 @@ function lerpAngle(a,b,t){let d=((b-a+Math.PI*3)%TAU)-Math.PI;return a+d*t;}
 /* ------------------------------------------------------------------ */
 function rainInit(){
   // Stable per-drop phases. A long frame never resets an entire band at once.
-  const n=980, pos=new THREE.BufferAttribute(new Float32Array(n*6),3);
+  const n=980, pos=new THREE.BufferAttribute(new Float32Array(n*3),3);
   pos.setUsage(THREE.DynamicDrawUsage);
   const g=new THREE.BufferGeometry();g.setAttribute("position",pos);
-  dyn.rain=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#d1edff",transparent:true,depthWrite:false,opacity:.32}));
+  /* chuva é gota, nunca risco: sprite de gota em Points, teto de 980 */
+  const dropCanvas=document.createElement("canvas");dropCanvas.width=32;dropCanvas.height=48;
+  const dg=dropCanvas.getContext("2d");
+  const dropGrad=dg.createRadialGradient(16,32,2,16,28,20);
+  dropGrad.addColorStop(0,"rgba(255,255,255,.95)");dropGrad.addColorStop(.55,"rgba(209,237,255,.75)");
+  dropGrad.addColorStop(1,"rgba(209,237,255,0)");
+  dg.fillStyle=dropGrad;dg.beginPath();
+  dg.moveTo(16,2);dg.quadraticCurveTo(27,24,24,34);dg.quadraticCurveTo(16,46,8,34);
+  dg.quadraticCurveTo(5,24,16,2);dg.fill();
+  dyn.rain=new THREE.Points(g,new THREE.PointsMaterial({size:.34,map:new THREE.CanvasTexture(dropCanvas),
+    color:"#d1edff",transparent:true,depthWrite:false,opacity:.8}));
   dyn.rain.frustumCulled=false;dyn.rain.visible=false;scene.add(dyn.rain);
   const rand=i=>{const t=Math.sin(i*91.63+2.7)*43758.54;return t-Math.floor(t)};
   dyn.drops=Array.from({length:n},(_,i)=>({x:-5+rand(i*4)*27,z:-2+rand(i*4+1)*24,offset:rand(i*4+2),speed:.76+rand(i*4+3)*.36}));
@@ -1822,12 +1851,11 @@ function updateRain(dt){
   const roof=S.floors.reduce((h,f,i)=>f.struct>=.99?(i+1)*FH:h,0);
   let hits=0;
   for(let i=0;i<dyn.drops.length;i++){
-    const d=dyn.drops[i],j=i*6;
+    const d=dyn.drops[i],j=i*3;
     const ground=d.x>BLD.x0&&d.x<BLD.x1&&d.z>BLD.z0&&d.z<BLD.z1?roof:0;
     const phase=(d.offset+dyn.rainTime*d.speed)%1;
-    const y=(1-phase)*(Math.max(13,roof+5)-ground),len=.24*d.speed;
-    a[j]=d.x+.13*(y+len);a[j+1]=ground+y+len;a[j+2]=d.z-.038*(y+len);
-    a[j+3]=d.x+.13*y;a[j+4]=ground+y;a[j+5]=d.z-.038*y;
+    const y=(1-phase)*(Math.max(13,roof+5)-ground);
+    a[j]=d.x+.13*y;a[j+1]=ground+y;a[j+2]=d.z-.038*y;
     if(phase<.19&&hits<110&&d.x>0&&d.x<16&&d.z>4&&d.z<12.2){
       const r=.025+.59*phase;
       waveMatrix.makeScale(r,1,r);waveMatrix.setPosition(d.x,ground+.027,d.z);
@@ -1871,6 +1899,7 @@ function hideTags(except){Object.keys(TAGS).forEach(k=>{if(!except.has(k))TAGS[k
 /* quadro                                                              */
 /* ------------------------------------------------------------------ */
 let _last=0;
+const _sunWarmA=new THREE.Color("#ffc58a"),_sunWarmB=new THREE.Color("#ff9f63");
 const SKY_DAY=["#6fb0e3","#cfe8f4"];
 function frame(now,realNow){
   if(realNow===undefined)realNow=now;
@@ -1878,7 +1907,7 @@ function frame(now,realNow){
   const td=timeOfDay();
   // Mesmo quadro pausado, sem gestos ou mudança de estado.
   const stopped=S.paused&&S.started&&!S.finished;
-  const key=stopped?JSON.stringify([now,S.stock,S.crew,S.chars,S.trucks,S.floors,S.additive,S.day,S.hour,S.phase,S.raining,W.w,W.h,HUD_B,DOCK_T,USER.yawT,USER.zoomT,USER.pxT,USER.pzT]):null;
+  const key=stopped?freezeSignature([now,W.w,W.h,USER.yawT,USER.zoomT,USER.pxT,USER.pzT].join(",")):null;
   if(stopped&&frame.freeze===key&&CAMF.ready&&Math.abs(USER.yawT-USER.yaw)+Math.abs(USER.zoomT-USER.zoom)+Math.abs(USER.pxT-USER.px)+Math.abs(USER.pzT-USER.pz)<.001)return;
   frame.freeze=key;
   if(measureChrome&&(!frame._mc||realNow-frame._mc>1)){measureChrome();frame._mc=realNow;}
@@ -1901,7 +1930,7 @@ function frame(now,realNow){
   sun.position.set(7.5+sx,sy,8+7);sun.target.position.set(7.5,0,7.5);
   const warm=td.warm||0;
   cityView(night,warm);
-  sun.color.set("#fff4e2").lerp(new THREE.Color(td.morning?"#ffc58a":"#ff9f63"),warm*.8);
+  sun.color.set("#fff4e2").lerp(td.morning?_sunWarmA:_sunWarmB,warm*.8);
   sun.intensity=(S.raining?.9:2.7)*(1-night*.92);
   hemi.intensity=(S.raining?1.14:1.15)*(1-night*.22);
   hemi.color.set(night>.5?"#96b5e4":"#dcecff");hemi.groundColor.set(night>.5?"#3a3550":"#8a7356");
