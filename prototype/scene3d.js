@@ -163,10 +163,10 @@ function buildTextures(){
     g.fillStyle="#f6f3ea";g.fillRect(0,0,w,h);
     g.fillStyle="#17304d";g.fillRect(0,0,w,40);
     g.fillStyle="#fff";g.font="800 26px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";
-    g.fillText("CONSTRUTORA",w/2,21);
-    g.fillStyle="#17304d";g.font="900 66px system-ui,sans-serif";g.fillText("OBRA PRUMO",w/2,92);
+    g.fillText(tr("scene.sign_construtora"),w/2,21);
+    g.fillStyle="#17304d";g.font="900 66px system-ui,sans-serif";g.fillText(tr("scene.sign_obra_prumo"),w/2,92);
     g.fillStyle="#f26b1d";g.fillRect(0,h-26,w,26);
-    g.fillStyle="#fff";g.font="700 18px system-ui,sans-serif";g.fillText("RESIDENCIAL · 3 PAVIMENTOS · USO DE EPI OBRIGATÓRIO",w/2,h-13);
+    g.fillStyle="#fff";g.font="700 18px system-ui,sans-serif";g.fillText(tr("scene.sign_residencial"),w/2,h-13);
   });
   TEX.fence=canvasTex(64,64,(g,w,h)=>{
     g.clearRect(0,0,w,h);g.strokeStyle="rgba(230,236,240,.85)";g.lineWidth=2;
@@ -351,8 +351,8 @@ function resize(){
   }
   const info=document.getElementById("graphicsInfo");
   if(info)info.textContent=canvas.width+" × "+canvas.height+" px · "+(mode==="eco"
-    ?"Eco: sem sombra suave; o antialias desligado vale ao reabrir o jogo."
-    :"Se travar, reduza a resolução.");
+    ?tr("scene.grafico_eco")
+    :tr("scene.grafico_reduza"));
   camera.aspect=W.w/W.h;camera.updateProjectionMatrix();CAMF.ready=false;
   if(measureChrome)measureChrome();
 }
@@ -1952,7 +1952,7 @@ function frame(now,realNow){
   for(let i=0;i<FLOORS;i++){const sg=floorSig(i,td);if(sg!==dyn.floorSig[i]){dyn.floorSig[i]=sg;buildFloor(i,td);batchRigid(dyn.floorGroups[i]);}}
   const roofSig=S.floors.every(floorReady)?String(FLOORS):"0";if(roofSig!==dyn.roofSig){dyn.roofSig=roofSig;buildRoof();batchRigid(dyn.roof);}
   const scSig=(S.started?1:0)+"|"+builtFloors()+"|"+S.floors.findIndex(f=>!floorReady(f))+"|"+roofSig;if(scSig!==dyn.scaffoldSig){dyn.scaffoldSig=scSig;buildScaffold();}
-  const gSig=S.additive.accepted?(S.additive.done?"d":"a"+Math.round(clamp01(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2)*10)):"";
+  const gSig=S.additive.accepted?(S.additive.done?"d":tr("frame.a")+Math.round(clamp01(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2)*10)):"";
   if(gSig!==dyn.gourmetSig){dyn.gourmetSig=gSig;buildGourmet();}
   dyn.reserved.visible=!S.additive.accepted;
   dyn.rest.visible=!!S.started;
@@ -2035,7 +2035,7 @@ function frame(now,realNow){
     }
     if(tk.rejected&&(tk.state==="baia"||tk.state==="saindo")){
       const [x,y]=project(pose.x,2.05,pose.z);const el=tag("full"+tk.id,"s3full");used.add("full"+tk.id);
-      placeEl(el,x,y,"CHEIO · volta "+tk.rejected+" "+MATERIALS[tk.mat].unit);
+      placeEl(el,x,y,tr("scene.cheio_volta",{n:tk.rejected,unit:MATERIALS[tk.mat].unit}));
     }
     if(unloading)unload(tk,pose,now,used);
   });
@@ -2051,7 +2051,7 @@ function frame(now,realNow){
   const info=idleInfo();
   if(S.started&&!S.finished&&!S.freePlay&&S.phase==="dia"&&info.people>0){
     const R=REST,[x,y]=project((R.x0+R.x1)/2,1.45,(R.z0+R.z1)/2);
-    placeEl(tag("rest","s3rest"),x,y,"☕ "+info.people+" parado"+(info.people>1?"s":""));used.add("rest");
+    placeEl(tag("rest","s3rest"),x,y,tr(info.people>1?"scene.parados_plural":"scene.parados",{n:info.people}));used.add("rest");
   }
   hideTags(used);
   updateRain(S.paused?0:dt);

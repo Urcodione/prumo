@@ -1,8 +1,10 @@
-# Guia de jogo · PRUMO 4.0 (4.1 em preparação)
+# Guia de jogo · PRUMO 4.2 (em preparação)
 
 [Voltar ao início](../README.md)
 
 ## Como jogar
+
+- Desde a 4.2 o jogo fala **português, espanhol e inglês**: o idioma é detectado automaticamente na primeira abertura e pode ser trocado em **Configurações**, sem reiniciar a obra. Saves da 4.1 continuam valendo.
 
 - No mapa, **Semanal** troca de cidade na segunda-feira à meia-noite de Brasília. Entregue no prazo sem empréstimo. Passo Fundo e Lisboa exigem evitar hora extra. Nas demais cidades, use a compra em lote. O melhor saldo fica no aparelho, com desempate por dia de entrega. O desafio usa a mesma vaga de salvamento e não libera cidades.
 - **Construtora** mostra oito conquistas e as entregas dos nove profissionais. A participação em 1, 3 e 5 entregas rende selos visuais. Cada entrega reduz a renovação do profissional em 2%, até 10%. Treino e desafio semanal ficam fora desse benefício.

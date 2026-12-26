@@ -6,7 +6,7 @@
 // e fechar sheet aberto pelo balão. Troca de rótulo (shiftAction) NÃO é
 // oportunidade. Estratégias "nunca" (adiar sempre) e "mudo" (não mostrar).
 const fs=require('fs'),vm=require('vm')
-const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8'),src=html.split('<script>')[1].split('</script>')[0].split('\nbuildSprites();')[0]
+const html=fs.readFileSync(require('node:path').join(__dirname,'index.html'),'utf8'),i18n=fs.readFileSync(require('node:path').join(__dirname,'i18n.js'),'utf8'),src=(i18n+'\n'+html.split('<script>')[1].split('</script>')[0]).split('\nbuildSprites();')[0]
 const noop=()=>{},element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false,add:noop,remove:noop}}
 const document={getElementById:()=>element,querySelectorAll:()=>[],addEventListener:noop}
 const run=vm.compileFunction(src+`

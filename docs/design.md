@@ -1,6 +1,6 @@
 # Prumo — design e regras
 
-## Campanha e tabuleiro (3.11, vigente na 4.0; 4.1 em preparação)
+## Campanha e tabuleiro (3.11, vigente na 4.1; 4.2 em preparação)
 
 Cada cidade tem um orçamento, prazo, clima e demanda de materiais. A [tabela de contratos](guia-de-jogo.md#contratos) reúne os valores atuais. A campanha sequencial é opcional. Os recordes guardam separadamente estrelas e saldo de partidas sem sandbox ou empréstimo.
 
@@ -24,7 +24,7 @@ A simulação divide intervalos de até um segundo em passos de no máximo 50 ms
 
 ## Conceito
 
-> **Estado deste documento (4.0, 4.1 em preparação):** as seções acima
+> **Estado deste documento (4.1, 4.2 em preparação):** as seções acima
 > descrevem o jogo implementado. Daqui para baixo é o conceito original:
 > itens marcados como *(aspiracional)* ainda não existem no protótipo —
 > monetização com dinheiro real, pacotes pagos e a versão Godot são

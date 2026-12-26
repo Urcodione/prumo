@@ -5,7 +5,8 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-const code=html.split("<script>")[1].split("</script>")[0];
+const i18n=fs.readFileSync(path.join(__dirname,"i18n.js"),"utf8");
+const code=i18n+"\n"+html.split("<script>")[1].split("</script>")[0];
 function setup(storage=false){
   const noop=()=>{};
   const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false,remove:noop}};
@@ -703,7 +704,7 @@ test("Medição antecipa 97% uma vez e não aprova a vistoria",()=>setup()(`
   assert.equal(S.cash,cash+net);assert.ok(!S.floors[0].done);
   S=JSON.parse(JSON.stringify(S));completeInsp(0);
   assert.equal(S.cash,cash+net);assert.equal(S.lastReceipt.pay,0);
-  assert.ok(S.lastReceipt.report.includes(fmt(net)));
+  assert.ok(receiptText(S.lastReceipt).includes(fmt(net)));
   completeInsp(1);assert.equal(S.cash,cash+net+inspectionPay());
 `));
 test("Reservas do fim do turno só cobram no dia seguinte e não renovam",()=>setup()(`
