@@ -627,7 +627,7 @@ function frame(now,realNow){
   for(let i=-220;i<220;i+=40)for(const y of [-95,75]){
     line(ctx,"#ffce43",16,[i,y+18],[i+18,y]);
   }
-  ctx.fillStyle="#fff3d1";ctx.font="900 43px system-ui";ctx.textAlign="center";ctx.fillText("DESCARGA",0,16);
+  ctx.fillStyle="#fff3d1";ctx.font="900 43px system-ui";ctx.textAlign="center";ctx.fillText(tr("scene.sign_descarga"),0,16);
   ctx.restore();
   ctx.save();ctx.strokeStyle="rgba(242,107,29,.7)";ctx.lineWidth=5;ctx.setLineDash([18,12]);ctx.strokeRect(PICK.x-110,PICK.y-55,220,110);
   if(!S.additive.accepted){ctx.strokeStyle="rgba(62,166,255,.85)";ctx.fillStyle="rgba(62,166,255,.10)";ctx.fillRect(RESV.x0,RESV.y0,RESV.x1-RESV.x0,RESV.y1-RESV.y0);ctx.strokeRect(RESV.x0,RESV.y0,RESV.x1-RESV.x0,RESV.y1-RESV.y0);}
@@ -654,7 +654,7 @@ function frame(now,realNow){
     .forEach(([n,x,y,sc])=>add(y,c=>spr(c,"objetos/"+n,200,392,x,y,sc)));
   if(S.started)add(RESTA.y0+20,c=>spr(c,"objetos/banco-e-galao",200,392,RESTA.x1-70,RESTA.y0+30,.5));
   add(1975,c=>{spr(c,"objetos/placa-obra",200,392,250,1975,.62);
-    c.save();c.fillStyle="#17304d";c.font="900 44px system-ui,sans-serif";c.textAlign="center";c.fillText("OBRA",252,1810);c.fillText("PRUMO",252,1855);
+    c.save();c.fillStyle="#17304d";c.font="900 44px system-ui,sans-serif";c.textAlign="center";c.fillText(tr("scene.sign_obra"),252,1810);c.fillText("PRUMO",252,1855);
     c.fillStyle="#f26b1d";c.fillRect(185,1870,135,10);c.restore();});
   [GATES[0]-150,GATES[0]+150,GATES[1]-150,GATES[1]+150].forEach(x=>add(1925,c=>spr(c,"objetos/cone",200,392,x,1925,.22)));
   if(S.additive.accepted){const t=S.additive.done?1:cl01(1-(S.additive.dueDay-S.day-(S.hour-DAY_START)/11)/2);
@@ -671,7 +671,7 @@ function frame(now,realNow){
       if(tk.state==="baia"){const frac=1-tk.unloadLeft/Math.max(1,tk.qty-(tk.rejected||0));const [sx,sy]=T(x,y+163);
         place(tag("bar"+tk.id,"s3bar"),sx,sy,null,'<i style="width:'+Math.round(cl01(frac)*100)+'%"></i>');used.add("bar"+tk.id);}
       if(tk.rejected&&(tk.state==="baia"||tk.state==="saindo")){const [sx,sy]=T(x,r.top-40);
-        place(tag("full"+tk.id,"s3full"),sx,sy,"CHEIO · volta "+tk.rejected+" "+MATERIALS[tk.mat].unit);used.add("full"+tk.id);}
+        place(tag("full"+tk.id,"s3full"),sx,sy,tr("scene.cheio_volta",{n:tk.rejected,unit:MATERIALS[tk.mat].unit}));used.add("full"+tk.id);}
     });});
   items.sort((a,b)=>a.y-b.y).forEach(it=>it.f(lc));
   drawCrane(lc,st,py);
@@ -686,7 +686,7 @@ function frame(now,realNow){
   /* parados */
   const info=idleInfo();
   if(S.started&&!S.finished&&!S.freePlay&&S.phase==="dia"&&info.people>0){const [sx,sy]=T((RESTA.x0+RESTA.x1)/2,RESTA.y0-10);
-    place(tag("rest","s3rest"),Math.max(46,sx),sy,"☕ "+info.people+" parado"+(info.people>1?"s":""));used.add("rest");}
+    place(tag("rest","s3rest"),Math.max(46,sx),sy,tr(info.people>1?"scene.parados_plural":"scene.parados",{n:info.people}));used.add("rest");}
   Object.keys(TAGS).forEach(k=>{if(!used.has(k))TAGS[k].style.display="none";});
   placeTagsArt();
 }
@@ -736,7 +736,7 @@ function uiArt(){
 function fallbackNotice(msg){
   if(document.getElementById("sceneFallbackNotice"))return;
   const el=document.createElement("button");el.id="sceneFallbackNotice";el.type="button";
-  el.textContent=msg+" · toque para fechar";
+  el.textContent=tr("scene.toque_para_fechar",{msg:msg});
   el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);z-index:95;"+
     "top:calc(8px + env(safe-area-inset-top,0px));min-height:44px;max-width:94vw;"+
     "background:#102838f2;color:#ffe3a6;border:1px solid #ffcf73;border-radius:12px;"+
@@ -759,7 +759,7 @@ async function start(){
     .art-scene .char-card .portrait{width:32px;height:32px}
     .art-scene .char-card .cname{font-size:14px}
     .art-scene .char-card .cbonus{font-size:11px;white-space:normal;line-height:1.1}
-    .art-scene .char-card.off .cbonus::before{content:"+ contratar · ";font-size:11px}
+    .art-scene .char-card.off .cbonus::before{content:var(--prumo-contratar,"+ contratar · ");font-size:11px}
     .art-scene .dock-btn,.art-scene .pill-hud{border-radius:13px}
     /* Aço pintado, esmalte âmbar e marfim, mantendo as áreas de toque. */
     .art-scene .hud-pills .pill-hud,.art-scene #idleHud,.art-scene #boardOpen,
@@ -802,11 +802,11 @@ async function start(){
       await import("./scene3d.js");
       if(G.PRUMO3D)return;
     }catch(err){console.warn("Prumo: usando a cena ilustrada.",err);}
-    fallbackNotice("Cena simplificada: ilustrada (3D indisponível neste aparelho)");
+    fallbackNotice(tr("scene.fallback_ilustrada"));
   }
   await loadAll();
   if(!IMG["cenario/cenario-dia"]){console.warn("Prumo: arte não carregou, seguindo com a cena 2D.");
-    fallbackNotice("Cena simplificada: 2D (arte não carregou)");return;}
+    fallbackNotice(tr("scene.fallback_2d"));return;}
   Object.keys(IMG).filter(n=>n.startsWith("caminhoes/")).forEach(measure);
   adaptRoute();
   old.style.display="none";old.after(cv);ctx=cv.getContext("2d");
@@ -817,4 +817,4 @@ async function start(){
   window.PRUMO_ART={IMG,CAM,USER};
 }
 start().catch(e=>{console.warn("Prumo: cena ilustrada indisponível.",e);
-  if(!/[?&](arte|2d)\b/.test(Q))fallbackNotice("Cena simplificada: 2D");});
+  if(!/[?&](arte|2d)\b/.test(Q))fallbackNotice(tr("scene.cena_simplificada_2d"));});

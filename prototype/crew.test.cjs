@@ -5,7 +5,8 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-const code=html.split("<script>")[1].split("</script>")[0];
+const i18n=fs.readFileSync(path.join(__dirname,"i18n.js"),"utf8");
+const code=i18n+"\n"+html.split("<script>")[1].split("</script>")[0];
 function setup(){
   const noop=()=>{};
   const element={style:{},getContext:noop,addEventListener:noop,classList:{contains:()=>false}};

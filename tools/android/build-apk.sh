@@ -18,7 +18,7 @@ for tool in aapt2 d8 zipalign apksigner; do
 done
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 VERSION_CODE="${PRUMO_VERSION_CODE:-1}"
-VERSION_NAME="${PRUMO_VERSION_NAME:-4.1}"
+VERSION_NAME="${PRUMO_VERSION_NAME:-4.2}"
 # assets: o jogo inteiro (index, cenas, vendor/, arte/)
 mkdir -p "$WORK/assets/www"
 cp -R "$ROOT/prototype/." "$WORK/assets/www/"

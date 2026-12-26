@@ -1,6 +1,15 @@
 # Histórico e playtests
 
-## 4.1 · Pacote pós-auditoria (em preparação)
+## 4.2 · Três idiomas (em preparação)
+
+Internacionalização para apresentar o jogo em fóruns gringos de indie
+games em busca de colaboradores: interface em português, espanhol e
+inglês, detecção automática na primeira abertura, seletor de idioma nas
+opções e save da 4.1 compatível. README ganhou seção em inglês e nota em
+espanhol. Números de validação e veredito no aparelho pendentes — ver
+[release 4.2](releases/4.2.md).
+
+## 4.1 · Pacote pós-auditoria
 
 Pacote único a partir da auditoria profunda da 4.0 (sem P0; base sólida:
 caixa sem bônus entrega nas seis cidades), integrado das três frentes

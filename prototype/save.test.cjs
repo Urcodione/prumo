@@ -6,7 +6,8 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const path=require("node:path");
 const html=fs.readFileSync(path.join(__dirname,"index.html"),"utf8");
-const code=html.split("<script>")[1].split("</script>")[0].split("\nbuildSprites();")[0];
+const i18n=fs.readFileSync(path.join(__dirname,"i18n.js"),"utf8");
+const code=(i18n+"\n"+html.split("<script>")[1].split("</script>")[0]).split("\nbuildSprites();")[0];
 
 function makeEl(id){
   const el={id,style:{},dataset:{},children:[],hidden:false,textContent:"",innerHTML:"",value:"",checked:false,disabled:false,
@@ -131,7 +132,7 @@ test("Fuzz: ≥30 mutações do save caem no aviso, sem quebrar nem apagar",()=>
     const clone=structuredClone(base);mutate(clone);
     const raw=JSON.stringify(clone);
     env.store.map.set("prumo.run",raw);
-    const result=env.run(`(()=>{const r=savedRun();return {ok:!!r,warning:saveWarning};})()`);
+    const result=env.run(`(()=>{const r=savedRun();return {ok:!!r,warning:warningText(saveWarning)};})()`);
     assert.equal(result.ok,false,name);
     assert.ok(result.warning.includes("danificada"),name);
     assert.equal(env.store.map.get("prumo.run"),raw,name+": save preservado");
@@ -242,11 +243,11 @@ test("Storage ilegível avisa em vez de apagar em silêncio",()=>{
   const store=makeStore();const env=load(store);startedDubai(env);savedRaw(env);
   store.mode="throwGet";
   assert.equal(env.run(`savedRun()`),null);
-  assert.ok(env.run(`storageWarning`).includes("indisponível"));
+  assert.ok(env.run(`warningText(storageWarning)`).includes("indisponível"));
   store.mode="ok";
   store.map.set("prumo.records","{corrompido");
   assert.deepEqual({...env.run(`readRecords()`)},{});
-  assert.ok(env.run(`storageWarning`).length>0);
+  assert.ok(env.run(`warningText(storageWarning)`).length>0);
   store.map.set("prumo.company.1",JSON.stringify({people:"x"}));
   assert.deepEqual({...env.run(`career().people`)},{});
   store.map.set("prumo.week.1.2026-12-21","{corrompido");
